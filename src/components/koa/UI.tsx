@@ -11,7 +11,7 @@ import type { ProfileData } from "@/components/ui/profile-dropdown";
 // un botón idéntico, así la primera pantalla no lo espera.
 const ProfileDropdown = lazy(() => import("@/components/ui/profile-dropdown").then((m) => ({ default: m.ProfileDropdown })));
 function ProfileTrigger({ data }: { data: ProfileData }) {
-  const initials = data.name.trim().split(/s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("") || "K";
+  const initials = data.name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("") || "K";
   return (
     <div className="relative">
       <button type="button" className="koa-profile-trigger" aria-label={`Menú de ${data.name}`} aria-busy="true">

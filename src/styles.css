@@ -1727,3 +1727,33 @@ html.koa-native .skip-link:focus { top: env(safe-area-inset-top); }
   .koa-streak-strip { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .koa-streak-day:nth-child(-n + 7) { display: none; }
 }
+
+/* ---------- Rendimiento en celulares y pantallas táctiles ----------
+   El vidrio (backdrop-filter), las sombras grandes y las animaciones infinitas son lo más caro
+   de pintar en Android de gama media. En pantallas táctiles o chicas se usan superficies sólidas
+   equivalentes; el desenfoque queda solo en el encabezado, la navegación y los modales. */
+@media (pointer: coarse), (max-width: 860px) {
+  :root {
+    --glass: oklch(0.25 0.065 281 / 0.94);
+    --shadow-float: 0 10px 24px -16px oklch(0.08 0.05 280 / 0.8);
+  }
+  .koa-app { background-attachment: scroll; }
+  .koa-card, .dash-card, .dash-side, .rpc, .koa-book-card, .koa-streak, .koa-message, .koa-secondary,
+  .koa-chip, .koa-icon, .koa-brand, .koa-desktop-nav, .koa-profile-trigger, .lp-float, .lp-pin,
+  .ko .card, .adv-pebble {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .koa-card, .dash-card, .rpc { background: linear-gradient(160deg, oklch(0.27 0.07 281), oklch(0.22 0.06 280)); }
+  .ko .card { background: linear-gradient(170deg, oklch(0.28 0.072 281), oklch(0.21 0.06 280)); }
+  .lp-float { background: oklch(0.97 0.012 287); }
+  /* Encabezado y navegación conservan algo de desenfoque, más barato */
+  .koa-mobile-nav, .koa-profile-menu, .koa-modal { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  /* Sin animaciones en bucle: gastan batería y repintan sin parar */
+  .lp-float, .koa-trail-koa, .koa-streak.lit .koa-streak-flame { animation: none; }
+  .lp-word { animation-name: lp-word-in-lite; }
+  /* Las listas largas no se pintan hasta acercarse a la pantalla */
+  .koa-book-card { content-visibility: auto; contain-intrinsic-size: auto 150px; }
+  .koa-timeline > li { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+}
+@keyframes lp-word-in-lite { from { opacity: 0; transform: translateY(0.3em); } }

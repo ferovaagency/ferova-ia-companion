@@ -76,7 +76,7 @@ export async function verifyBook(idea: { title: string; author: string }): Promi
   const surname = norm(idea.author).split(" ").pop() ?? "";
   // Título exacto primero; si no, uno muy parecido (que lo contenga y tenga casi el mismo largo).
   // Un tomo posterior («… II», «… 2», «… tomo 3») no es el libro que se pidió.
-  const volume = (title: string) => title !== want && title.startsWith(want) && /^(?:d+|[ivx]+|(?:vol|volumen|tomo|libro|parte)s*S+)$/.test(title.slice(want.length).trim());
+  const volume = (title: string) => title !== want && title.startsWith(want) && /^(?:\d+|[ivx]+|(?:vol|volumen|tomo|libro|parte)\s*\S+)$/.test(title.slice(want.length).trim());
   const score = (title: string) => (title === want ? 2 : volume(title) ? 0 : (title.includes(want) || want.includes(title)) && Math.min(title.length, want.length) / Math.max(title.length, want.length) >= 0.8 ? 1 : 0);
   const matches = docs
     .map((d) => ({ d, s: score(norm(d.title)) }))

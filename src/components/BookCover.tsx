@@ -9,13 +9,22 @@ interface BookCoverProps {
 }
 
 
+// Las portadas de Open Library vienen en tamaño L (~500 px). Para miniaturas basta el M (~180 px):
+// con srcSet el navegador baja solo el que necesita según el ancho real y la densidad de pantalla.
+function coverSources(url: string, className: string) {
+  const m = url.match(/^(https:\/\/covers\.openlibrary\.org\/b\/id\/\d+)-[SML]\.jpg$/);
+  const width = Number(className.match(/(?:^|\s)w-(\d+)(?:\s|$)/)?.[1] ?? 0) * 4;
+  if (!m) return { src: url };
+  return { src: `${m[1]}-M.jpg`, srcSet: `${m[1]}-M.jpg 180w, ${m[1]}-L.jpg 500w`, sizes: width ? `${width}px` : "120px" };
+}
+
 export function BookCover({ book, className = "w-16 h-24 text-xs" }: BookCoverProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   if (book.private_cover_path) return <PrivateImage path={book.private_cover_path} alt={`Portada de ${book.title}`} className={`${className} object-cover rounded-md border border-border shrink-0`} fallback={<BookCover book={{ ...book, private_cover_path: null }} className={className} />}/>;
   if (book.cover_url && book.cover_url !== failedUrl) {
     return (
       <img
-        src={book.cover_url}
+        {...coverSources(book.cover_url, className)}
         width={400}
         height={600}
         loading="lazy"
