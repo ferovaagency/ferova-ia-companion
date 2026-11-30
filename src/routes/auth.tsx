@@ -100,18 +100,18 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="koa-auth min-h-screen flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center justify-center gap-2 mb-8">
+        <Link to="/" className="koa-brand mx-auto mb-8 w-fit">
           <img src="/koa/icon.webp" width={48} height={48} alt=""/>
-          <span className="font-serif font-black tracking-tight">Lee con Koa</span>
+          <span>Lee con Koa</span>
         </Link>
 
-        <div className="bg-card border border-border rounded-sm p-8 shadow-sm">
-          <h1 className="font-serif text-2xl font-black tracking-tight mb-1">
+        <div className="koa-card koa-auth-card p-8">
+          <h1 className="text-4xl mb-2">
             {mode === "signin" ? "Bienvenido de vuelta" : "Crea tu estantería"}
           </h1>
-          <p className="text-sm text-muted-foreground font-serif italic mb-6">
+          <p className="text-sm text-muted-foreground mb-6">
             {mode === "signin" ? "Continúa con tu lectura." : "Tu santuario personal te espera."}
           </p>
 
@@ -119,7 +119,7 @@ function AuthPage() {
           <button
             onClick={handleGoogle}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 bg-foreground text-background py-3 font-mono-label rounded-sm hover:opacity-90 transition-all mb-4 disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-3 koa-button py-3 mb-4 disabled:opacity-60"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon />}
             Continuar con Google
@@ -128,22 +128,22 @@ function AuthPage() {
 
           <div className="relative my-5">
             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-            <div className="relative flex justify-center"><span className="bg-card px-3 font-mono-label">o</span></div>
+            <div className="relative flex justify-center"><span className="koa-auth-or px-3 font-mono-label">o</span></div>
           </div>
           </>}
 
           <form onSubmit={handleEmail} className="space-y-3">
             <div>
               <label htmlFor="auth-email" className="font-mono-label block mb-1">Correo</label>
-              <input id="auth-email" autoComplete="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-background border border-border px-3 py-2 rounded-sm focus:outline-none focus:border-foreground text-sm" />
+              <input id="auth-email" autoComplete="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="koa-field" />
             </div>
             <div>
               <label htmlFor="auth-password" className="font-mono-label block mb-1">Contraseña</label>
-              <input id="auth-password" autoComplete={mode === "signin" ? "current-password" : "new-password"} type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-background border border-border px-3 py-2 rounded-sm focus:outline-none focus:border-foreground text-sm" />
+              <input id="auth-password" autoComplete={mode === "signin" ? "current-password" : "new-password"} type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="koa-field" />
             </div>
             {mode === "signup" && <ConsentFields privacy={privacy} contact={contact} onPrivacy={setPrivacy} onContact={setContact} />}
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-            <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 border border-foreground text-foreground py-3 font-mono-label rounded-sm hover:bg-foreground hover:text-background transition-all disabled:opacity-60">
+            <button type="submit" disabled={loading} className="koa-secondary w-full py-3">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
               {mode === "signin" ? "Entrar" : "Crear cuenta"}
             </button>

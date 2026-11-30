@@ -16,6 +16,8 @@ import { listFeedback, updateFeedbackStatus } from "@/lib/feedback.functions";
 import { listReaderReports, updateReaderReport } from "@/lib/social.functions";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/koa/UI";
+import { DashboardShell, StatCard, WelcomeCard, DistributionCard } from "@/components/koa/Dashboard";
+import { LayoutDashboard, CreditCard, Flag, DollarSign } from "lucide-react";
 import { FREE_LIMITS, PLAN_ROWS, PRICES } from "@/lib/plans";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -84,6 +86,7 @@ function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [tab, setTab] = useState("resumen");
 
   const refresh = async () => {
     setError(null);
@@ -169,18 +172,41 @@ function AdminPage() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div>
       <PageTitle eyebrow="Solo administración" title="Panel de administración">Lectores, planes, cortesías, sugerencias y reportes.</PageTitle>
-
-      <section className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-        <Stat label="Registrados" value={stats.total} />
-        <Stat label="Pro" value={stats.pro} />
-        <Stat label="Gratis" value={stats.free} />
-        <Stat label="Whop mensual" value={stats.whopMonthly} />
-        <Stat label="Whop anual" value={stats.whopYearly} />
-        <Stat label="Cortesías" value={stats.courtesy} />
-        <Stat label="Ingreso mensual est." value={`${stats.mrr.toFixed(0)} USD`} />
-      </section>
+      <DashboardShell title="Administración" active={tab} onChange={setTab}
+        nav={[
+          { id: "resumen", label: "Resumen", icon: LayoutDashboard, group: "Inicio" },
+          { id: "lectores", label: "Lectores y cortesías", icon: Users, group: "Gestión", badge: stats.total },
+          { id: "planes", label: "Planes", icon: CreditCard, group: "Gestión" },
+          { id: "sugerencias", label: "Sugerencias", icon: MessageSquare, group: "Comunidad", badge: feedback.filter((f) => f.status === "new").length || undefined },
+          { id: "reportes", label: "Reportes", icon: Flag, group: "Comunidad", badge: reports.filter((r) => r.status === "new").length || undefined },
+        ]}
+        footer={<div className="dash-me"><img src="/koa/icon.webp" alt="" className="dash-me-avatar" /><span><b>Administración</b><small>Lee con Koa</small></span></div>}>
+      <div className="space-y-6">
+      {tab === "resumen" && (
+        <div className="dash-grid">
+          <WelcomeCard title="Hola, equipo Koa" subtitle="Así va Lee con Koa hoy." image="/koa/celebrate.webp"
+            items={[
+              { icon: Crown, value: stats.pro, label: "Lectores Pro" },
+              { icon: MessageSquare, value: feedback.filter((f) => f.status === "new").length, label: "Sugerencias nuevas", tone: "ember" },
+              { icon: Flag, value: reports.filter((r) => r.status === "new").length, label: "Reportes por revisar", tone: "rose" },
+            ]} />
+          <DistributionCard title="Lectores por plan" subtitle={`${stats.total} registrados`}
+            rows={[
+              { label: "Gratis", value: stats.free },
+              { label: "Whop mensual", value: stats.whopMonthly, tone: "mint" },
+              { label: "Whop anual", value: stats.whopYearly, tone: "mint" },
+              { label: "Cortesía", value: stats.courtesy, tone: "ember" },
+            ]} />
+          <div className="dash-stats">
+            <StatCard label="Registrados" value={stats.total} icon={Users} />
+            <StatCard label="Pro" value={stats.pro} icon={Crown} tone="mint" />
+            <StatCard label="Cortesías" value={stats.courtesy} icon={Gift} tone="ember" />
+            <StatCard label="Ingreso mensual est." value={`${stats.mrr.toFixed(0)} USD`} icon={DollarSign} tone="rose" hint="Solo suscripciones de Whop" />
+          </div>
+        </div>
+      )}
 
       {(!data?.migrated || whopMissing.length > 0) && (
         <div className="adv-whisper" style={{ borderColor: "var(--destructive)" }}>
@@ -194,7 +220,7 @@ function AdminPage() {
       {error && <p role="alert" className="koa-error">{error}</p>}
       {notice && <p role="status" className="text-sm" style={{ color: "var(--adv-mint)" }}>{notice}</p>}
 
-      <section className="grid lg:grid-cols-3 gap-6">
+      {tab === "lectores" && <section className="grid xl:grid-cols-3 gap-6">
         <div className="lg:col-span-2 adv-pebble space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold flex items-center gap-2"><Users size={18} /> Lectores y planes</h2>
@@ -306,9 +332,9 @@ function AdminPage() {
             {!data?.courtesy.length && <p className="text-center text-xs koa-muted py-6">Sin cortesías activas.</p>}
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="adv-pebble space-y-4">
+      {tab === "planes" && <section className="adv-pebble space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="koa-eyebrow">Estructura de planes</p>
@@ -337,9 +363,9 @@ function AdminPage() {
           </table>
         </div>
         <p className="koa-muted text-xs">Para cambiar un límite hay que editarlo en <code>src/lib/plans.ts</code> (lo que se muestra) y en la migración (lo que se aplica).</p>
-      </section>
+      </section>}
 
-      <section className="adv-pebble space-y-4">
+      {tab === "sugerencias" && <section className="adv-pebble space-y-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-bold flex items-center gap-2"><MessageSquare size={18} /> Sugerencias y errores</h2>
           <span className="koa-muted text-xs">{feedback.filter((f) => f.status === "new").length} nuevas · {feedback.length} totales</span>
@@ -366,9 +392,9 @@ function AdminPage() {
           ))}
           {!feedback.length && <p className="text-center koa-muted py-8">Aún no hay sugerencias.</p>}
         </div>
-      </section>
+      </section>}
 
-      <section className="adv-pebble space-y-4">
+      {tab === "reportes" && <section className="adv-pebble space-y-4">
         <h2 className="text-xl font-bold">Reportes de lectores</h2>
         {!reports.length && <p className="koa-muted">No hay reportes.</p>}
         {reports.map((r) => (
@@ -384,7 +410,9 @@ function AdminPage() {
             </div>
           </article>
         ))}
-      </section>
+      </section>}
+      </div>
+      </DashboardShell>
     </div>
   );
 }
