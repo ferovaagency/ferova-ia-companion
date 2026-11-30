@@ -406,7 +406,7 @@ function LibraryPage() {
   }
 
   return (
-    <div className="koa-library bg-background text-foreground">
+    <div className="koa-library">
       <main className="space-y-5">
         <PageTitle eyebrow="Tu refugio lector" title="Mi biblioteca" actions={<><button className="koa-secondary" onClick={()=>setImportOpen(true)}>Importar Goodreads</button><button className="koa-gold" onClick={()=>setIsAdding(true)}>Escanear / Añadir libro</button></>}>Tus historias, tus pausas y todo lo que está por venir.</PageTitle>
         <div className="flex gap-4 text-xs text-muted-foreground"><Link to="/onboarding" className="underline">Mis preferencias</Link><button onClick={()=>setShowFeedback(true)} className="underline">Sugerencias y ayuda</button>{isAdmin&&<Link to="/admin">Administración</Link>}</div>
