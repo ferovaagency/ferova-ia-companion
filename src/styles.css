@@ -1570,3 +1570,12 @@ html.koa-native body {
 .koa-auth-or { background: transparent; color: var(--muted-foreground); }
 .koa-auth .relative .absolute .border-t { opacity: 0.5; }
 .koa-brand img { width: 30px; height: 30px; }
+/* Encabezados con dos elementos (logo y botón): el botón va siempre a la derecha. */
+.koa-header > :last-child:nth-child(2) { grid-column: 3; }
+@media (max-width: 640px) { .koa-header > :last-child:nth-child(2) { grid-column: auto; } }
+@media (max-width: 640px) {
+  .lp-float-3 { top: 250px; right: -10px; width: 132px; }
+  .lp-float-2 { top: 330px; left: -10px; }
+  .lp-float b { font-size: 1.1rem; }
+  .lp-bars { height: 40px; }
+}

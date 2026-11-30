@@ -99,6 +99,24 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+// Encabezado de las páginas públicas (FAQ, planes, privacidad, blog): igual al de la portada.
+export function PublicHeader({ active }: { active?: "pro" | "faq" | "privacidad" | "blog" }) {
+  return (
+    <header className="koa-header">
+      <Link to="/" className="koa-brand">
+        <img src="/koa/icon.webp" alt="" width={30} height={30} />
+        <span>Lee con Koa</span>
+      </Link>
+      <nav aria-label="Secciones" className="koa-desktop-nav">
+        <Link to="/">Inicio</Link>
+        <Link to="/pro" className={active === "pro" ? "active" : ""}>Planes</Link>
+        <Link to="/faq" className={active === "faq" ? "active" : ""}>Ayuda</Link>
+        <Link to="/blog/mejores-recomendadores-libros-ia" className={active === "blog" ? "active" : ""}>Lecturas</Link>
+      </nav>
+      <Link to="/auth" className="koa-button">Entrar</Link>
+    </header>
+  );
+}
 export function PageTitle({
   eyebrow,
   title,

@@ -7,6 +7,7 @@ import { startCheckout } from "@/lib/plans.functions";
 import { PLAN_ROWS, PRICES, type PlanKind } from "@/lib/plans";
 import { userError } from "@/lib/koa-data";
 import { canShowPurchase } from "@/lib/platform";
+import { PublicHeader } from "@/components/koa/UI";
 
 const URL_BASE = "https://librero-ia.ferova.com.co";
 export const Route = createFileRoute("/pro")({
@@ -59,12 +60,12 @@ function ProPage() {
 
   return (
     <main className="koa-app">
+      <PublicHeader active="pro" />
       <div className="koa-container space-y-10">
-        <Link to="/" className="koa-muted">← Lee con Koa</Link>
         <header className="text-center max-w-2xl mx-auto space-y-4">
           <img src="/koa/celebrate.webp" alt="" className="w-28 mx-auto" />
           <p className="koa-eyebrow">Planes</p>
-          <h1 className="text-4xl font-extrabold tracking-tight">Lee gratis. Ve más lejos con Pro.</h1>
+          <h1 className="text-5xl">Lee gratis. Ve más lejos con Pro.</h1>
           <p className="koa-muted text-base">Registrar lo que lees, tus rachas y tu privacidad son gratis siempre. Pro suma el Oráculo sin límite, bingos, el Adviento completo y una biblioteca sin tope.</p>
         </header>
 

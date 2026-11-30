@@ -2,9 +2,17 @@
 
 ## Product and visual system
 
-Rebrand of the existing application, using the supplied Stitch exports. Celestial Twilight is the shared palette: midnight background, layered indigo cards, lavender primary actions, amber and mint accents. Plus Jakarta Sans for UI, Literata for quotations. Original Koa red-panda poses are optimized in public/koa; do not replace them with emoji or unrelated mascots.
+Koa colors with Dusk styles (dusk-app-template): the Celestial Twilight palette stays (midnight background, indigo layers, lavender primary, amber and mint accents), drawn with Dusk shapes: very tight display headlines in Inter Tight, glass surfaces (`--glass`, `--glass-edge`, `.koa-glass`), pill header in three floating pieces, light pill primary button, floating mobile nav and glow backgrounds. Plus Jakarta Sans stays for body text and Literata for quotations and long reads. Original Koa red-panda poses are optimized in public/koa; do not replace them with emoji or unrelated mascots.
 
-Tokens live in src/styles.css. Reuse components/koa/UI.tsx and the koa-card, koa-field, koa-button, koa-secondary classes. AppShell owns desktop and mobile navigation. Preserve keyboard focus, semantic labels, reduced motion and empty/error/loading states. Keep the existing TanStack Start/Router, React, Tailwind and Supabase architecture; do not paste complete standalone Stitch HTML documents into routes.
+Tokens live in src/styles.css. Reuse components/koa/UI.tsx (AppShell, PublicHeader, PageTitle) and the koa-card, koa-field, koa-button, koa-secondary, koa-chip and koa-eyebrow classes. Building blocks:
+
+- `components/ui/profile-dropdown.tsx`: header profile menu (plan, admin link, sign out).
+- `components/ui/koa-onboarding.tsx`: four-step onboarding (genres, themes, pace, first catalog selection), adapted from the Cue onboarding card.
+- `components/ui/reading-trail.tsx`: reading progress with Koa walking a page trail.
+- `components/ui/drop-zone.tsx`: drag-and-drop uploads with wrong-type and too-many states.
+- `components/ui/reader-profile-card.tsx` and `components/koa/Dashboard.tsx`: Spike-style dashboards for Mi refugio and admin.
+
+Preserve keyboard focus, semantic labels, reduced motion and empty/error/loading states. Keep the existing TanStack Start/Router, React, Tailwind and Supabase architecture; do not paste complete standalone template HTML into routes.
 
 ## Routes
 

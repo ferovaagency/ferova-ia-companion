@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, Sparkles, ArrowLeft, ArrowRight, Star, ThumbsUp, ShieldAlert, Award } from "lucide-react";
+import { PublicHeader } from "@/components/koa/UI";
 
 export const Route = createFileRoute("/blog/mejores-recomendadores-libros-ia")({
   head: () => ({
@@ -47,15 +48,7 @@ function BlogPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between border-b border-border/40">
-        <Link to="/" className="flex items-center gap-2 group">
-          <BookOpen className="w-5 h-5 text-accent group-hover:scale-110 transition-transform" />
-          <span className="font-serif font-black tracking-tight text-lg">Lee con Koa</span>
-        </Link>
-        <Link to="/" className="font-mono-label text-sm flex items-center gap-1 hover:text-accent transition-colors">
-          <ArrowLeft className="w-4 h-4" /> Volver al Inicio
-        </Link>
-      </header>
+      <PublicHeader active="blog" />
 
       {/* Main Content */}
       <main className="max-w-3xl mx-auto px-6 py-12">

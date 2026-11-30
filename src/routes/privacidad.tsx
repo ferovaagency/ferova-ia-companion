@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LEGAL, PRIVACY_VERSION } from "@/lib/legal";
+import { PublicHeader } from "@/components/koa/UI";
 
 const PAGE = `${LEGAL.site}/privacidad`;
 
@@ -28,10 +29,7 @@ function Contact() {
 function Privacy() {
   return (
     <div className="koa-app">
-      <header className="koa-header">
-        <Link className="koa-brand" to="/"><img src="/koa/icon.webp" width={40} height={40} alt="" />Lee con Koa</Link>
-        <Link className="koa-secondary" to="/auth">Entrar</Link>
-      </header>
+      <PublicHeader active="privacidad" />
       <main className="koa-container max-w-3xl koa-legal space-y-6 pb-16">
         <p className="koa-eyebrow">Versión {PRIVACY_VERSION}</p>
         <h1>Política de tratamiento de datos personales</h1>

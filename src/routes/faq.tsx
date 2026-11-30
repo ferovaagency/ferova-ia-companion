@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FeedbackForm } from "@/components/koa/FeedbackForm";
+import { PublicHeader } from "@/components/koa/UI";
 
 const questions = [
   { q: "¿Qué es Lee con Koa?", a: "Un compañero lector para elegir entre tres recomendaciones, organizar los libros que tienes y registrar tu progreso real. No distribuye ebooks." },
@@ -15,4 +16,4 @@ export const Route = createFileRoute("/faq")({ head: () => ({
   links: [{ rel: "canonical", href: "https://librero-ia.ferova.com.co/faq" }],
   scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: questions.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }) }],
 }), component: FAQ });
-function FAQ() { return <div className="koa-app"><header className="koa-header"><Link className="koa-brand" to="/"><img src="/koa/icon.webp" width={40} height={40} alt="" />Lee con Koa</Link><Link className="koa-secondary" to="/auth">Entrar</Link></header><main className="koa-container max-w-3xl"><p className="koa-eyebrow">Aquí para acompañarte</p><h1>Preguntas y contacto</h1><section className="my-8 space-y-4">{questions.map(({ q, a }) => <details key={q} className="border-b border-border pb-4"><summary className="font-semibold cursor-pointer">{q}</summary><p className="koa-muted mt-3">{a}</p></details>)}</section><section className="border-t border-border pt-6"><h2 className="mb-5">Sugerencias y errores</h2><FeedbackForm /></section></main></div>; }
+function FAQ() { return <div className="koa-app"><PublicHeader active="faq" /><main className="koa-container max-w-3xl"><p className="koa-eyebrow">Aquí para acompañarte</p><h1>Preguntas y contacto</h1><section className="my-8 space-y-4">{questions.map(({ q, a }) => <details key={q} className="border-b border-border pb-4"><summary className="font-semibold cursor-pointer">{q}</summary><p className="koa-muted mt-3">{a}</p></details>)}</section><section className="border-t border-border pt-6"><h2 className="mb-5">Sugerencias y errores</h2><FeedbackForm /></section></main></div>; }
