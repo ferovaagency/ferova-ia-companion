@@ -1,29 +1,36 @@
+import process from "node:process";
 import { z } from "zod";
 import { generateResponse } from "@lovable.dev/ai-gateway";
 import { uniqueDiscoveries, type IdentityBook, type CatalogBook } from "./reader-discoveries";
 
-const volumeResponse = z.object({ items: z.array(z.object({ id: z.string(), volumeInfo: z.object({ title: z.string(), authors: z.array(z.string()).optional(), description: z.string().optional(), pageCount: z.number().optional(), categories: z.array(z.string()).optional(), industryIdentifiers: z.array(z.object({ type: z.string(), identifier: z.string() })).optional(), imageLinks: z.object({ thumbnail: z.string().optional() }).optional() }) })).optional() });
-const openResponse = z.object({ docs: z.array(z.object({ key: z.string(), title: z.string(), author_name: z.array(z.string()).optional(), isbn: z.array(z.string()).optional(), cover_i: z.number().optional() })) });
+// Cada registro se valida por separado: un libro con formato raro no tira el resto.
+const volumeItem = z.object({ id: z.string(), volumeInfo: z.object({ title: z.string(), authors: z.array(z.string()).optional(), description: z.string().optional(), pageCount: z.number().optional(), categories: z.array(z.string()).optional(), industryIdentifiers: z.array(z.object({ type: z.string(), identifier: z.string() })).optional(), imageLinks: z.object({ thumbnail: z.string().optional() }).optional() }) });
+const openDoc = z.object({ key: z.string(), title: z.string(), author_name: z.array(z.string()).optional(), isbn: z.array(z.string()).optional(), cover_i: z.number().optional() });
+const records = (value: unknown, field: string) => (value && typeof value === "object" && Array.isArray((value as Record<string, unknown>)[field]) ? ((value as Record<string, unknown>)[field] as unknown[]) : []);
+// Open Library pide que los clientes se identifiquen; sin esto puede limitar o bloquear.
+const CATALOG_HEADERS = { "user-agent": "LeeConKoa/1.0 (+https://librero-ia.ferova.com.co)", accept: "application/json" };
 export async function catalogPool(queries: string[]): Promise<CatalogBook[]> {
   const books: CatalogBook[] = [];
   await Promise.all(queries.slice(0, 6).map(async (query) => {
     try {
-      const response = await fetch(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q: query, maxResults: "30", printType: "books" })}`, { signal: AbortSignal.timeout(12000) });
-      if (!response.ok) throw new Error("catalog");
-      const result = volumeResponse.parse(await response.json());
-      for (const item of result.items ?? []) {
+      // Sin API key, Google Books comparte un cupo global que suele estar agotado (429).
+      const key = process.env.GOOGLE_BOOKS_API_KEY;
+      const response = await fetch(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q: query, maxResults: "30", printType: "books", ...(key ? { key } : {}) })}`, { headers: CATALOG_HEADERS, signal: AbortSignal.timeout(12000) });
+      if (!response.ok) throw new Error(`google ${response.status}`);
+      const items = records(await response.json(), "items").flatMap((raw) => { const r = volumeItem.safeParse(raw); return r.success ? [r.data] : []; });
+      for (const item of items) {
         const info = item.volumeInfo;
         if (!info.authors?.length) continue;
         const url = info.imageLinks?.thumbnail?.replace(/^http:/, "https:");
         books.push({ catalog_id: `google:${item.id}`, title: info.title, author: info.authors.join(", "), isbn: info.industryIdentifiers?.find((i) => i.type === "ISBN_13")?.identifier ?? info.industryIdentifiers?.find((i) => i.type === "ISBN_10")?.identifier ?? null, cover_url: url && new URL(url).hostname === "books.google.com" ? url : null, pages: info.pageCount ?? 0, genre: info.categories?.[0] ?? "", description: (info.description ?? "").replace(/<[^>]+>/g, "").slice(0, 1200) });
       }
-    } catch { /* A second established catalog is available, never arbitrary URLs. */ }
+    } catch (error) { console.warn("[catalog] Google Books", error instanceof Error ? error.message : error); /* A second established catalog is available, never arbitrary URLs. */ }
     try {
-      const response = await fetch(`https://openlibrary.org/search.json?${new URLSearchParams({ q: query.replace(/(?:inauthor|subject|intitle):/g,""), limit: "30", fields: "key,title,author_name,isbn,cover_i" })}`, { signal: AbortSignal.timeout(12000) });
-      if (!response.ok) return;
-      const result = openResponse.parse(await response.json());
-      for (const doc of result.docs) if (doc.author_name?.length) books.push({ catalog_id: `openlibrary:${doc.key}`, title: doc.title, author: doc.author_name.join(", "), isbn: doc.isbn?.find((i) => i.length === 13) ?? doc.isbn?.[0] ?? null, cover_url: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : null, description: "" });
-    } catch { /* Report insufficient verified candidates upstream. */ }
+      const response = await fetch(`https://openlibrary.org/search.json?${new URLSearchParams({ q: query.replace(/(?:inauthor|subject|intitle):/g,""), limit: "30", fields: "key,title,author_name,isbn,cover_i" })}`, { headers: CATALOG_HEADERS, signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error(`openlibrary ${response.status}`);
+      const docs = records(await response.json(), "docs").flatMap((raw) => { const r = openDoc.safeParse(raw); return r.success ? [r.data] : []; });
+      for (const doc of docs) if (doc.author_name?.length) books.push({ catalog_id: `openlibrary:${doc.key}`, title: doc.title, author: doc.author_name.join(", "), isbn: doc.isbn?.find((i) => i.length === 13) ?? doc.isbn?.[0] ?? null, cover_url: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : null, description: "" });
+    } catch (error) { console.warn("[catalog] Open Library", error instanceof Error ? error.message : error); /* Report insufficient verified candidates upstream. */ }
   }));
   return uniqueDiscoveries(books, []);
 }
@@ -33,6 +40,7 @@ export async function selectDiscoveries(context: unknown, request: string, count
   const queryText = queryReply.output.flatMap((item) => item.type === "message" ? item.content.flatMap((part) => part.type === "output_text" ? [part.text] : []) : []).join("");
   const queries = z.object({ queries: z.array(z.string().min(1).max(120)).min(1).max(6) }).parse(JSON.parse(queryText.replace(/^```json\s*|```$/g, "")));
   const pool = uniqueDiscoveries(await catalogPool(queries.queries), excluded);
+  if (pool.length === 0) throw new Error("Los catálogos de libros no respondieron ahora. Conservamos tus ventanas abiertas; reintenta en unos minutos.");
   if (pool.length < count) throw new Error(`Solo encontré ${pool.length} libros verificables que no tienes. Conservamos tus ventanas abiertas; cambia tus preferencias o reintenta más tarde.`);
   const selection = await generateResponse({ model: "openai/gpt-6-astra", input: `Elige exactamente ${count} libros distintos para la persona: ${JSON.stringify(context)}. Contexto: ${request}. No continuar sagas sin antecedente; elige primeras entregas o independientes. Devuelve SOLO JSON {"ids":[string]} usando EXCLUSIVAMENTE catalog_id de este catálogo verificado: ${JSON.stringify(pool.map((b) => ({ id: b.catalog_id, title: b.title, author: b.author })))}. No inventes IDs.` });
   const text = selection.output.flatMap((item) => item.type === "message" ? item.content.flatMap((part) => part.type === "output_text" ? [part.text] : []) : []).join("");
