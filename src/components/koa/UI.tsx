@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     await navigate({ to: "/auth", replace: true });
   }
   return (
-    <div className="koa-app">
+    <div className={`koa-app${pathname === "/library" ? " koa-library-shell" : ""}`}>
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>
