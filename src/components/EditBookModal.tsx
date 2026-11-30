@@ -224,7 +224,7 @@ export function EditBookModal({ book, books, refresh, onClose, onSave }: EditBoo
             type="button"
             onClick={close}
             disabled={isSaving}
-            className="flex-1 bg-background border border-border py-3 font-mono-label hover:bg-muted transition-colors rounded-sm"
+            className="flex-1 bg-background border border-border py-3 font-mono-label hover:bg-muted transition-colors rounded-xl"
           >
             Cancelar
           </button>

@@ -28,7 +28,7 @@ function toDataUrl(img: HTMLImageElement) {
 }
 import type { Edition } from "@/lib/isbn-catalog";
 import { getSessionUser } from "@/lib/session-user";
-const field = "border border-border bg-background px-3 py-2 rounded-sm w-full";
+const field = "border border-border bg-background px-3 py-2 rounded-xl w-full";
 export function IsbnEntry({
   books,
   saved,
@@ -242,7 +242,7 @@ export function IsbnEntry({
     }
   }
   return (
-    <section className="border border-border rounded-sm p-3 my-4" aria-label="Escáner de libros">
+    <section className="border border-border rounded-xl p-3 my-4" aria-label="Escáner de libros">
       <h3 className="font-semibold">Escanear código de barras o portada</h3>
       <div className="space-y-2 mt-3">
         <label>
@@ -319,7 +319,7 @@ export function IsbnEntry({
             autoPlay
             muted
             playsInline
-            className="w-full aspect-video bg-black rounded-sm object-contain"
+            className="w-full aspect-video bg-black rounded-xl object-contain"
           />
         )}
         {edition && (

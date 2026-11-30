@@ -23,11 +23,11 @@ export function ReaderWelcome({
     options.find((b) => b.id === chosen) ??
     options.find((b) => b.status === "READING") ??
     options[0];
-  const button = "bg-foreground text-background px-4 py-2 rounded-sm text-sm";
+  const button = "koa-button px-4 py-2 rounded-xl text-sm";
   return (
     <section
       aria-label="Primeros pasos"
-      className="rounded-sm border border-border bg-card p-5 space-y-3"
+      className="rounded-xl border border-border bg-card p-5 space-y-3"
     >
       <div className="flex justify-between gap-3">
         <h2 className="font-serif text-xl font-bold">

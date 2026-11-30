@@ -71,7 +71,7 @@ export function GoodreadsImport({
   }
   return (
     <div className="space-y-4">
-      <h2 className="font-serif text-2xl font-bold">Importar de Goodreads</h2>
+      <h2 className="text-3xl">Importar de Goodreads</h2>
       <p className="text-sm">
         En Goodreads, abre My Books → Import and Export → Export Library. Elige aquí el CSV
         descargado para revisar tus libros antes de guardarlos.
@@ -122,7 +122,7 @@ export function GoodreadsImport({
             )}
           </div>
           <button
-            className="bg-foreground text-background px-4 py-2"
+            className="koa-button px-4 py-2"
             disabled={busy || !selected.size}
             onClick={save}
           >

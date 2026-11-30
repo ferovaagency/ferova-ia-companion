@@ -421,7 +421,7 @@ function LibraryPage() {
             extra={
               editingGoal ? (
                 <div className="flex items-center gap-1 mt-1">
-                  <input type="number" inputMode="numeric" aria-label="Meta de libros del año" name="reading-goal" min={1} value={goalDraft} onChange={(e) => setGoalDraft(Math.max(1, parseInt(e.target.value) || 1))} className="w-14 bg-background border border-border px-1 py-0.5 text-xs rounded-sm" />
+                  <input type="number" inputMode="numeric" aria-label="Meta de libros del año" name="reading-goal" min={1} value={goalDraft} onChange={(e) => setGoalDraft(Math.max(1, parseInt(e.target.value) || 1))} className="w-14 bg-background border border-border px-1 py-0.5 text-xs rounded-xl" />
                   <button onClick={saveGoal} className="text-accent text-xs font-mono-label">Guardar meta</button>
                 </div>
               ) : (
@@ -448,8 +448,8 @@ function LibraryPage() {
               {genres.map((g) => <option key={g}>{g}</option>)}
             </select>
           </div>
-          <button onClick={()=>setImportOpen(true)} className="border border-border px-3 py-2 rounded-sm text-sm">Importar Goodreads</button>
-          <button onClick={() => setIsAdding(true)} className="bg-foreground text-background px-5 py-2.5 rounded-sm font-mono-label flex items-center justify-center gap-2 hover:opacity-90">
+          <button onClick={()=>setImportOpen(true)} className="border border-border px-3 py-2 rounded-xl text-sm">Importar Goodreads</button>
+          <button onClick={() => setIsAdding(true)} className="koa-button px-5 py-2.5 rounded-xl font-mono-label flex items-center justify-center gap-2">
             <Plus className="w-3.5 h-3.5" /> Añadir libro
           </button>
         </section>
@@ -471,7 +471,7 @@ function LibraryPage() {
           if (!list.length) return null;
           return (
             <section key={status} id={`shelf-${status}`} className="scroll-mt-4">
-              <h2 className="font-serif text-2xl font-black tracking-tight mb-4 flex items-center gap-3">
+              <h2 className="text-3xl mb-4 flex items-center gap-3">
                 {STATUS_LABEL[status]}
                 <span className="font-mono-label">{list.length}</span>
               </h2>
@@ -492,11 +492,11 @@ function LibraryPage() {
         })}
 
         {!books.length && !guide && (
-          <div className="border border-dashed border-border rounded-sm p-12 text-center">
+          <div className="border border-dashed border-border rounded-xl p-12 text-center">
             <BookMarked className="w-8 h-8 mx-auto text-muted-foreground mb-3" />
             <h3 className="font-serif text-xl font-bold">Tu estantería está vacía</h3>
             <p className="text-sm text-muted-foreground mt-2">Añade tu primer libro para que el Oráculo empiece a conocer tu gusto.</p>
-            <button onClick={() => setIsAdding(true)} className="mt-5 inline-flex items-center gap-2 bg-foreground text-background px-5 py-2.5 rounded-sm font-mono-label">
+            <button onClick={() => setIsAdding(true)} className="mt-5 inline-flex items-center gap-2 koa-button px-5 py-2.5 rounded-xl font-mono-label">
               <Plus className="w-3.5 h-3.5" /> Añadir libro
             </button>
           </div>
@@ -508,7 +508,7 @@ function LibraryPage() {
       <AnimatePresence>
         {isAdding && (
           <Modal onClose={() => !enriching && setIsAdding(false)}>
-            <h2 className="font-serif text-2xl font-black tracking-tight mb-1">Añadir un libro</h2>
+            <h2 className="text-3xl mb-1">Añadir un libro</h2>
             <p className="text-xs text-muted-foreground italic mb-5">El Oráculo enriquecerá automáticamente con género, sinopsis y portada.</p>
             <IsbnEntry books={books} saved={refreshBooks} onAdded={(id)=>{setIsAdding(false);void navigate({to:"/books/$bookId",params:{bookId:id}});}}/>
             <form onSubmit={handleQuickAdd} className="space-y-3">
@@ -535,8 +535,8 @@ function LibraryPage() {
                 </div>
               )}
               <div className="flex gap-3 pt-3">
-                <button type="button" onClick={() => setIsAdding(false)} disabled={enriching} className="flex-1 border border-border py-3 font-mono-label rounded-sm hover:bg-muted">Cancelar</button>
-                <button type="submit" disabled={enriching} className="flex-1 bg-foreground text-background py-3 font-mono-label rounded-sm hover:opacity-90 flex items-center justify-center gap-2">
+                <button type="button" onClick={() => setIsAdding(false)} disabled={enriching} className="flex-1 border border-border py-3 font-mono-label rounded-xl hover:bg-muted">Cancelar</button>
+                <button type="submit" disabled={enriching} className="flex-1 koa-button py-3 font-mono-label rounded-xl flex items-center justify-center gap-2">
                   {enriching ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Enriqueciendo…</> : <><Sparkles className="w-3.5 h-3.5" /> Añadir</>}
                 </button>
               </div>
@@ -566,7 +566,7 @@ function LibraryPage() {
                 <button type="button" onClick={askAgain} className="mt-4 underline text-sm">Intentar con otras sugerencias</button>
               </div>
             ) : recommendation ? (
-              <div className="space-y-6"><h2 className="font-serif text-2xl font-bold">Tres libros para ti</h2>{recommendation.options.map(o=><RecommendationView key={o.bookId??o.external?.title+"|"+o.external?.author} rec={o} books={books} onAccept={()=>acceptExternal(o)} onChoose={()=>chooseRec(o)} saving={savingRec}/>)}{recError&&<p role="alert">{recError}</p>}<button type="button" onClick={askAgain} disabled={recLoading||savingRec} className="w-full border border-border py-3 font-mono-label rounded-sm hover:bg-muted flex items-center justify-center gap-2"><Sparkles className="w-3.5 h-3.5" /> Dame otras sugerencias</button></div>
+              <div className="space-y-6"><h2 className="text-3xl">Tres libros para ti</h2>{recommendation.options.map(o=><RecommendationView key={o.bookId??o.external?.title+"|"+o.external?.author} rec={o} books={books} onAccept={()=>acceptExternal(o)} onChoose={()=>chooseRec(o)} saving={savingRec}/>)}{recError&&<p role="alert">{recError}</p>}<button type="button" onClick={askAgain} disabled={recLoading||savingRec} className="w-full border border-border py-3 font-mono-label rounded-xl hover:bg-muted flex items-center justify-center gap-2"><Sparkles className="w-3.5 h-3.5" /> Dame otras sugerencias</button></div>
             ) : null}
           </Modal>
         )}
@@ -588,12 +588,12 @@ function LibraryPage() {
 /* ------------ Sub-components ------------ */
 function StatCard({ icon: Icon, label, value, extra }: { icon: LucideIcon; label: string; value: string; extra?: React.ReactNode }) {
   return (
-    <div className="bg-card border border-border rounded-sm p-4">
+    <div className="bg-card border border-border rounded-xl p-4">
       <div className="flex items-center gap-2 mb-2">
         <Icon className="w-3.5 h-3.5 text-accent" />
         <span className="font-mono-label truncate">{label}</span>
       </div>
-      <div className="font-serif text-2xl sm:text-3xl font-black tracking-tight">{value}</div>
+      <div className="font-display text-3xl font-semibold tracking-tight tabular-nums">{value}</div>
       {extra}
     </div>
   );
@@ -645,21 +645,21 @@ function BookRow({
             <Link to="/books/$bookId" params={{bookId:book.id}}><h3 className="font-bold leading-tight break-words line-clamp-3">{book.title}</h3></Link>
             <p className="text-xs text-muted-foreground truncate">{book.author}</p>
             {book.series_name && (
-              <p className="text-[10px] text-accent font-mono uppercase tracking-wider mt-0.5">
+              <p className="text-[11px] text-accent font-mono uppercase tracking-wider mt-0.5">
                 {book.series_name}{book.series_index ? ` · #${book.series_index}` : ""}
               </p>
             )}
           </div>
           <div className="flex gap-1 shrink-0">
-            <button onClick={onEdit} className="p-1.5 text-muted-foreground hover:text-foreground" title="Editar" aria-label={`Editar ${book.title}`}><Edit aria-hidden="true" className="w-3.5 h-3.5" /></button>
-            <button onClick={onDelete} className="p-1.5 text-muted-foreground hover:text-destructive" title="Eliminar" aria-label={`Eliminar ${book.title}`}><Trash2 aria-hidden="true" className="w-3.5 h-3.5" /></button>
+            <button onClick={onEdit} className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:text-foreground hover:bg-white/10" title="Editar" aria-label={`Editar ${book.title}`}><Edit aria-hidden="true" className="w-4 h-4" /></button>
+            <button onClick={onDelete} className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:text-destructive hover:bg-white/10" title="Eliminar" aria-label={`Eliminar ${book.title}`}><Trash2 aria-hidden="true" className="w-4 h-4" /></button>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-1 mt-2">
-          <span className="text-[10px] bg-muted px-2 py-0.5 rounded-sm">{book.genre}</span>
-          {book.pages > 0 && <span className="text-[10px] bg-muted px-2 py-0.5 rounded-sm">{book.pages} págs</span>}
-          {book.moods?.slice(0, 2).map((m) => <span key={m} className="text-[10px] bg-accent/10 text-accent px-2 py-0.5 rounded-sm">#{m}</span>)}
+          <span className="text-[11px] bg-muted px-2.5 py-0.5 rounded-full">{book.genre}</span>
+          {book.pages > 0 && <span className="text-[11px] bg-muted px-2.5 py-0.5 rounded-full">{book.pages} págs</span>}
+          {book.moods?.slice(0, 2).map((m) => <span key={m} className="text-[11px] bg-accent/10 text-accent px-2.5 py-0.5 rounded-full">#{m}</span>)}
         </div>
 
         {book.status==="READING"&&<ReadingTrail size="sm" current={book.current_page} total={book.pages} className="mt-4"/>}
@@ -670,7 +670,7 @@ function BookRow({
             <button
               key={s}
               disabled={s===book.status} onClick={() => onStatus(s)}
-              className={`text-[10px] font-mono-label px-2 py-1 rounded-sm transition-colors ${book.status === s ? "bg-foreground text-background" : "bg-muted hover:bg-border"}`}
+              className={`text-xs font-mono-label px-3 min-h-9 rounded-full transition-colors ${book.status === s ? "bg-[var(--indigo-deep)] text-white border-transparent" : "bg-muted hover:bg-border"}`}
             >
               {book.status==="READ"&&s==="READING"?"Volver a leer":STATUS_LABEL[s]}
             </button>
@@ -694,7 +694,7 @@ function RecommendationView({ rec, books, onAccept, onChoose, saving }: { rec: R
 
   return (
     <div>
-      <h3 className="font-serif text-2xl font-black tracking-tight mb-4">
+      <h3 className="text-3xl mb-4">
         {internal ? "De tu estantería" : ext ? "Una sugerencia externa" : "Sin coincidencias claras"}
       </h3>
       {display && (
@@ -703,25 +703,25 @@ function RecommendationView({ rec, books, onAccept, onChoose, saving }: { rec: R
           <div>
             <h4 className="font-serif font-bold text-lg">{display.title}</h4>
             <p className="text-sm text-muted-foreground">{display.author}</p>
-            {ext?.series_name && <p className="text-[10px] text-accent font-mono uppercase tracking-wider mt-1">Saga · {ext.series_name}</p>}
+            {ext?.series_name && <p className="text-[11px] text-accent font-mono uppercase tracking-wider mt-1">Saga · {ext.series_name}</p>}
           </div>
         </div>
       )}
       <p className="font-serif italic leading-relaxed text-sm border-l-2 border-accent pl-4">{rec.reasoning}</p>
       <div className="flex flex-col sm:flex-row gap-3 mt-6">
         {(internal || ext) && internal?.status !== "READING" && (
-          <button disabled={saving} onClick={onChoose} className="flex-1 bg-primary text-primary-foreground py-3 font-mono-label rounded-sm hover:opacity-90 flex items-center justify-center gap-2">
+          <button disabled={saving} onClick={onChoose} className="flex-1 bg-primary text-primary-foreground py-3 font-mono-label rounded-xl flex items-center justify-center gap-2">
             <BookOpen className="w-3.5 h-3.5" /> Elijo este · empezar a leer
           </button>
         )}
 
         {amazonUrl && (
-          <a href={amazonUrl} target="_blank" rel="noopener noreferrer" className="flex-1 bg-accent text-accent-foreground py-3 font-mono-label rounded-sm hover:opacity-90 flex items-center justify-center gap-2">
+          <a href={amazonUrl} target="_blank" rel="noopener noreferrer" className="flex-1 bg-accent text-accent-foreground py-3 font-mono-label rounded-xl flex items-center justify-center gap-2">
             <ShoppingCart className="w-3.5 h-3.5" /> Lista de deseos Amazon
           </a>
         )}
         {ext && !internal && (
-          <button disabled={saving||Boolean(saved)} onClick={onAccept} className="flex-1 bg-foreground text-background py-3 font-mono-label rounded-sm hover:opacity-90 flex items-center justify-center gap-2">
+          <button disabled={saving||Boolean(saved)} onClick={onAccept} className="flex-1 koa-button py-3 font-mono-label rounded-xl flex items-center justify-center gap-2">
             <Plus className="w-3.5 h-3.5" /> {saved?"En tu estantería":"Añadir a mi TBR"}
           </button>
         )}
@@ -760,13 +760,13 @@ function FeedbackModal({ email, onClose }: { email: string | null; onClose: () =
         <MessageSquare className="w-4 h-4 text-accent" />
         <span className="font-mono-label">Sugerencias y errores</span>
       </div>
-      <h2 className="font-serif text-2xl font-black tracking-tight mb-2">Cuéntame qué mejorar</h2>
+      <h2 className="text-3xl mb-2">Cuéntame qué mejorar</h2>
       <p className="text-xs text-muted-foreground italic mb-5">Lo recibo directamente en mi portal de admin. Lo leo todo.</p>
       {sent ? (
         <div className="py-8 text-center space-y-3">
           <CheckCircle2 className="w-8 h-8 text-accent mx-auto" />
           <p className="font-serif">¡Gracias! Tu mensaje llegó al estudio.</p>
-          <button onClick={onClose} className="mt-3 bg-foreground text-background px-5 py-2.5 font-mono-label rounded-sm">Cerrar</button>
+          <button onClick={onClose} className="mt-3 koa-button px-5 py-2.5 font-mono-label rounded-xl">Cerrar</button>
         </div>
       ) : (
         <form onSubmit={send} className="space-y-3">
@@ -774,7 +774,7 @@ function FeedbackModal({ email, onClose }: { email: string | null; onClose: () =
             <p id="feedback-type" className="font-mono-label block mb-1">Tipo</p>
             <div className="flex gap-2" role="group" aria-labelledby="feedback-type">
               {(["suggestion", "bug", "other"] as const).map((t) => (
-                <button key={t} type="button" onClick={() => setType(t)} aria-pressed={type === t} className={`text-xs font-mono-label px-3 py-2 rounded-sm border ${type === t ? "bg-foreground text-background border-foreground" : "border-border hover:bg-muted"}`}>
+                <button key={t} type="button" onClick={() => setType(t)} aria-pressed={type === t} className={`text-xs font-mono-label px-3 py-2 rounded-xl border ${type === t ? "bg-[var(--indigo-deep)] text-white border-foreground" : "border-border hover:bg-muted"}`}>
                   {t === "suggestion" ? "Sugerencia" : t === "bug" ? "Error" : "Otro"}
                 </button>
               ))}
@@ -790,8 +790,8 @@ function FeedbackModal({ email, onClose }: { email: string | null; onClose: () =
           </div>
           {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
           <div className="flex gap-3 pt-2">
-            <button type="button" onClick={onClose} disabled={sending} className="flex-1 border border-border py-3 font-mono-label rounded-sm hover:bg-muted">Cancelar</button>
-            <button type="submit" disabled={sending || message.trim().length < 5} className="flex-1 bg-foreground text-background py-3 font-mono-label rounded-sm hover:opacity-90 flex items-center justify-center gap-2">
+            <button type="button" onClick={onClose} disabled={sending} className="flex-1 border border-border py-3 font-mono-label rounded-xl hover:bg-muted">Cancelar</button>
+            <button type="submit" disabled={sending || message.trim().length < 5} className="flex-1 koa-button py-3 font-mono-label rounded-xl flex items-center justify-center gap-2">
               {sending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <MessageSquare className="w-3.5 h-3.5" />} Enviar
             </button>
           </div>

@@ -58,7 +58,7 @@ export function StarRating({
               onClick={() => onChange(current === v ? null : v)}
               aria-pressed={current === v}
               aria-label={`${formatStars(v)} ${v === 1 ? "estrella" : "estrellas"}`}
-              className={`absolute inset-y-0 ${half ? "right-0" : "left-0"} w-1/2 rounded-sm disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
+              className={`absolute inset-y-0 ${half ? "right-0" : "left-0"} w-1/2 rounded-xl disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
             />
           ))}
         </span>

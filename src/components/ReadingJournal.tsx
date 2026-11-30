@@ -13,7 +13,7 @@ const formatDay = (iso: string) =>
 export type Session = Tables<"reading_sessions">;
 export type Completion = Tables<"completed_readings">;
 type Draft = { day: string; minutes: number | null; note: string };
-const field = "block w-full border border-border bg-background p-2 rounded-sm";
+const field = "block w-full border border-border bg-background p-2 rounded-xl";
 export function SessionForm({
   book,
   entry,
@@ -152,7 +152,7 @@ export function SessionForm({
       </label>
       <div className="flex gap-4">
         <button
-          className="bg-foreground text-background px-4 py-2 rounded-sm"
+          className="koa-button px-4 py-2 rounded-xl"
           disabled={busy || (!entry && finalPage <= book.current_page)}
         >
           Guardar
@@ -218,7 +218,7 @@ export function ReadingJournal({
   const visible = selectedDay ? shown.filter((s) => s.day === selectedDay) : shown;
   const titles = new Map(books.map((b) => [b.id, b.title]));
   return (
-    <section className="border border-border p-4 rounded-sm bg-card">
+    <section className="border border-border p-4 rounded-xl bg-card">
       <h2 className="font-serif font-bold text-xl">
         Racha de lectura · {streak} {streak === 1 ? "día" : "días"}
       </h2>
@@ -234,8 +234,8 @@ export function ReadingJournal({
             key={day}
             className={
               days.includes(day)
-                ? "bg-foreground text-background rounded-sm p-1 text-xs"
-                : "bg-muted rounded-sm p-1 text-xs"
+                ? "bg-[var(--indigo-deep)] text-white rounded-lg p-1 text-xs"
+                : "bg-muted rounded-xl p-1 text-xs"
             }
             aria-label={formatDay(day) + (days.includes(day) ? ", con avance" : ", sin avance")}
             onClick={() => {
