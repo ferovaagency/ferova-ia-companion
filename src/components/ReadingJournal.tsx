@@ -6,6 +6,9 @@ import { localDay, readingStreak } from "@/lib/reading";
 import { Link } from "@tanstack/react-router";
 import { usePlan } from "@/hooks/use-plan";
 import { FREE_LIMITS } from "@/lib/plans";
+// Días guardados como AAAA-MM-DD: se muestran con el formato local (en UTC para no correr el día).
+const formatDay = (iso: string) =>
+  /^d{4}-d{2}-d{2}$/.test(iso) ? new Intl.DateTimeFormat("es", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`)) : iso;
 
 export type Session = Tables<"reading_sessions">;
 export type Completion = Tables<"completed_readings">;
@@ -234,7 +237,7 @@ export function ReadingJournal({
                 ? "bg-foreground text-background rounded-sm p-1 text-xs"
                 : "bg-muted rounded-sm p-1 text-xs"
             }
-            aria-label={day + (days.includes(day) ? ", con avance" : ", sin avance")}
+            aria-label={formatDay(day) + (days.includes(day) ? ", con avance" : ", sin avance")}
             onClick={() => {
               setSelectedDay(day);
               setOpen(true);
@@ -274,7 +277,7 @@ export function ReadingJournal({
         {visible.slice(0, limit).map((s) => (
           <div key={s.id} className="border-b py-2 space-y-1 text-sm">
             <p>
-              {s.day} · <strong>{titles.get(s.book_id)}</strong> · lectura {s.cycle}
+              {formatDay(s.day)} · <strong className="break-words">{titles.get(s.book_id)}</strong> · lectura {s.cycle}
             </p>
             <p>
               Páginas {s.from_page + 1}–{s.to_page}

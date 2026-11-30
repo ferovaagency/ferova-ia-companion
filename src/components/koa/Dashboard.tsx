@@ -26,12 +26,12 @@ export function DashboardShell({
     <div className="dash">
       <aside className="dash-side" aria-label={title}>
         <p className="dash-side-title">{title}</p>
-        <nav className="dash-nav">
+        <nav className="dash-nav" aria-label={`Secciones de ${title}`}>
           {groups.map((group) => (
             <div key={group} className="dash-group">
               {group && <p className="dash-group-label">{group}</p>}
               {nav.filter((n) => (n.group ?? "") === group).map((n) => (
-                <button key={n.id} type="button" aria-current={active === n.id ? "page" : undefined}
+                <button key={n.id} type="button" aria-current={active === n.id ? "true" : undefined}
                   className={cn("dash-link", active === n.id && "active")} onClick={() => onChange(n.id)}>
                   <n.icon size={17} />
                   <span>{n.label}</span>

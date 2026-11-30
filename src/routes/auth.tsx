@@ -31,6 +31,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [privacy, setPrivacy] = useState(false);
   const [contact, setContact] = useState(false);
 
@@ -70,7 +71,7 @@ function AuthPage() {
         });
         if (error) throw error;
         if (data.session) navigate({ to: "/discover" });
-        else setError("Cuenta creada. Revisa tu correo y confirma tu cuenta para entrar.");
+        else { setError(null); setNotice("Cuenta creada. Revisa tu correo y confirma tu cuenta para entrar."); }
       }
     } catch (err: any) {
       setError(err?.message || "Algo salió mal");
@@ -135,7 +136,7 @@ function AuthPage() {
           <form onSubmit={handleEmail} className="space-y-3">
             <div>
               <label htmlFor="auth-email" className="font-mono-label block mb-1">Correo</label>
-              <input id="auth-email" autoComplete="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="koa-field" />
+              <input id="auth-email" name="email" spellCheck={false} autoCapitalize="none" autoComplete="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="koa-field" />
             </div>
             <div>
               <label htmlFor="auth-password" className="font-mono-label block mb-1">Contraseña</label>
@@ -143,6 +144,7 @@ function AuthPage() {
             </div>
             {mode === "signup" && <ConsentFields privacy={privacy} contact={contact} onPrivacy={setPrivacy} onContact={setContact} />}
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+            {notice && <p role="status" className="text-xs text-primary">{notice}</p>}
             <button type="submit" disabled={loading} className="koa-secondary w-full py-3">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
               {mode === "signin" ? "Entrar" : "Crear cuenta"}

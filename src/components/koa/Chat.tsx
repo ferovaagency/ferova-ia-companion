@@ -48,8 +48,8 @@ export function Chat({ bookId }: { bookId: string }) {
       <div className="space-y-4 my-5 max-h-96 overflow-auto" aria-live="polite">
         {messages.map((m) => (
           <div key={m.id}>
-            <p className="rounded-2xl bg-primary/15 p-3 text-sm mb-2">Tú · {m.question}</p>
-            <p className="text-sm whitespace-pre-wrap p-3">Koa · {m.answer}</p>
+            <p className="rounded-2xl bg-primary/15 p-3 text-sm mb-2 whitespace-pre-wrap break-words">Tú · {m.question}</p>
+            <p className="text-sm whitespace-pre-wrap break-words p-3">Koa · {m.answer}</p>
           </div>
         ))}
       </div>

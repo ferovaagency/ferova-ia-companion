@@ -264,11 +264,11 @@ function AdminPage() {
                         </>
                       )}
                       {u.isPaid && u.paymentSource !== "whop" && (
-                        <Button size="sm" variant="secondary" disabled={saving} onClick={() => run(() => togglePaid({ data: { userId: u.uid, isPaid: false } }), `${u.email} volvió al plan gratis.`)}><X />Quitar Pro</Button>
+                        <Button size="sm" variant="secondary" disabled={saving} onClick={() => window.confirm("¿Quitar Pro a esta persona?") && run(() => togglePaid({ data: { userId: u.uid, isPaid: false } }), `${u.email} volvió al plan gratis.`)}><X />Quitar Pro</Button>
                       )}
                       {u.paymentSource === "whop" && u.isPaid && <span className="koa-muted text-xs self-center">La suscripción se gestiona en Whop.</span>}
                       {free && (u.usage.oracle || u.usage.koa_chat || u.usage.koa_ocr) ? (
-                        <Button size="sm" variant="ghost" disabled={saving} onClick={() => run(() => resetUsage({ data: { userId: u.uid } }), `Consultas del mes reiniciadas para ${u.email}.`)}><RotateCcw />Reiniciar cuotas</Button>
+                        <Button size="sm" variant="ghost" disabled={saving} onClick={() => window.confirm("¿Reiniciar las consultas del mes de esta persona?") && run(() => resetUsage({ data: { userId: u.uid } }), `Consultas del mes reiniciadas para ${u.email}.`)}><RotateCcw />Reiniciar cuotas</Button>
                       ) : null}
                     </div>
                   )}
@@ -323,7 +323,7 @@ function AdminPage() {
                     <p className="text-sm break-all">{item.email}</p>
                     <p className="koa-muted text-xs">{item.expires_at ? (expired ? `Venció el ${date(item.expires_at)}` : `Hasta el ${date(item.expires_at)}`) : "Sin vencimiento"}{item.note ? ` · ${item.note}` : ""}</p>
                   </div>
-                  <button type="button" onClick={() => run(() => removeCourtesy({ data: { email: item.email } }), `Cortesía retirada a ${item.email}.`)} disabled={saving} className="koa-icon" aria-label={`Retirar cortesía a ${item.email}`} title="Retirar cortesía">
+                  <button type="button" onClick={() => window.confirm("¿Retirar esta cortesía?") && run(() => removeCourtesy({ data: { email: item.email } }), `Cortesía retirada a ${item.email}.`)} disabled={saving} className="koa-icon" aria-label={`Retirar cortesía a ${item.email}`} title="Retirar cortesía">
                     <Trash2 size={16} />
                   </button>
                 </div>

@@ -249,6 +249,10 @@ export function IsbnEntry({
           ISBN
           <input
             className={field}
+            name="isbn"
+            inputMode="numeric"
+            autoComplete="off"
+            spellCheck={false}
             value={code}
             disabled={busy}
             onChange={(e) => {
@@ -261,7 +265,7 @@ export function IsbnEntry({
         </label>
         <div className="flex flex-wrap gap-4">
           <button
-            type="button"
+            type="button" className="koa-secondary"
             disabled={busy}
             onClick={() => {
               scanLocked.current = false;
@@ -282,15 +286,15 @@ export function IsbnEntry({
               void readPhoto(file);
             }}
           />
-          <button type="button" disabled={busy} onClick={() => photo.current?.click()}>
+          <button type="button" className="koa-secondary" disabled={busy} onClick={() => photo.current?.click()}>
             Usar foto
           </button>
           <input ref={coverInput} type="file" accept="image/*" capture="environment" hidden
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void readCover(f); }} />
-          <button type="button" disabled={busy} onClick={() => coverInput.current?.click()}>
+          <button type="button" className="koa-secondary" disabled={busy} onClick={() => coverInput.current?.click()}>
             Foto de la portada (IA)
           </button>
-          <button type="button" disabled={busy || !code} onClick={() => lookup(code)}>
+          <button type="button" className="koa-secondary" disabled={busy || !code} onClick={() => lookup(code)}>
             Consultar edición
           </button>
         </div>

@@ -60,7 +60,7 @@ export function EditBookModal({ book, books, refresh, onClose, onSave }: EditBoo
   };
 
   const inputCls =
-    "w-full bg-background border border-border px-3 py-2 font-serif focus:outline-none focus:border-foreground transition-colors text-sm rounded-sm";
+    "koa-field text-sm";
   const labelCls = "font-mono-label block mb-1";
   const f = (name: string) => `${id}-${name}`;
 
@@ -194,7 +194,7 @@ export function EditBookModal({ book, books, refresh, onClose, onSave }: EditBoo
             type="url"
             value={coverUrl}
             onChange={(e) => setCoverUrl(e.target.value)}
-            placeholder="https://..."
+            placeholder="https://…"
             className={inputCls}
           />
         </div>
@@ -207,7 +207,7 @@ export function EditBookModal({ book, books, refresh, onClose, onSave }: EditBoo
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             className={`${inputCls} italic min-h-[100px]`}
-            placeholder="Breve descripción..."
+            placeholder="Breve descripción…"
           />
         </div>
         {error && <ErrorNotice>{error}</ErrorNotice>}
@@ -216,16 +216,16 @@ export function EditBookModal({ book, books, refresh, onClose, onSave }: EditBoo
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="flex-1 bg-background border border-border py-3 font-mono-label hover:bg-muted transition-all rounded-sm"
+            className="flex-1 bg-background border border-border py-3 font-mono-label hover:bg-muted transition-colors rounded-sm"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={isSaving}
-            className="flex-1 bg-foreground text-background py-3 font-mono-label hover:opacity-90 transition-all flex items-center justify-center gap-2 rounded-sm"
+            className="koa-button flex-1"
           >
-            <Save className="w-3.5 h-3.5" /> Guardar
+            <Save aria-hidden="true" className="w-3.5 h-3.5" /> {isSaving ? "Guardando…" : "Guardar"}
           </button>
         </div>
       </form>

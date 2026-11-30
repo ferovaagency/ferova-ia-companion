@@ -32,7 +32,7 @@ export function BingoEditor({ initial, id, review = false, onClose, onSaved }: P
   const experiences = draft.cells.filter((c) => c.kind === "experience").length;
 
   return (
-    <Modal wide title={id ? "Editar borrador" : review ? "Revisar bingo importado" : "Crear mi bingo"} onClose={() => { if (!busy) onClose(); }}>
+    <Modal wide title={id ? "Editar borrador" : review ? "Revisar bingo importado" : "Crear mi bingo"} onClose={() => { if (!busy && window.confirm("¿Cerrar el editor? Los cambios que no guardaste se pierden.")) onClose(); }}>
       <form
         className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]"
         onSubmit={async (event) => {

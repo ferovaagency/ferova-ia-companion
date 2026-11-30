@@ -64,12 +64,12 @@ export function ProfileDropdown({
 
           <div
             className={cn(
-              "pointer-events-none absolute -right-3 top-1/2 -translate-y-1/2 transition-all duration-200 max-sm:hidden",
+              "pointer-events-none absolute -right-3 top-1/2 -translate-y-1/2 transition-[opacity,transform,color] duration-200 max-sm:hidden",
               open ? "opacity-100" : "opacity-60 group-hover:opacity-100",
             )}
           >
             <svg width="12" height="24" viewBox="0 0 12 24" fill="none" aria-hidden="true"
-              className={cn("transition-all duration-200", open ? "scale-110 text-primary" : "text-muted-foreground")}>
+              className={cn("transition-[opacity,transform,color] duration-200", open ? "scale-110 text-primary" : "text-muted-foreground")}>
               <path d="M2 4C6 8 6 16 2 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           </div>

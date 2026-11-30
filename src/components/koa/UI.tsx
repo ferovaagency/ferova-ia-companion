@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           data={{ name, email, plan: plan ? (plan.pro ? "Pro" : "Gratis") : null, isAdmin: plan?.source === "admin" }}
         />
       </header>
-      <div id="main-content" className="koa-container">
+      <div id="main-content" tabIndex={-1} className="koa-container outline-none">
         <ProBanner />
         {children}
         <AdventPromo />

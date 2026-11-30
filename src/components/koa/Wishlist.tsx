@@ -54,8 +54,8 @@ export function Wishlist({ books, refresh }: { books: Book[]; refresh: () => Pro
         {items.map((w) => (
           <article key={w.id} className="koa-card flex gap-4">
             <BookCover book={w} className="w-20 h-28 shrink-0" />
-            <div>
-              <h3 className="font-bold">{w.title}</h3>
+            <div className="min-w-0">
+              <h3 className="font-bold break-words">{w.title}</h3>
               <p className="koa-muted">{w.author}</p>
               <div className="flex flex-wrap gap-2 mt-4">
                 <button className="koa-button" disabled={busy} onClick={() => add(w)}>
@@ -65,6 +65,7 @@ export function Wishlist({ books, refresh }: { books: Book[]; refresh: () => Pro
                   className="koa-secondary"
                   disabled={busy}
                   onClick={async () => {
+                    if (!window.confirm(`¿Quitar «${w.title}» de tus deseos?`)) return;
                     const { error } = await koaDb.from("reader_wishes").delete().eq("id", w.id);
                     if (error) setError(userError(error));
                     else setItems(items.filter((x) => x.id !== w.id));

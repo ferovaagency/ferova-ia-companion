@@ -16,11 +16,14 @@ export function BookCover({ book, className = "w-16 h-24 text-xs" }: BookCoverPr
     return (
       <img
         src={book.cover_url}
+        width={400}
+        height={600}
+        loading="lazy"
+        decoding="async"
         onError={() => setFailedUrl(book.cover_url)}
         alt={`Portada de ${book.title}`}
         className={`${className} object-cover rounded shadow-md border border-border shrink-0`}
         referrerPolicy="no-referrer"
-        loading="lazy"
       />
     );
   }

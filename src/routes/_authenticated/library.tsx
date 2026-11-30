@@ -272,6 +272,9 @@ function LibraryPage() {
 
   const updateStatus = async (book: Book, status: BookStatus) => {
     if (status === "READ") { setFinishing(book); return; }
+    // Volver a «Por leer» borra el avance y abandonar saca el libro de la lectura: se confirma.
+    if (status === "TBR" && (book.current_page > 0 || book.status === "READING") && !window.confirm(`¿Mover «${book.title}» a Por leer? Se reinicia tu avance de páginas en este libro.`)) return;
+    if (status === "ABANDONED" && !window.confirm(`¿Marcar «${book.title}» como abandonado?`)) return;
     const patch: Partial<Book> = { status };
     const now = new Date().toISOString();
     if (status === "READING") {
@@ -400,7 +403,7 @@ function LibraryPage() {
   };
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-accent" /></div>;
+    return <div role="status" className="min-h-screen flex items-center justify-center"><Loader2 aria-hidden="true" className="w-6 h-6 animate-spin text-accent" /><span className="sr-only">Cargando tu biblioteca…</span></div>;
   }
 
   return (
@@ -418,8 +421,8 @@ function LibraryPage() {
             extra={
               editingGoal ? (
                 <div className="flex items-center gap-1 mt-1">
-                  <input type="number" min={1} value={goalDraft} onChange={(e) => setGoalDraft(Math.max(1, parseInt(e.target.value) || 1))} className="w-14 bg-background border border-border px-1 py-0.5 text-xs rounded-sm" />
-                  <button onClick={saveGoal} className="text-accent text-xs font-mono-label">OK</button>
+                  <input type="number" inputMode="numeric" aria-label="Meta de libros del año" name="reading-goal" min={1} value={goalDraft} onChange={(e) => setGoalDraft(Math.max(1, parseInt(e.target.value) || 1))} className="w-14 bg-background border border-border px-1 py-0.5 text-xs rounded-sm" />
+                  <button onClick={saveGoal} className="text-accent text-xs font-mono-label">Guardar meta</button>
                 </div>
               ) : (
                 <button onClick={() => setEditingGoal(true)} className="font-mono-label hover:text-accent transition-colors flex items-center gap-1 mt-1">
@@ -437,11 +440,11 @@ function LibraryPage() {
         <section className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar título o autor..." className="w-full bg-card border border-border pl-10 pr-3 py-2.5 rounded-sm text-sm focus:outline-none focus:border-foreground" />
+            <input type="search" name="library-search" aria-label="Buscar en tu biblioteca" autoComplete="off" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar título o autor…" className="koa-field pl-10" />
           </div>
           <div className="relative">
             <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-            <select value={filterGenre} onChange={(e) => setFilterGenre(e.target.value)} className="bg-card border border-border pl-10 pr-8 py-2.5 rounded-sm text-sm focus:outline-none focus:border-foreground appearance-none">
+            <select aria-label="Filtrar por género" name="genre" value={filterGenre} onChange={(e) => setFilterGenre(e.target.value)} className="koa-field pl-10 pr-8 appearance-none">
               {genres.map((g) => <option key={g}>{g}</option>)}
             </select>
           </div>
@@ -453,12 +456,12 @@ function LibraryPage() {
 
         <div className="flex gap-3"><Button variant={shelf?"default":"secondary"} aria-pressed={shelf} onClick={()=>setShelf(true)}>Estantería</Button><Button variant={!shelf?"default":"secondary"} aria-pressed={!shelf} onClick={()=>setShelf(false)}>Lista</Button></div>
         <nav aria-label="Filtrar estantería" className="flex flex-wrap gap-2">
-          <button className={`koa-chip ${statusFilter==="ALL"?"active":""}`} onClick={()=>setStatusFilter("ALL")}>Todos · {books.length}</button>
-          {STATUS_ORDER.map(status=><button key={status} className={`koa-chip ${statusFilter===status?"active":""}`} onClick={()=>setStatusFilter(status)}>{STATUS_LABEL[status]} · {books.filter(b=>b.status===status).length}</button>)}
-          <button className={`koa-chip ${statusFilter==="WISH"?"active":""}`} onClick={()=>setStatusFilter("WISH")}>Deseos</button>
+          <button className={`koa-chip ${statusFilter==="ALL"?"active":""}`} aria-pressed={statusFilter==="ALL"} onClick={()=>setStatusFilter("ALL")}>Todos · {books.length}</button>
+          {STATUS_ORDER.map(status=><button key={status} className={`koa-chip ${statusFilter===status?"active":""}`} aria-pressed={statusFilter===status} onClick={()=>setStatusFilter(status)}>{STATUS_LABEL[status]} · {books.filter(b=>b.status===status).length}</button>)}
+          <button className={`koa-chip ${statusFilter==="WISH"?"active":""}`} aria-pressed={statusFilter==="WISH"} onClick={()=>setStatusFilter("WISH")}>Deseos</button>
           <button className="koa-chip ml-auto" onClick={()=>setGrid(!grid)}>{grid?"Vista lista":"Vista cuadrícula"}</button>
         </nav>
-        <div className="flex flex-wrap gap-2">{Array.from(new Set(books.flatMap(b=>b.moods))).slice(0,12).map(m=><button key={m} className={`koa-chip ${moodFilter===m?"active":""}`} onClick={()=>setMoodFilter(moodFilter===m?"":m)}>#{m}</button>)}</div>
+        <div className="flex flex-wrap gap-2">{Array.from(new Set(books.flatMap(b=>b.moods))).slice(0,12).map(m=><button key={m} aria-pressed={moodFilter===m} className={`koa-chip ${moodFilter===m?"active":""}`} onClick={()=>setMoodFilter(moodFilter===m?"":m)}>#{m}</button>)}</div>
         {statusFilter==="WISH"&&<Wishlist books={books} refresh={refreshAll}/>}
         {statusFilter!=="WISH"&&books.length>0&&!filtered.some(b=>statusFilter==="ALL"||b.status===statusFilter)&&<p className="koa-empty">No hay libros con estos filtros.</p>}
         {/* Sections */}
@@ -511,11 +514,11 @@ function LibraryPage() {
             <form onSubmit={handleQuickAdd} className="space-y-3">
               <div>
                 <label htmlFor="quick-title" className="font-mono-label block mb-1">Título</label>
-                <input id="quick-title" name="title" required className="w-full bg-background border border-border px-3 py-2 rounded-sm text-sm focus:outline-none focus:border-foreground" />
+                <input id="quick-title" name="title" required className="koa-field" />
               </div>
               <div>
                 <label htmlFor="quick-author" className="font-mono-label block mb-1">Autor (opcional)</label>
-                <input id="quick-author" name="author" className="w-full bg-background border border-border px-3 py-2 rounded-sm text-sm focus:outline-none focus:border-foreground" />
+                <input id="quick-author" name="author" className="koa-field" />
               </div>
               <div>
                 <label htmlFor="quick-status" className="font-mono-label block mb-1">Estado</label>
@@ -534,10 +537,10 @@ function LibraryPage() {
               <div className="flex gap-3 pt-3">
                 <button type="button" onClick={() => setIsAdding(false)} disabled={enriching} className="flex-1 border border-border py-3 font-mono-label rounded-sm hover:bg-muted">Cancelar</button>
                 <button type="submit" disabled={enriching} className="flex-1 bg-foreground text-background py-3 font-mono-label rounded-sm hover:opacity-90 flex items-center justify-center gap-2">
-                  {enriching ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Enriqueciendo</> : <><Sparkles className="w-3.5 h-3.5" /> Añadir</>}
+                  {enriching ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Enriqueciendo…</> : <><Sparkles className="w-3.5 h-3.5" /> Añadir</>}
                 </button>
               </div>
-              {actionError && <p className="text-xs text-destructive">{actionError}</p>}
+              {actionError && <p role="alert" className="text-xs text-destructive">{actionError}</p>}
             </form>
           </Modal>
         )}
@@ -639,7 +642,7 @@ function BookRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <Link to="/books/$bookId" params={{bookId:book.id}}><h3 className="font-bold leading-tight">{book.title}</h3></Link>
+            <Link to="/books/$bookId" params={{bookId:book.id}}><h3 className="font-bold leading-tight break-words line-clamp-3">{book.title}</h3></Link>
             <p className="text-xs text-muted-foreground truncate">{book.author}</p>
             {book.series_name && (
               <p className="text-[10px] text-accent font-mono uppercase tracking-wider mt-0.5">
@@ -648,8 +651,8 @@ function BookRow({
             )}
           </div>
           <div className="flex gap-1 shrink-0">
-            <button onClick={onEdit} className="p-1.5 text-muted-foreground hover:text-foreground" title="Editar"><Edit className="w-3.5 h-3.5" /></button>
-            <button onClick={onDelete} className="p-1.5 text-muted-foreground hover:text-destructive" title="Eliminar"><Trash2 className="w-3.5 h-3.5" /></button>
+            <button onClick={onEdit} className="p-1.5 text-muted-foreground hover:text-foreground" title="Editar" aria-label={`Editar ${book.title}`}><Edit aria-hidden="true" className="w-3.5 h-3.5" /></button>
+            <button onClick={onDelete} className="p-1.5 text-muted-foreground hover:text-destructive" title="Eliminar" aria-label={`Eliminar ${book.title}`}><Trash2 aria-hidden="true" className="w-3.5 h-3.5" /></button>
           </div>
         </div>
 
@@ -779,13 +782,13 @@ function FeedbackModal({ email, onClose }: { email: string | null; onClose: () =
           </div>
           <div>
             <label htmlFor="feedback-message" className="font-mono-label block mb-1">Mensaje</label>
-            <textarea id="feedback-message" required minLength={5} value={message} onChange={(e) => setMessage(e.target.value)} rows={5} className="w-full bg-background border border-border px-3 py-2 rounded-sm text-sm focus:outline-none focus:border-foreground font-serif" />
+            <textarea id="feedback-message" required minLength={5} value={message} onChange={(e) => setMessage(e.target.value)} rows={5} className="koa-field" />
           </div>
           <div>
             <label htmlFor="feedback-email" className="font-mono-label block mb-1">Correo de contacto (opcional)</label>
-            <input id="feedback-email" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="w-full bg-background border border-border px-3 py-2 rounded-sm text-sm focus:outline-none focus:border-foreground" />
+            <input id="feedback-email" name="email" autoComplete="email" spellCheck={false} type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="koa-field" />
           </div>
-          {err && <p className="text-xs text-destructive">{err}</p>}
+          {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={onClose} disabled={sending} className="flex-1 border border-border py-3 font-mono-label rounded-sm hover:bg-muted">Cancelar</button>
             <button type="submit" disabled={sending || message.trim().length < 5} className="flex-1 bg-foreground text-background py-3 font-mono-label rounded-sm hover:opacity-90 flex items-center justify-center gap-2">

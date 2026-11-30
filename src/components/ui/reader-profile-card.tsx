@@ -32,12 +32,9 @@ export function ReaderProfileCard({
         <p className="rpc-sub">{subtitle}</p>
         <dl className="rpc-stats">
           {stats.map((s) => (
-            <div key={s.label}>
-              <dt className="sr-only">{s.label}</dt>
-              <dd>
-                <span className="rpc-stat-value"><s.icon size={14} />{s.value}</span>
-                <span className="rpc-stat-label">{s.label}</span>
-              </dd>
+            <div key={s.label} className="flex flex-col-reverse items-center gap-0.5 py-3">
+              <dt className="rpc-stat-label">{s.label}</dt>
+              <dd className="rpc-stat-value"><s.icon size={14} aria-hidden="true" />{s.value}</dd>
             </div>
           ))}
         </dl>

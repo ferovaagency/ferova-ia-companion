@@ -70,7 +70,7 @@ const CSS = `.ko, .ko *{box-sizing:border-box;}
 .ko button,.ko input{font:inherit;color:inherit;}
 .ko .card{width:min(100%,480px);border-radius:30px;padding:26px 26px 20px;background:linear-gradient(170deg,oklch(0.29 0.075 281 / .78),oklch(0.21 0.06 280 / .82));border:1px solid var(--line);box-shadow:var(--glass-shine),var(--shadow-float);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow:hidden;}
 .ko .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
-.ko .steps button{height:6px;padding:0;border:0;border-radius:99px;background:oklch(1 0 0 / .1);position:relative;overflow:hidden;cursor:pointer;}
+.ko .steps button{height:6px;padding:0;border:0;background-clip:content-box;border-radius:99px;background:oklch(1 0 0 / .1);position:relative;overflow:hidden;cursor:pointer;}
 .ko .steps button:disabled{cursor:default;opacity:1;}
 .ko .steps button::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--primary),var(--accent));transform:scaleX(var(--f,0));transform-origin:left;transition:transform .5s cubic-bezier(.3,.8,.3,1);}
 .ko .top{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--muted2);}
@@ -97,20 +97,20 @@ const CSS = `.ko, .ko *{box-sizing:border-box;}
 .ko .who button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:13px;border:1px solid var(--line);border-radius:18px;background:var(--soft);cursor:pointer;text-align:left;transition:border-color .15s,transform .12s,background-color .15s,box-shadow .15s;}
 .ko .who button:hover{background:oklch(0.26 0.068 281 / .85);}
 .ko .who button:active{transform:scale(.98);}
-.ko .who button[aria-pressed=true]{background:oklch(0.3 0.09 281 / .9);border-color:var(--primary);box-shadow:0 0 0 1px var(--primary),0 10px 26px -14px oklch(0.71 0.15 278 / .9);}
+.ko .who button[aria-pressed=true],.ko .who button[aria-checked=true]{background:oklch(0.3 0.09 281 / .9);border-color:var(--primary);box-shadow:0 0 0 1px var(--primary),0 10px 26px -14px oklch(0.71 0.15 278 / .9);}
 .ko .who .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;}
 .ko .who .ic svg{width:32px;height:32px;shape-rendering:crispEdges;transition:transform .25s cubic-bezier(.3,1.6,.5,1);}
-.ko .who button:hover .ic svg,.ko .who button[aria-pressed=true] .ic svg{transform:translateY(-2px) rotate(-4deg);}
+.ko .who button:hover .ic svg,.ko .who button[aria-pressed=true] .ic svg,.ko .who button[aria-checked=true] .ic svg{transform:translateY(-2px) rotate(-4deg);}
 .ko .who b{display:block;font-size:14px;font-weight:600;line-height:1.2;}
 .ko .who small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted2);}
 .ko .who button::after{content:'';position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px oklch(1 0 0 / .25);transition:background-color .15s,box-shadow .15s;}
-.ko .who button[aria-pressed=true]::after{background:var(--sel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m3 6.2 2 2 4-4.4' fill='none' stroke='%231d1a3d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;box-shadow:none;}
+.ko .who button[aria-pressed=true]::after,.ko .who button[aria-checked=true]::after{background:var(--sel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m3 6.2 2 2 4-4.4' fill='none' stroke='%231d1a3d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;box-shadow:none;}
 .ko .pace{grid-template-columns:1fr;}
 .ko .pace button{flex-direction:row;align-items:center;gap:14px;padding-right:40px;}
 .ko .tags{display:flex;flex-wrap:wrap;gap:6px;min-height:108px;padding:9px;border-radius:16px;background:oklch(0.17 0.055 280 / .7);border:1px solid var(--line);cursor:text;align-content:flex-start;transition:box-shadow .2s,border-color .2s;}
 .ko .tags:focus-within{border-color:oklch(0.71 0.15 278 / .6);box-shadow:0 0 0 4px oklch(0.71 0.15 278 / .14);}
 .ko .tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 11px;border-radius:99px;background:oklch(0.71 0.15 278 / .2);color:var(--foreground);font-size:12.5px;animation:ko-tagIn .22s cubic-bezier(.3,1.4,.5,1) both;}
-.ko .tag button{width:16px;height:16px;padding:0;border:0;border-radius:99px;background:none;display:grid;place-items:center;cursor:pointer;opacity:.75;}
+.ko .tag button{width:22px;height:22px;padding:0;border:0;border-radius:99px;background:none;display:grid;place-items:center;cursor:pointer;opacity:.75;}
 .ko .tag button:hover{opacity:1;background:oklch(1 0 0 / .12);}
 .ko .tag.pending{box-shadow:0 0 0 1.5px var(--accent);}
 @keyframes ko-tagIn{from{opacity:0;transform:scale(.8);}}
@@ -283,17 +283,18 @@ export default function KoaOnboarding({ defaultValues, loadPicks, saveWish, onFi
     <div className="ko">
       <style>{CSS}</style>
       <section className="card" aria-labelledby="ko-title">
-        <div className="steps" role="tablist" aria-label="Pasos">
+        <div className="steps" role="list" aria-label="Progreso del perfil lector">
           {[1, 2, 3, 4].map((n, i) => (
-            <button key={n} type="button" role="tab" aria-label={`Paso ${n}`} aria-selected={n === step} disabled={n > step}
+            <button key={n} type="button" role="listitem" aria-label={n < step ? `Volver al paso ${n}` : `Paso ${n} de 4`} aria-current={n === step ? "step" : undefined} disabled={n > step}
               style={{ "--f": i < step ? 1 : 0 } as CSSProperties} onClick={() => { if (n < step) go(n, -1); }} />
           ))}
         </div>
         <div className="top">
-          <span><b>{step * 25}% de tu perfil lector</b> ✦</span>
+          <span><b>{step * 25}% de tu perfil lector</b> <span aria-hidden="true">✦</span></span>
           <span className="count" ref={countRef} aria-live="polite" title="Libros guardados en deseos">
             <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
             <span>{saved.length}</span>
+            <span className="sr-only">{saved.length === 1 ? "libro guardado en deseos" : "libros guardados en deseos"}</span>
           </span>
         </div>
         <div className="badge">
@@ -303,7 +304,7 @@ export default function KoaOnboarding({ defaultValues, loadPicks, saveWish, onFi
         <h1 id="ko-title">{title}</h1>
         <p className="sub">{sub}</p>
 
-        <div className={"stage" + (dir < 0 ? " back" : "")} aria-live="polite">
+        <div className={"stage" + (dir < 0 ? " back" : "")}>
           <div className={"pane" + (step === 1 ? " on" : "")}>
             <div className="lbl">Géneros <span>(elige los que quieras)</span></div>
             <div className="who">
@@ -345,7 +346,8 @@ export default function KoaOnboarding({ defaultValues, loadPicks, saveWish, onFi
             <div className="lbl">Tu ritmo</div>
             <div className="who pace" role="radiogroup" aria-label="Ritmo de lectura">
               {PACES.map((p) => (
-                <button key={p.v} type="button" role="radio" aria-checked={pace === p.v} aria-pressed={pace === p.v} onClick={() => setPace(p.v)}>
+                <button key={p.v} type="button" role="radio" aria-checked={pace === p.v} tabIndex={pace === p.v ? 0 : -1}
+                  onKeyDown={(e) => { const i = PACES.findIndex((x) => x.v === pace); const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const next = PACES[(i + d + PACES.length) % PACES.length]; setPace(next.v); (e.currentTarget.parentElement?.children[PACES.indexOf(next)] as HTMLElement | undefined)?.focus(); }} onClick={() => setPace(p.v)}>
                   <span className="ic" style={{ background: "oklch(0.71 0.15 278 / 0.16)" }}><Pixel rows={p.px} /></span>
                   <span><b>{p.t}</b><small>{p.d}</small></span>
                 </button>
@@ -356,13 +358,14 @@ export default function KoaOnboarding({ defaultValues, loadPicks, saveWish, onFi
           <div className={"pane" + (step === 4 ? " on" : "")}>
             {step === 4 && (
               <div className="grid">
-                {!picks && !picksError && [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" />)}
+                {!picks && !picksError && <span role="status" className="sr-only">Buscando libros para ti…</span>}
+                {!picks && !picksError && [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" aria-hidden="true" />)}
                 {picks && !picks.length && <div className="hint" style={{ gridColumn: "1/-1", textAlign: "center", padding: "40px 0" }}>Hoy el catálogo no devolvió libros nuevos para ti. Koa puede buscar más en Descubrir.</div>}
                 {picks?.map((pick, i) => {
                   const liked = saved.includes(pick.book.catalog_id);
                   return (
                     <article key={pick.book.catalog_id} className="prod" style={{ animationDelay: `${i * 60}ms` }}>
-                      <div className="art">{pick.book.cover_url && <img src={pick.book.cover_url} alt="" loading="lazy" />}</div>
+                      <div className="art">{pick.book.cover_url && <img src={pick.book.cover_url} alt="" width={128} height={192} loading="lazy" />}</div>
                       <span className="match">Por {pick.label}</span>
                       <button type="button" className="heart" aria-pressed={liked} disabled={saving === pick.book.catalog_id}
                         aria-label={liked ? `Guardado en deseos: ${pick.book.title}` : `Quiero leerlo: ${pick.book.title}`} onClick={() => void toggleWish(pick)}>

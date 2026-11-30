@@ -1579,3 +1579,34 @@ html.koa-native body {
   .lp-float b { font-size: 1.1rem; }
   .lp-bars { height: 40px; }
 }
+/* Estados hover que faltaban en chips e íconos */
+.koa-chip:hover:not(.active):not(:disabled) { background: oklch(0.3 0.075 281 / 0.7); color: var(--foreground); border-color: oklch(0.71 0.15 278 / 0.35); }
+.koa-icon:hover { background: oklch(0.32 0.08 281 / 0.7); border-color: oklch(0.71 0.15 278 / 0.35); }
+
+/* ---------- Ajustes de la auditoría (Web Interface Guidelines) ---------- */
+html { scroll-padding-top: 6rem; }
+@media (max-width: 640px) { html { scroll-padding-bottom: 6rem; } }
+button, a, input, select, textarea, label { touch-action: manipulation; }
+select { background-color: var(--background); color: var(--foreground); }
+select option { background-color: var(--background); color: var(--foreground); }
+html.koa-native { overscroll-behavior-y: none; }
+html.koa-native .skip-link:focus { top: env(safe-area-inset-top); }
+.koa-modal { overscroll-behavior: contain; }
+/* Foco visible y con contraste suficiente */
+.koa-field:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.koa-drop:focus-within { outline: 2px solid var(--primary); outline-offset: 3px; }
+.koa-profile-item:focus, .koa-profile-item[data-highlighted] { color: var(--foreground); }
+.koa-profile-item[data-highlighted] { outline: 2px solid var(--primary); outline-offset: -2px; }
+.koa-profile-signout[data-highlighted] { outline: 2px solid var(--destructive); outline-offset: -2px; }
+.koa-drop.disabled { pointer-events: none; }
+/* Las tiras con scroll horizontal no recortan el anillo de foco ni disparan «atrás» */
+.dash-nav, .adv-tabs { overscroll-behavior-x: contain; }
+@media (max-width: 860px) { .dash-nav { padding: 4px; } .dash-link:focus-visible { outline-offset: -2px; } }
+.adv-tab:focus-visible { outline-offset: -2px; }
+/* Números alineados */
+.dash-stat-value, .rpc-stat-value, .dash-dist-value { font-variant-numeric: tabular-nums; }
+/* Contraste del texto pequeño */
+.adv-window.locked { opacity: 0.75; }
+.adv-month.past { opacity: 0.85; }
+.lp-float small { opacity: 0.85; }
+@media (max-width: 640px) { .koa-mobile-nav a { font-size: 0.66rem; } }

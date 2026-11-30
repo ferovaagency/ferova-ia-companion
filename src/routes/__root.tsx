@@ -80,6 +80,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#14122b" },
+      { name: "color-scheme", content: "dark" },
       { title: "Lee con Koa — Descubre tu próxima lectura" },
       { name: "description", content: "Estantería digital con IA: organiza tu TBR, sigue tu velocidad de lectura, respeta el orden de tus sagas y recibe recomendaciones según tu estado de ánimo." },
       { name: "author", content: "Lee con Koa" },
@@ -93,6 +95,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       {rel:"icon",href:"/koa/favicon.png",type:"image/png"},
+      {rel:"preconnect",href:"https://fonts.googleapis.com"},
+      {rel:"preconnect",href:"https://fonts.gstatic.com",crossOrigin:"anonymous"},
       {rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Literata:ital,wght@0,400;0,500;1,400&display=swap"},
       {
         rel: "stylesheet",
