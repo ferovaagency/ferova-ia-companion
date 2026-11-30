@@ -1,5 +1,4 @@
 import { PageTitle, KoaMessage, Modal as KoaModal } from "@/components/koa/UI";
-import { CozyShelf } from "@/components/koa/CozyShelf";
 import { Button } from "@/components/ui/button";
 import { Wishlist } from "@/components/koa/Wishlist";
 import { userError } from "@/lib/koa-data";
@@ -408,7 +407,7 @@ function LibraryPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <main className="space-y-7">
+      <main className="space-y-5">
         <PageTitle eyebrow="Tu refugio lector" title="Mi biblioteca" actions={<><button className="koa-secondary" onClick={()=>setImportOpen(true)}>Importar Goodreads</button><button className="koa-gold" onClick={()=>setIsAdding(true)}>Escanear / Añadir libro</button></>}>Tus historias, tus pausas y todo lo que está por venir.</PageTitle>
         <div className="flex gap-4 text-xs text-muted-foreground"><Link to="/onboarding" className="underline">Mis preferencias</Link><button onClick={()=>setShowFeedback(true)} className="underline">Sugerencias y ayuda</button>{isAdmin&&<Link to="/admin">Administración</Link>}</div>
         {actionError&&!isAdding&&<p role="alert" className="koa-error">{actionError}</p>}
@@ -448,34 +447,27 @@ function LibraryPage() {
               {genres.map((g) => <option key={g}>{g}</option>)}
             </select>
           </div>
-          <button onClick={()=>setImportOpen(true)} className="border border-border px-3 py-2 rounded-xl text-sm">Importar Goodreads</button>
-          <button onClick={() => setIsAdding(true)} className="koa-button px-5 py-2.5 rounded-xl font-mono-label flex items-center justify-center gap-2">
-            <Plus className="w-3.5 h-3.5" /> Añadir libro
-          </button>
         </section>
 
-        <div className="flex gap-3"><Button variant={shelf?"default":"secondary"} aria-pressed={shelf} onClick={()=>setShelf(true)}>Estantería</Button><Button variant={!shelf?"default":"secondary"} aria-pressed={!shelf} onClick={()=>setShelf(false)}>Lista</Button></div>
         <nav aria-label="Filtrar estantería" className="flex flex-wrap gap-2">
           <button className={`koa-chip ${statusFilter==="ALL"?"active":""}`} aria-pressed={statusFilter==="ALL"} onClick={()=>setStatusFilter("ALL")}>Todos · {books.length}</button>
           {STATUS_ORDER.map(status=><button key={status} className={`koa-chip ${statusFilter===status?"active":""}`} aria-pressed={statusFilter===status} onClick={()=>setStatusFilter(status)}>{STATUS_LABEL[status]} · {books.filter(b=>b.status===status).length}</button>)}
           <button className={`koa-chip ${statusFilter==="WISH"?"active":""}`} aria-pressed={statusFilter==="WISH"} onClick={()=>setStatusFilter("WISH")}>Deseos</button>
           <button className="koa-chip ml-auto" onClick={()=>setGrid(!grid)}>{grid?"Vista lista":"Vista cuadrícula"}</button>
         </nav>
-        <div className="flex flex-wrap gap-2">{Array.from(new Set(books.flatMap(b=>b.moods))).slice(0,12).map(m=><button key={m} aria-pressed={moodFilter===m} className={`koa-chip ${moodFilter===m?"active":""}`} onClick={()=>setMoodFilter(moodFilter===m?"":m)}>#{m}</button>)}</div>
         {statusFilter==="WISH"&&<Wishlist books={books} refresh={refreshAll}/>}
         {statusFilter!=="WISH"&&books.length>0&&!filtered.some(b=>statusFilter==="ALL"||b.status===statusFilter)&&<p className="koa-empty">No hay libros con estos filtros.</p>}
         {/* Sections */}
-        {shelf && statusFilter!=="WISH" && <CozyShelf books={filtered.filter(b=>statusFilter==="ALL"||b.status===statusFilter)}/>}
-        {!shelf && STATUS_ORDER.map((status) => {
+        {STATUS_ORDER.map((status) => {
           const list = statusFilter==="WISH"||(statusFilter!=="ALL"&&statusFilter!==status)?[]:grouped[status];
           if (!list.length) return null;
           return (
             <section key={status} id={`shelf-${status}`} className="scroll-mt-4">
-              <h2 className="text-3xl mb-4 flex items-center gap-3">
+              <h2 className="text-xl mb-3 flex items-center gap-2">
                 {STATUS_LABEL[status]}
-                <span className="font-mono-label">{list.length}</span>
+                <span className="koa-count-pill">{list.length}</span>
               </h2>
-              <div className={`grid gap-4 ${grid?"md:grid-cols-2":"grid-cols-1"}`}>
+              <div className={`grid gap-3 ${grid?"sm:grid-cols-2 xl:grid-cols-3":"grid-cols-1"}`}>
                 {list.map((b) => (
                   <BookRow
                     key={b.id}
@@ -588,7 +580,7 @@ function LibraryPage() {
 /* ------------ Sub-components ------------ */
 function StatCard({ icon: Icon, label, value, extra }: { icon: LucideIcon; label: string; value: string; extra?: React.ReactNode }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4">
+    <div className="koa-card !p-4">
       <div className="flex items-center gap-2 mb-2">
         <Icon className="w-3.5 h-3.5 text-accent" />
         <span className="font-mono-label truncate">{label}</span>
@@ -637,8 +629,8 @@ function BookRow({
   const pct = book.pages > 0 ? Math.min(100, Math.round((book.current_page / book.pages) * 100)) : 0;
 
   return (
-    <div className="koa-card flex gap-4">
-      <BookCover book={book} className="w-16 h-24 sm:w-20 sm:h-28 text-xs" />
+    <div className="koa-card koa-book-card">
+      <BookCover book={book} className="w-16 h-24 text-xs" />
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -662,19 +654,14 @@ function BookRow({
           {book.moods?.slice(0, 2).map((m) => <span key={m} className="text-[11px] bg-accent/10 text-accent px-2.5 py-0.5 rounded-full">#{m}</span>)}
         </div>
 
-        {book.status==="READING"&&<ReadingTrail size="sm" current={book.current_page} total={book.pages} className="mt-4"/>}
-        {book.status==="READING"&&<Link to="/read" search={{book:book.id}} className="koa-button mt-3">Continuar sesión</Link>}
-        {book.status==="READING" && <button className="text-accent underline text-sm mt-3" onClick={onStartProgress}>Actualizar progreso · {book.current_page}{book.pages>0?`/${book.pages} (${pct}%)`:" páginas"}</button>}
-        <div className="flex flex-wrap gap-1 mt-3">
-          {STATUS_ORDER.map((s) => (
-            <button
-              key={s}
-              disabled={s===book.status} onClick={() => onStatus(s)}
-              className={`text-xs font-mono-label px-3 min-h-9 rounded-full transition-colors ${book.status === s ? "bg-[var(--indigo-deep)] text-white border-transparent" : "bg-muted hover:bg-border"}`}
-            >
-              {book.status==="READ"&&s==="READING"?"Volver a leer":STATUS_LABEL[s]}
-            </button>
-          ))}
+        {book.status==="READING"&&<ReadingTrail size="sm" current={book.current_page} total={book.pages} className="mt-3"/>}
+        <div className="flex flex-wrap items-center gap-2 mt-3">
+          {book.status==="READING"&&<Link to="/read" search={{book:book.id}} className="koa-button !min-h-9 !px-4 !py-1.5 text-xs">Continuar</Link>}
+          {book.status==="READING"&&<button type="button" className="koa-secondary !min-h-9 !px-4 !py-1.5 text-xs" onClick={onStartProgress}>Actualizar progreso</button>}
+          <label className="sr-only" htmlFor={`status-${book.id}`}>Estado de {book.title}</label>
+          <select id={`status-${book.id}`} value={book.status} onChange={(e) => onStatus(e.target.value as BookStatus)} className="koa-status-select">
+            {STATUS_ORDER.map((s) => <option key={s} value={s}>{book.status==="READ"&&s==="READING"?"Volver a leer":STATUS_LABEL[s]}</option>)}
+          </select>
         </div>
       </div>
     </div>

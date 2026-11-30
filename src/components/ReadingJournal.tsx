@@ -6,9 +6,11 @@ import { localDay, readingStreak } from "@/lib/reading";
 import { Link } from "@tanstack/react-router";
 import { usePlan } from "@/hooks/use-plan";
 import { FREE_LIMITS } from "@/lib/plans";
+import { CheckCircle2, ChevronDown, Flame, History, Pencil } from "lucide-react";
+import { BookCover } from "@/components/BookCover";
 // Días guardados como AAAA-MM-DD: se muestran con el formato local (en UTC para no correr el día).
 const formatDay = (iso: string) =>
-  /^d{4}-d{2}-d{2}$/.test(iso) ? new Intl.DateTimeFormat("es", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`)) : iso;
+  /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Intl.DateTimeFormat("es", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`)) : iso;
 
 export type Session = Tables<"reading_sessions">;
 export type Completion = Tables<"completed_readings">;
@@ -189,14 +191,6 @@ export function ReadingJournal({
     ...completed.flatMap((r) => (r.streak_day ? [r.streak_day] : [])),
   ];
   const streak = readingStreak(days, today);
-  const recentDays = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(today + "T12:00:00");
-    date.setDate(date.getDate() - 6 + index);
-    return {
-      day: localDay(date),
-      label: date.toLocaleDateString("es", { weekday: "short", day: "numeric" }),
-    };
-  });
   const { isFree } = usePlan();
   // Plan gratis: el historial muestra los últimos 6 meses; nada se borra y la racha usa todo.
   const historyFrom = (() => {
@@ -216,98 +210,150 @@ export function ReadingJournal({
     : completed;
   const shown = isFree ? sessions.filter((s) => s.day >= historyFrom) : sessions;
   const visible = selectedDay ? shown.filter((s) => s.day === selectedDay) : shown;
-  const titles = new Map(books.map((b) => [b.id, b.title]));
+  const byId = new Map(books.map((b) => [b.id, b]));
+  const done = days.includes(today);
+  const unique = [...new Set(days)].sort();
+  // Mejor racha: la serie más larga de días consecutivos con avance.
+  let best = 0;
+  let run = 0;
+  let prev = NaN;
+  for (const d of unique) {
+    const n = Date.parse(d + "T00:00:00Z") / 86400000;
+    run = n === prev + 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = n;
+  }
+  const monthDays = unique.filter((d) => d.slice(0, 7) === today.slice(0, 7)).length;
+  const strip = Array.from({ length: 14 }, (_, index) => {
+    const date = new Date(today + "T12:00:00");
+    date.setDate(date.getDate() - 13 + index);
+    const day = localDay(date);
+    return { day, weekday: date.toLocaleDateString("es", { weekday: "narrow" }), num: date.getDate() };
+  });
+  const relative = (day: string) => {
+    if (day === today) return "Hoy";
+    const y = new Date(today + "T12:00:00");
+    y.setDate(y.getDate() - 1);
+    if (day === localDay(y)) return "Ayer";
+    return formatDay(day);
+  };
+  // Historial agrupado por día (sesiones y libros terminados), del más reciente al más antiguo.
+  type Entry = { kind: "session"; s: Session } | { kind: "done"; r: Completion };
+  const entries: { day: string; e: Entry }[] = [
+    ...visible.slice(0, limit).map((s) => ({ day: s.day, e: { kind: "session" as const, s } })),
+    ...visibleCompletions.map((r) => ({ day: r.streak_day ?? (r.finished_at ? localDay(new Date(r.finished_at)) : ""), e: { kind: "done" as const, r } })),
+  ].sort((a, b) => (a.day < b.day ? 1 : -1));
+  const groups: { day: string; items: Entry[] }[] = [];
+  for (const { day, e } of entries) {
+    const last = groups[groups.length - 1];
+    if (last && last.day === day) last.items.push(e);
+    else groups.push({ day, items: [e] });
+  }
   return (
-    <section className="border border-border p-4 rounded-xl bg-card">
-      <h2 className="font-serif font-bold text-xl">
-        Racha de lectura · {streak} {streak === 1 ? "día" : "días"}
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        {days.includes(today)
-          ? "Hoy ya registraste una lectura."
-          : "Registra un avance o termina un libro que estés leyendo para marcar hoy."}{" "}
-        Cada fecha cuenta una vez.
-      </p>
-      <div className="grid grid-cols-7 gap-1 max-w-md mt-3">
-        {recentDays.map(({ day, label }) => (
-          <button
-            key={day}
-            className={
-              days.includes(day)
-                ? "bg-[var(--indigo-deep)] text-white rounded-lg p-1 text-xs"
-                : "bg-muted rounded-xl p-1 text-xs"
-            }
-            aria-label={formatDay(day) + (days.includes(day) ? ", con avance" : ", sin avance")}
-            onClick={() => {
-              setSelectedDay(day);
-              setOpen(true);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="mt-3">
-        <summary className="cursor-pointer">Historial de lectura</summary>
-        <label className="block mt-3 text-sm">
-          Consultar por fecha{" "}
-          <input
-            type="date"
-            value={selectedDay}
-            max={today}
-            onChange={(e) => setSelectedDay(e.target.value)}
-          />
-        </label>
-        {selectedDay && (
-          <button className="text-sm underline" onClick={() => setSelectedDay("")}>
-            Ver todas las fechas
-          </button>
-        )}
-        {selectedDay && visible.length === 0 && visibleCompletions.length === 0 && (
-          <p>Sin sesiones ese día.</p>
-        )}
-        {hidden > 0 && (
-          <p className="text-sm my-3 koa-muted">
-            Ves los últimos {FREE_LIMITS.historyMonths} meses. Tienes {hidden} {hidden === 1 ? "sesión anterior guardada" : "sesiones anteriores guardadas"}: <Link to="/pro" className="underline">verlas con Pro</Link>.
-          </p>
-        )}
-        {sessions.length === 0 && completed.length === 0 && (
-          <p className="text-sm my-3">Aquí aparecerá tu primera sesión cuando guardes un avance.</p>
-        )}
-        {visible.slice(0, limit).map((s) => (
-          <div key={s.id} className="border-b py-2 space-y-1 text-sm">
-            <p>
-              {formatDay(s.day)} · <strong className="break-words">{titles.get(s.book_id)}</strong> · lectura {s.cycle}
-            </p>
-            <p>
-              Páginas {s.from_page + 1}–{s.to_page}
-              {s.minutes && " · " + s.minutes + " min"}
-            </p>
-            {s.note && <p className="break-words">{s.note}</p>}
-            <button className="underline" onClick={() => edit(s)}>
-              Editar sesión
-            </button>
+    <div className="space-y-4">
+      <section className={`koa-streak ${done ? "lit" : ""}`} aria-labelledby="streak-title">
+        <div className="koa-streak-main">
+          <div className="koa-streak-flame" aria-hidden="true">
+            <Flame size={44} strokeWidth={1.8} />
           </div>
-        ))}
-        {limit < visible.length && (
-          <button className="underline" onClick={() => setLimit(limit + 20)}>
-            Ver más sesiones
+          <div>
+            <h2 id="streak-title" className="sr-only">Racha de lectura</h2>
+            <p className="koa-streak-num">
+              {streak}
+              <span>{streak === 1 ? "día seguido" : "días seguidos"}</span>
+            </p>
+            <p className={`koa-streak-status ${done ? "ok" : "todo"}`}>
+              {done ? <><CheckCircle2 size={15} aria-hidden="true" /> Hoy ya cuenta</> : <><Flame size={15} aria-hidden="true" /> Lee hoy para no cortarla</>}
+            </p>
+          </div>
+        </div>
+        <dl className="koa-streak-stats">
+          <div><dt>Mejor racha</dt><dd>{best} {best === 1 ? "día" : "días"}</dd></div>
+          <div><dt>Este mes</dt><dd>{monthDays} {monthDays === 1 ? "día" : "días"}</dd></div>
+        </dl>
+        <div className="koa-streak-strip" role="list" aria-label="Últimos 14 días">
+          {strip.map(({ day, weekday, num }) => {
+            const on = days.includes(day);
+            return (
+              <button key={day} type="button" role="listitem" className={`koa-streak-day ${on ? "on" : ""} ${day === today ? "today" : ""}`}
+                aria-label={formatDay(day) + (on ? ", con avance" : ", sin avance")}
+                onClick={() => { setSelectedDay(day); setOpen(true); }}>
+                <small>{weekday}</small>
+                <span>{on ? <Flame size={14} aria-hidden="true" /> : num}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="koa-streak-help">Suma un día al guardar un avance de páginas o al terminar un libro que estabas leyendo. Cada fecha cuenta una vez.</p>
+      </section>
+
+      <section className="koa-card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" className="koa-history-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <History size={18} aria-hidden="true" />
+            <span>Historial de lectura</span>
+            <ChevronDown size={16} aria-hidden="true" className={open ? "rotate-180 transition-transform" : "transition-transform"} />
           </button>
+          {open && (
+            <div className="flex items-center gap-2">
+              <label className="sr-only" htmlFor="history-day">Consultar por fecha</label>
+              <input id="history-day" type="date" className="koa-field !min-h-10 !py-1.5 w-auto" value={selectedDay} max={today} onChange={(e) => setSelectedDay(e.target.value)} />
+              {selectedDay && <button type="button" className="koa-secondary !min-h-10" onClick={() => setSelectedDay("")}>Ver todo</button>}
+            </div>
+          )}
+        </div>
+        {open && (
+          <div className="mt-4">
+            {hidden > 0 && (
+              <p className="text-sm mb-3 koa-muted">
+                Ves los últimos {FREE_LIMITS.historyMonths} meses. Tienes {hidden} {hidden === 1 ? "sesión anterior guardada" : "sesiones anteriores guardadas"}: <Link to="/pro" className="underline">verlas con Pro</Link>.
+              </p>
+            )}
+            {sessions.length === 0 && completed.length === 0 && <p className="koa-muted text-sm">Aquí aparecerá tu primera sesión cuando guardes un avance.</p>}
+            {selectedDay && !groups.length && <p className="koa-muted text-sm">Sin lecturas registradas ese día.</p>}
+            <ol className="koa-timeline">
+              {groups.map((g) => (
+                <li key={g.day}>
+                  <p className="koa-timeline-day">{g.day ? relative(g.day) : "Fecha desconocida"}</p>
+                  <ul className="space-y-2">
+                    {g.items.map((item) => {
+                      const book = byId.get(item.kind === "session" ? item.s.book_id : item.r.book_id);
+                      return item.kind === "session" ? (
+                        <li key={item.s.id} className="koa-timeline-item">
+                          {book && <BookCover book={book} className="w-9 h-[54px] text-[8px]" />}
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-sm break-words line-clamp-2">{book?.title ?? "Libro"}</p>
+                            <p className="text-xs koa-muted tabular-nums">
+                              Págs. {item.s.from_page + 1}–{item.s.to_page}
+                              {item.s.minutes ? ` · ${item.s.minutes} min` : ""}
+                              {item.s.cycle > 1 ? ` · relectura ${item.s.cycle}` : ""}
+                            </p>
+                            {item.s.note && <p className="text-xs mt-1 break-words">{item.s.note}</p>}
+                          </div>
+                          <button type="button" className="koa-icon !w-10 !h-10" aria-label={`Editar sesión de ${book?.title ?? "este libro"}`} onClick={() => edit(item.s)}>
+                            <Pencil size={15} aria-hidden="true" />
+                          </button>
+                        </li>
+                      ) : (
+                        <li key={item.r.book_id + item.r.cycle} className="koa-timeline-item done">
+                          {book && <BookCover book={book} className="w-9 h-[54px] text-[8px]" />}
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-sm break-words line-clamp-2">{book?.title ?? "Libro"}</p>
+                            <p className="text-xs koa-timeline-done"><CheckCircle2 size={13} aria-hidden="true" /> Terminado{item.r.cycle > 1 ? ` · lectura ${item.r.cycle}` : ""}</p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+            {limit < visible.length && (
+              <button type="button" className="koa-secondary mt-4 w-full" onClick={() => setLimit(limit + 20)}>Ver más sesiones</button>
+            )}
+          </div>
         )}
-        {visibleCompletions.length > 0 && (
-          <>
-            <h3 className="font-semibold mt-4">Lecturas terminadas</h3>
-            {visibleCompletions.map((r) => (
-              <div key={r.book_id + r.cycle} className="text-sm">
-                {titles.get(r.book_id)} · lectura {r.cycle} ·{" "}
-                {r.finished_at
-                  ? new Date(r.finished_at).toLocaleDateString("es")
-                  : "Fecha desconocida"}
-              </div>
-            ))}
-          </>
-        )}
-      </details>
-    </section>
+      </section>
+    </div>
   );
 }
