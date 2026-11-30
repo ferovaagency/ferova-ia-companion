@@ -9,29 +9,53 @@ const openDoc = z.object({ key: z.string(), title: z.string(), author_name: z.ar
 const records = (value: unknown, field: string) => (value && typeof value === "object" && Array.isArray((value as Record<string, unknown>)[field]) ? ((value as Record<string, unknown>)[field] as unknown[]) : []);
 // Open Library pide que los clientes se identifiquen; sin esto puede limitar o bloquear.
 const CATALOG_HEADERS = { "user-agent": "LeeConKoa/1.0 (+https://librero-ia.ferova.com.co)", accept: "application/json" };
-export async function catalogPool(queries: string[]): Promise<CatalogBook[]> {
+async function googleBooks(query: string, key: string): Promise<CatalogBook[]> {
+  const response = await fetch(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q: query, maxResults: "30", printType: "books", key })}`, { headers: CATALOG_HEADERS, signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error(`google ${response.status}`);
+  const items = records(await response.json(), "items").flatMap((raw) => { const r = volumeItem.safeParse(raw); return r.success ? [r.data] : []; });
   const books: CatalogBook[] = [];
-  await Promise.all(queries.slice(0, 6).map(async (query) => {
-    try {
-      // Sin API key, Google Books comparte un cupo global que suele estar agotado (429).
-      const key = process.env.GOOGLE_BOOKS_API_KEY;
-      const response = await fetch(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q: query, maxResults: "30", printType: "books", ...(key ? { key } : {}) })}`, { headers: CATALOG_HEADERS, signal: AbortSignal.timeout(12000) });
-      if (!response.ok) throw new Error(`google ${response.status}`);
-      const items = records(await response.json(), "items").flatMap((raw) => { const r = volumeItem.safeParse(raw); return r.success ? [r.data] : []; });
-      for (const item of items) {
-        const info = item.volumeInfo;
-        if (!info.authors?.length) continue;
-        const url = info.imageLinks?.thumbnail?.replace(/^http:/, "https:");
-        books.push({ catalog_id: `google:${item.id}`, title: info.title, author: info.authors.join(", "), isbn: info.industryIdentifiers?.find((i) => i.type === "ISBN_13")?.identifier ?? info.industryIdentifiers?.find((i) => i.type === "ISBN_10")?.identifier ?? null, cover_url: url && new URL(url).hostname === "books.google.com" ? url : null, pages: info.pageCount ?? 0, genre: info.categories?.[0] ?? "", description: (info.description ?? "").replace(/<[^>]+>/g, "").slice(0, 1200) });
-      }
-    } catch (error) { console.warn("[catalog] Google Books", error instanceof Error ? error.message : error); /* A second established catalog is available, never arbitrary URLs. */ }
-    try {
-      const response = await fetch(`https://openlibrary.org/search.json?${new URLSearchParams({ q: query.replace(/(?:inauthor|subject|intitle):/g,""), limit: "30", fields: "key,title,author_name,isbn,cover_i" })}`, { headers: CATALOG_HEADERS, signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error(`openlibrary ${response.status}`);
-      const docs = records(await response.json(), "docs").flatMap((raw) => { const r = openDoc.safeParse(raw); return r.success ? [r.data] : []; });
-      for (const doc of docs) if (doc.author_name?.length) books.push({ catalog_id: `openlibrary:${doc.key}`, title: doc.title, author: doc.author_name.join(", "), isbn: doc.isbn?.find((i) => i.length === 13) ?? doc.isbn?.[0] ?? null, cover_url: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : null, description: "" });
-    } catch (error) { console.warn("[catalog] Open Library", error instanceof Error ? error.message : error); /* Report insufficient verified candidates upstream. */ }
-  }));
+  for (const item of items) {
+    const info = item.volumeInfo;
+    if (!info.authors?.length) continue;
+    const url = info.imageLinks?.thumbnail?.replace(/^http:/, "https:");
+    books.push({ catalog_id: `google:${item.id}`, title: info.title, author: info.authors.join(", "), isbn: info.industryIdentifiers?.find((i) => i.type === "ISBN_13")?.identifier ?? info.industryIdentifiers?.find((i) => i.type === "ISBN_10")?.identifier ?? null, cover_url: url && new URL(url).hostname === "books.google.com" ? url : null, pages: info.pageCount ?? 0, genre: info.categories?.[0] ?? "", description: (info.description ?? "").replace(/<[^>]+>/g, "").slice(0, 1200) });
+  }
+  return books;
+}
+async function openLibrary(query: string, timeout: number): Promise<CatalogBook[]> {
+  const response = await fetch(`https://openlibrary.org/search.json?${new URLSearchParams({ q: query.replace(/(?:inauthor|subject|intitle):/g, "").replace(/["']/g, " ").trim(), limit: "30", fields: "key,title,author_name,isbn,cover_i" })}`, { headers: CATALOG_HEADERS, signal: AbortSignal.timeout(timeout) });
+  if (!response.ok) throw new Error(`openlibrary ${response.status}`);
+  const docs = records(await response.json(), "docs").flatMap((raw) => { const r = openDoc.safeParse(raw); return r.success ? [r.data] : []; });
+  return docs.flatMap((doc) => (doc.author_name?.length ? [{ catalog_id: `openlibrary:${doc.key}`, title: doc.title, author: doc.author_name.join(", "), isbn: doc.isbn?.find((i) => i.length === 13) ?? doc.isbn?.[0] ?? null, cover_url: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : null, description: "" }] : []));
+}
+async function searchOne(query: string, key: string | undefined, timeout: number): Promise<CatalogBook[]> {
+  const found: CatalogBook[] = [];
+  // Sin API key, Google Books comparte un cupo global casi siempre agotado (429): no se consulta.
+  if (key) {
+    try { found.push(...(await googleBooks(query, key))); } catch (error) { console.warn("[catalog] Google Books", error instanceof Error ? error.message : error); }
+  }
+  try { found.push(...(await openLibrary(query, timeout))); } catch (error) { console.warn("[catalog] Open Library", error instanceof Error ? error.message : error); }
+  return found;
+}
+// Cloudflare deja ~6 conexiones abiertas por petición: se busca de a 3 consultas para que
+// ninguna espere en cola mientras corre su tiempo límite. Si nada responde, se reintenta con
+// búsquedas más simples, una por una.
+export async function catalogPool(queries: string[]): Promise<CatalogBook[]> {
+  const key = process.env.GOOGLE_BOOKS_API_KEY;
+  const list = queries.slice(0, 6);
+  const books: CatalogBook[] = [];
+  for (let i = 0; i < list.length; i += 3) {
+    const batch = await Promise.all(list.slice(i, i + 3).map((q) => searchOne(q, key, 25000)));
+    books.push(...batch.flat());
+  }
+  if (!books.length) {
+    const simple = [...new Set(list.map((q) => q.replace(/(?:inauthor|subject|intitle):/g, "").split(/\s+/).filter((w) => w.length > 2).slice(0, 3).join(" ")).filter(Boolean))].slice(0, 3);
+    for (const q of simple) {
+      books.push(...(await searchOne(q, undefined, 25000)));
+      if (books.length >= 40) break;
+    }
+    if (!books.length) console.warn("[catalog] sin resultados", list);
+  }
   return uniqueDiscoveries(books, []);
 }
 export async function selectDiscoveries(context: unknown, request: string, count: number, excluded: IdentityBook[]) {
