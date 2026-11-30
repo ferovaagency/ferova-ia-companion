@@ -1301,3 +1301,115 @@ html.koa-native body {
 
 .lp .koa-footer { padding-bottom: 6rem; }
 .lp-demo #oraculo-demo { border-top: 0; padding-top: 0.5rem; }
+
+/* ---------- Progreso de lectura: Koa recorre el sendero ---------- */
+.koa-trail { --trail-min: 34px; --trail-h: 34px; width: 100%; }
+.koa-trail-sm { --trail-min: 22px; --trail-h: 22px; }
+.koa-trail-track {
+  position: relative;
+  height: var(--trail-h);
+  border-radius: 999px;
+  background: linear-gradient(180deg, oklch(0.16 0.05 280 / 0.9), oklch(0.22 0.06 280 / 0.9));
+  box-shadow: inset 0 2px 6px oklch(0.05 0.03 280 / 0.6), 0 0 0 1px var(--glass-edge);
+  overflow: visible;
+}
+.koa-trail-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--indigo-deep), var(--primary) 70%, oklch(0.83 0.14 75));
+  box-shadow: 0 0 18px oklch(0.71 0.15 278 / 0.45), inset 0 1px 0 oklch(1 0 0 / 0.25);
+  transition: width 1.2s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+.koa-trail.done .koa-trail-fill { background: linear-gradient(90deg, var(--primary), var(--mint)); }
+.koa-trail-dash {
+  position: absolute;
+  left: calc(var(--trail-min) + 6px);
+  right: calc(var(--trail-h) + 6px);
+  top: 50%;
+  height: 2px;
+  translate: 0 -50%;
+  background: repeating-linear-gradient(90deg, oklch(1 0 0 / 0.38) 0 10px, transparent 10px 18px);
+  pointer-events: none;
+}
+.koa-trail-goal {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--trail-h) - 8px);
+  height: calc(var(--trail-h) - 8px);
+  color: var(--accent);
+}
+.koa-trail-goal svg { width: 70%; height: 70%; }
+.koa-trail.done .koa-trail-goal { color: oklch(0.2 0.05 180); }
+.koa-trail-koa {
+  position: absolute;
+  top: 50%;
+  translate: -100% -50%;
+  width: var(--trail-h);
+  height: var(--trail-h);
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--lavender-soft);
+  box-shadow: 0 4px 14px oklch(0.1 0.05 280 / 0.6);
+  transition: left 1.2s cubic-bezier(0.25, 0.9, 0.3, 1);
+  animation: koa-trail-step 0.9s ease-in-out infinite;
+}
+.koa-trail-koa img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; }
+.koa-trail.done .koa-trail-koa { animation: none; }
+@keyframes koa-trail-step { 50% { transform: translateY(-2px) rotate(-4deg); } }
+.koa-trail-meta { margin-top: 1rem; text-align: center; }
+.koa-trail-pct {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.koa-trail-pct small { margin-left: 0.15rem; font-size: 0.9rem; font-weight: 500; color: var(--muted-foreground); letter-spacing: 0; }
+.koa-trail-stage { margin-top: 0.35rem; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--primary); }
+.koa-trail.done .koa-trail-stage { color: var(--mint); }
+.koa-trail-page { margin-top: 0.25rem; font-size: 0.8rem; color: var(--muted-foreground); }
+.koa-trail-mini { display: flex; justify-content: space-between; margin-top: 0.4rem; font-size: 0.7rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .koa-trail-fill, .koa-trail-koa { transition: none; animation: none; }
+}
+
+/* ---------- Zona para soltar archivos ---------- */
+.koa-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 150px;
+  padding: 1.5rem 1.25rem;
+  border-radius: 24px;
+  border: 1.5px dashed oklch(0.71 0.15 278 / 0.35);
+  background: oklch(0.71 0.15 278 / 0.04);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.koa-drop:hover, .koa-drop:focus-within { border-color: oklch(0.71 0.15 278 / 0.65); background: oklch(0.71 0.15 278 / 0.08); }
+.koa-drop:focus-within { box-shadow: 0 0 0 4px oklch(0.71 0.15 278 / 0.14); }
+.koa-drop.dragging { border-style: solid; border-color: var(--primary); background: oklch(0.71 0.15 278 / 0.12); transform: scale(1.01); }
+.koa-drop.invalid { border-color: var(--destructive); background: oklch(0.8 0.12 22 / 0.08); }
+.koa-drop.disabled { opacity: 0.55; cursor: default; }
+.koa-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--primary);
+  background: oklch(0.71 0.15 278 / 0.14);
+}
+.koa-drop.invalid .koa-drop-icon { color: var(--destructive); background: oklch(0.8 0.12 22 / 0.14); }
+.koa-drop-title { font-weight: 650; font-size: 0.92rem; letter-spacing: -0.01em; }
+.koa-drop-hint { font-size: 0.76rem; color: var(--muted-foreground); }
+.koa-drop-error { margin-top: 0.5rem; font-size: 0.8rem; color: var(--destructive); }

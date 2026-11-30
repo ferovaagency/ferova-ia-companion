@@ -17,6 +17,7 @@ import {
 import { BookCover } from "@/components/BookCover";
 import { Soundscape } from "@/components/koa/Soundscape";
 import { Chat } from "@/components/koa/Chat";
+import { ReadingTrail } from "@/components/ui/reading-trail";
 export const Route = createFileRoute("/_authenticated/read")({
   validateSearch: (s: Record<string, unknown>): { book?: string } => ({
     book: typeof s.book === "string" ? s.book : undefined,
@@ -173,12 +174,10 @@ function ReadingSession({
             <div>
               <p className="koa-eyebrow">Lectura en curso</p>
               <h2>{book.title}</h2>
-              <p className="koa-muted">
-                {book.author} · Pág. {book.current_page}
-                {book.pages > 0 && ` de ${book.pages}`}
-              </p>
+              <p className="koa-muted">{book.author}</p>
             </div>
           </div>
+          <ReadingTrail current={book.current_page} total={book.pages} className="mt-6" />
           <div className="koa-timer" aria-label={`${mins} minutos y ${secs} segundos`}>
             {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
           </div>

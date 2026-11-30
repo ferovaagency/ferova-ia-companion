@@ -27,6 +27,7 @@ import { amazonWishlistUrl } from "@/lib/amazon";
 import { getSessionUser } from "@/lib/session-user";
 import { localDay } from "@/lib/reading";
 import { DateField, readingZone, saveFinishedDate } from "@/components/koa/ReadDate";
+import { ReadingTrail } from "@/components/ui/reading-trail";
 
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({
@@ -658,7 +659,7 @@ function BookRow({
           {book.moods?.slice(0, 2).map((m) => <span key={m} className="text-[10px] bg-accent/10 text-accent px-2 py-0.5 rounded-sm">#{m}</span>)}
         </div>
 
-        {book.status==="READING"&&<div className="koa-progress mt-4"><span style={{width:`${pct}%`}}/></div>}
+        {book.status==="READING"&&<ReadingTrail size="sm" current={book.current_page} total={book.pages} className="mt-4"/>}
         {book.status==="READING"&&<Link to="/read" search={{book:book.id}} className="koa-button mt-3">Continuar sesión</Link>}
         {book.status==="READING" && <button className="text-accent underline text-sm mt-3" onClick={onStartProgress}>Actualizar progreso · {book.current_page}{book.pages>0?`/${book.pages} (${pct}%)`:" páginas"}</button>}
         <div className="flex flex-wrap gap-1 mt-3">

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Book } from "@/types";
 import { previewGoodreads } from "@/lib/goodreads";
 import { supabase } from "@/integrations/supabase/client";
+import { DropZone } from "@/components/ui/drop-zone";
 export function GoodreadsImport({
   books,
   refresh,
@@ -75,12 +76,13 @@ export function GoodreadsImport({
         En Goodreads, abre My Books → Import and Export → Export Library. Elige aquí el CSV
         descargado para revisar tus libros antes de guardarlos.
       </p>
-      <input
-        aria-label="CSV de Goodreads"
-        type="file"
-        accept=".csv,text/csv"
+      <DropZone
+        accept={[".csv", "text/csv", "application/vnd.ms-excel"]}
+        typeLabel="el archivo CSV de Goodreads"
+        title="Suelta aquí tu CSV de Goodreads"
+        hint="Arrastra el archivo exportado o toca para elegirlo"
         disabled={busy}
-        onChange={(e) => void load(e.target.files?.[0])}
+        onFiles={([file]) => void load(file)}
       />
       {rows.length > 0 && (
         <>

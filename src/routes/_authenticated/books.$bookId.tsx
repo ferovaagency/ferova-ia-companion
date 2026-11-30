@@ -12,6 +12,7 @@ import type { Book } from "@/types";
 import { BookFeelings } from "@/components/koa/BookFeelings";
 import { StarRating, formatStars } from "@/components/koa/StarRating";
 import { ReadDate } from "@/components/koa/ReadDate";
+import { ReadingTrail } from "@/components/ui/reading-trail";
 export const Route = createFileRoute("/_authenticated/books/$bookId")({
   head: () => ({
     meta: [{ title: "Tu libro — Lee con Koa" }, { name: "description", content: "Detalles y progreso de tu libro privado." }, { property: "og:title", content: "Tu libro — Lee con Koa" }, { property: "og:description", content: "Tu lectura, tus reseñas y tu cuaderno." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }],
@@ -98,15 +99,7 @@ function BookPage() {
             {b.isbn && ` · ISBN ${b.isbn}`}
             {b.series_name && ` · ${b.series_name} #${b.series_index ?? "?"}`}
           </p>
-          <div className="koa-progress mb-2">
-            <span
-              style={{ width: `${b.pages ? Math.min(100, (100 * b.current_page) / b.pages) : 0}%` }}
-            />
-          </div>
-          <p className="koa-muted">
-            Página {b.current_page}
-            {b.pages > 0 && ` de ${b.pages}`}
-          </p>
+          <ReadingTrail current={b.current_page} total={b.pages} />
           <div className="flex flex-wrap gap-2 mt-5">
             {b.status === "READING" ? (
               <>
