@@ -1,3 +1,4 @@
+import type React from "react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +38,7 @@ export function ReadingTrail({
     <div className={cn("koa-trail", size === "sm" && "koa-trail-sm", pct >= 100 && "done", className)}>
       <div
         className="koa-trail-track"
+        style={{ "--p": shown } as React.CSSProperties}
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -44,7 +46,7 @@ export function ReadingTrail({
         aria-valuetext={total > 0 ? `${pct} %, ${label}` : label}
         aria-label="Progreso de lectura"
       >
-        <span className="koa-trail-fill" style={{ width: `max(var(--trail-min), ${shown}%)` }} />
+        <span className="koa-trail-clip" aria-hidden="true"><span className="koa-trail-fill" /></span>
         <span className="koa-trail-dash" aria-hidden="true" />
         <span className="koa-trail-goal" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -52,8 +54,10 @@ export function ReadingTrail({
             <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
           </svg>
         </span>
-        <span className="koa-trail-koa" style={{ left: `max(var(--trail-min), ${shown}%)` }} aria-hidden="true">
-          <img src="/koa/icon.webp" alt="" width={34} height={34} />
+        <span className="koa-trail-rail" aria-hidden="true">
+          <span className="koa-trail-koa">
+            <img src="/koa/icon.webp" alt="" width={34} height={34} />
+          </span>
         </span>
       </div>
       {size === "lg" ? (

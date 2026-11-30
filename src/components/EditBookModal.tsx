@@ -29,6 +29,14 @@ export function EditBookModal({ book, books, refresh, onClose, onSave }: EditBoo
   const [moodsInput, setMoodsInput] = useState(book.moods?.join(", ") ?? "");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  const dirty =
+    title !== book.title || author !== book.author || genre !== book.genre || pages !== (book.pages || 0) ||
+    description !== (book.description || "") || seriesName !== (book.series_name || "") ||
+    seriesIndex !== (book.series_index ?? "") || coverUrl !== (book.cover_url || "") || moodsInput !== (book.moods?.join(", ") ?? "");
+  const close = () => {
+    if (dirty && !window.confirm("¿Cerrar sin guardar? Se pierden los cambios de este libro.")) return;
+    onClose();
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,7 +76,7 @@ export function EditBookModal({ book, books, refresh, onClose, onSave }: EditBoo
     <Modal
       title="Editar datos del libro"
       onClose={() => {
-        if (!isSaving) onClose();
+        if (!isSaving) close();
       }}
     >
       <p className="text-xs text-muted-foreground italic mb-4">
@@ -214,7 +222,7 @@ export function EditBookModal({ book, books, refresh, onClose, onSave }: EditBoo
         <div className="flex gap-3 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             disabled={isSaving}
             className="flex-1 bg-background border border-border py-3 font-mono-label hover:bg-muted transition-colors rounded-sm"
           >

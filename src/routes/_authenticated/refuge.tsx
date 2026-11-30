@@ -16,12 +16,12 @@ import { useReader } from "@/hooks/use-reader";
 import { DashboardShell, StatCard, WelcomeCard, DistributionCard } from "@/components/koa/Dashboard";
 import { ReaderProfileCard } from "@/components/ui/reader-profile-card";
 import { BookOpen, BookMarked, CheckCircle2, Heart, House, Share2, Sparkles, UserRound, Users, UsersRound, NotebookPen, List, Settings, Eye } from "lucide-react";
-export const Route = createFileRoute("/_authenticated/refuge")({ head: () => ({ meta: [{ title: "Mi refugio — Lee con Koa" }, { name: "description", content: "Tu perfil lector, amistades, privacidad y clubes." }, { property: "og:title", content: "Mi refugio — Lee con Koa" }, { property: "og:description", content: "Comparte solo lo que elijas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }), loader: ({ context }) => context.queryClient.ensureQueryData(socialOptions), component: Refuge });
+export const Route = createFileRoute("/_authenticated/refuge")({ validateSearch: (s: Record<string, unknown>): { tab?: string } => ({ tab: typeof s.tab === "string" ? s.tab : undefined }), head: () => ({ meta: [{ title: "Mi refugio — Lee con Koa" }, { name: "description", content: "Tu perfil lector, amistades, privacidad y clubes." }, { property: "og:title", content: "Mi refugio — Lee con Koa" }, { property: "og:description", content: "Comparte solo lo que elijas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }), loader: ({ context }) => context.queryClient.ensureQueryData(socialOptions), component: Refuge });
 function Refuge() {
   const queryClient=useQueryClient();const upload=useServerFn(uploadProfileMedia);
   const { data, refetch } = useSuspenseQuery(socialOptions);
   const [form, setForm] = useState<ProfileInput>(data.profile ? profileSchema.parse(data.profile) : { handle: "", name: "", bio: "", visibility: "private", club_id: null, avatar_path: null, cover_path: null });
-  const [tab, setTab] = useState("resumen"); const { data: shelf = [] } = useReader();
+  const navigateTab = Route.useNavigate(); const tab = Route.useSearch().tab ?? "resumen"; const setTab = (next: string) => void navigateTab({ search: { tab: next === "resumen" ? undefined : next }, replace: true }); const { data: shelf = [] } = useReader();
   const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
   const [handle, setHandle] = useState(""); const [clubName, setClubName] = useState(""); const [clubDescription, setClubDescription] = useState("");
   const [kind, setKind] = useState<"book" | "rating" | "list" | "bingo">("book"); const [source, setSource] = useState(""); const [visibility, setVisibility] = useState("private"); const [shareClub, setShareClub] = useState(""); const [consent, setConsent] = useState(false);

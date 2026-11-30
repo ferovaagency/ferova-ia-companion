@@ -1610,3 +1610,8 @@ html.koa-native .skip-link:focus { top: env(safe-area-inset-top); }
 .adv-month.past { opacity: 0.85; }
 .lp-float small { opacity: 0.85; }
 @media (max-width: 640px) { .koa-mobile-nav a { font-size: 0.66rem; } }
+/* Progreso: Koa y el relleno se mueven con transform (sin recalcular el layout en cada cuadro) */
+.koa-trail-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.koa-trail-clip .koa-trail-fill { width: 100%; transform: translateX(calc(max(var(--trail-min), var(--p) * 1%) - 100%)); transition: transform 1.2s cubic-bezier(0.25, 0.9, 0.3, 1); }
+.koa-trail-rail { position: absolute; inset: 0; pointer-events: none; transform: translateX(calc(max(var(--trail-min), var(--p) * 1%) - 100%)); transition: transform 1.2s cubic-bezier(0.25, 0.9, 0.3, 1); }
+.koa-trail-rail .koa-trail-koa { left: auto; right: 0; translate: 0 -50%; transition: none; }

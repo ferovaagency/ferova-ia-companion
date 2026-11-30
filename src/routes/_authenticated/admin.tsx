@@ -34,6 +34,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
     ],
     links: [{ rel: "canonical", href: "https://librero-ia.ferova.com.co/admin" }],
   }),
+  validateSearch: (s: Record<string, unknown>): { tab?: string } => ({ tab: typeof s.tab === "string" ? s.tab : undefined }),
   component: AdminPage,
 });
 
@@ -86,7 +87,9 @@ function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const [tab, setTab] = useState("resumen");
+  const navigateTab = Route.useNavigate();
+  const tab = Route.useSearch().tab ?? "resumen";
+  const setTab = (next: string) => void navigateTab({ search: { tab: next === "resumen" ? undefined : next }, replace: true });
 
   const refresh = async () => {
     setError(null);
