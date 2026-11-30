@@ -1,7 +1,7 @@
 // App de tienda (Capacitor): la interfaz corre en estos orígenes locales y llama a las
 // funciones de servidor con su token en Authorization (sin cookies). Solo ellos reciben
 // permiso CORS, y solo para funciones de servidor y la API.
-export const NATIVE_ORIGINS = new Set(["capacitor://localhost", "https://localhost", "http://localhost"]);
+export const NATIVE_ORIGINS = new Set(["capacitor://localhost", "https://localhost"]);
 // Solo para pruebas locales del paquete móvil en el navegador: en producción no existe.
 const devOrigin = typeof process !== "undefined" ? process.env?.KOA_DEV_NATIVE_ORIGIN : undefined;
 if (devOrigin) NATIVE_ORIGINS.add(devOrigin);
