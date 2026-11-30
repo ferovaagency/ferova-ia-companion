@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clearPrivateView } from "@/lib/privacy-cache";
-import { BookOpen, Library, NotebookPen, Sparkles, LogOut, Settings, Loader2, Compass, List, House } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { BookOpen, Library, Sparkles, Loader2, Compass, House } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/session-user";
+import { usePlan } from "@/hooks/use-plan";
+import { ProfileDropdown } from "@/components/ui/profile-dropdown";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ProBanner } from "./ProBanner";
 import { AdventPromo } from "./AdventPromo";
@@ -29,10 +31,8 @@ export function Koa({
 export function Brand() {
   return (
     <Link to="/discover" className="koa-brand">
-      <img src="/koa/icon.webp" alt="" width={40} height={40} />
-      <span>
-        Lee con Koa<small>Tu próxima lectura empieza contigo</small>
-      </span>
+      <img src="/koa/icon.webp" alt="" width={30} height={30} />
+      <span>Lee con Koa</span>
     </Link>
   );
 }
@@ -47,6 +47,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { data: session } = useQuery({ queryKey: ["koa-session-user"], queryFn: getSessionUser, staleTime: 5 * 60_000 });
+  const { plan } = usePlan();
+  const user = session?.data.user;
+  const email = user?.email ?? "";
+  const name = (user?.user_metadata?.name as string | undefined) || email.split("@")[0] || "Lector";
+  async function signOut() {
+    await queryClient.cancelQueries();
+    clearPrivateView(queryClient);
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  }
   return (
     <div className="koa-app">
       <a className="skip-link" href="#main-content">
@@ -57,30 +68,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav aria-label="Navegación principal" className="koa-desktop-nav">
           {tabs.map((t) => (
             <Link key={t.to} to={t.to} className={pathname.startsWith(t.to) ? "active" : ""}>
-              <t.icon size={16} />
+              <t.icon size={15} />
               {t.label}
             </Link>
           ))}
         </nav>
-        <div className="flex gap-2">
-          <Link to="/notebook" search={{ book: undefined }} className="koa-icon" aria-label="Cuaderno" title="Cuaderno"><NotebookPen size={18} /></Link>
-          <Link to="/lists" className="koa-icon" aria-label="Mis listas" title="Mis listas"><List size={18} /></Link>
-          <Link to="/settings" className="koa-icon" aria-label="Ajustes y ayuda">
-            <Settings size={18} />
-          </Link>
-          <Button variant="ghost" size="icon"
-            className="koa-icon"
-            aria-label="Cerrar sesión"
-            onClick={async () => {
-              await queryClient.cancelQueries();
-              clearPrivateView(queryClient);
-              await supabase.auth.signOut();
-              await navigate({ to: "/auth", replace: true });
-            }}
-          >
-            <LogOut size={18} />
-          </Button>
-        </div>
+        <ProfileDropdown
+          onSignOut={() => void signOut()}
+          data={{ name, email, plan: plan ? (plan.pro ? "Pro" : "Gratis") : null, isAdmin: plan?.source === "admin" }}
+        />
       </header>
       <div id="main-content" className="koa-container">
         <ProBanner />
