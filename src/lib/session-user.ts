@@ -18,14 +18,27 @@ const onboarded = new Map<string, boolean>();
 export async function needsOnboarding(userId: string): Promise<boolean> {
   const cached = onboarded.get(userId);
   if (cached !== undefined) return !cached;
+  // Terminar el onboarding no se deshace: se recuerda en el navegador y la app abre sin esperar.
+  try {
+    if (localStorage.getItem(`koa-onboarded-${userId}`) === "1") {
+      onboarded.set(userId, true);
+      return false;
+    }
+  } catch { /* almacenamiento bloqueado: se consulta */ }
   const { data, error } = await supabase.from("profiles").select("onboarding_finished_at").eq("id", userId).maybeSingle();
   // Ante un error no se bloquea la app: se vuelve a comprobar en la siguiente carga.
   if (error) return false;
   const done = Boolean(data?.onboarding_finished_at);
   onboarded.set(userId, done);
+  if (done) remember(userId);
   return !done;
+}
+
+function remember(userId: string) {
+  try { localStorage.setItem(`koa-onboarded-${userId}`, "1"); } catch { /* sin almacenamiento */ }
 }
 
 export function markOnboarded(userId: string) {
   onboarded.set(userId, true);
+  remember(userId);
 }

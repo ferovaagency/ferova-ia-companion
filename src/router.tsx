@@ -11,6 +11,10 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Al pasar el mouse o apoyar el dedo en un enlace se descarga el código de esa pantalla:
+    // al tocarlo ya está listo. Los datos los cachea React Query, por eso staleTime 0 aquí.
+    defaultPreload: "intent",
+    defaultPreloadDelay: 50,
     defaultPreloadStaleTime: 0,
   });
 

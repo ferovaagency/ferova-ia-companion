@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clearPrivateView } from "@/lib/privacy-cache";
@@ -6,7 +6,24 @@ import { BookOpen, Library, Sparkles, Loader2, Compass, House } from "lucide-rea
 import { supabase } from "@/integrations/supabase/client";
 import { getSessionUser } from "@/lib/session-user";
 import { usePlan } from "@/hooks/use-plan";
-import { ProfileDropdown } from "@/components/ui/profile-dropdown";
+import type { ProfileData } from "@/components/ui/profile-dropdown";
+// El menú de perfil (Radix Menu + Floating UI, ~45 KB) se carga aparte: mientras llega se ve
+// un botón idéntico, así la primera pantalla no lo espera.
+const ProfileDropdown = lazy(() => import("@/components/ui/profile-dropdown").then((m) => ({ default: m.ProfileDropdown })));
+function ProfileTrigger({ data }: { data: ProfileData }) {
+  const initials = data.name.trim().split(/s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("") || "K";
+  return (
+    <div className="relative">
+      <button type="button" className="koa-profile-trigger" aria-label={`Menú de ${data.name}`} aria-busy="true">
+        <span className="koa-profile-text">
+          <span className="block text-sm font-semibold leading-tight tracking-tight">{data.name}</span>
+          <span className="block text-xs leading-tight text-muted-foreground">{data.email}</span>
+        </span>
+        <span className="koa-avatar-ring"><span className="koa-avatar">{initials}</span></span>
+      </button>
+    </div>
+  );
+}
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ProBanner } from "./ProBanner";
 import { AdventPromo } from "./AdventPromo";
@@ -73,10 +90,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <ProfileDropdown
-          onSignOut={() => void signOut()}
-          data={{ name, email, plan: plan ? (plan.pro ? "Pro" : "Gratis") : null, isAdmin: plan?.source === "admin" }}
-        />
+        <Suspense fallback={<ProfileTrigger data={{ name, email }} />}>
+          <ProfileDropdown
+            onSignOut={() => void signOut()}
+            data={{ name, email, plan: plan ? (plan.pro ? "Pro" : "Gratis") : null, isAdmin: plan?.source === "admin" }}
+          />
+        </Suspense>
       </header>
       <div id="main-content" tabIndex={-1} className="koa-container outline-none">
         <ProBanner />

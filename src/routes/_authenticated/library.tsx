@@ -5,7 +5,7 @@ import { userError } from "@/lib/koa-data";
 import type { LucideIcon } from "lucide-react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   BookOpen, Plus, Sparkles, Library, Search, Trash2, Loader2, LogOut, Edit,
@@ -27,6 +27,10 @@ import { getSessionUser } from "@/lib/session-user";
 import { localDay } from "@/lib/reading";
 import { DateField, readingZone, saveFinishedDate } from "@/components/koa/ReadDate";
 import { ReadingTrail } from "@/components/ui/reading-trail";
+
+// Última biblioteca cargada por lector, solo en memoria de esta pestaña (se pierde al recargar).
+const librarySnapshots = new Map<string, { books: Book[]; sessions: Session[]; completed: Completion[]; goal: number; guide: boolean }>();
+if (typeof window !== "undefined") supabase.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") librarySnapshots.clear(); });
 
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({
@@ -55,6 +59,7 @@ function LibraryPage() {
   const recommend = useServerFn(recommendBook);
   const ensureMembershipFn = useServerFn(ensureMembership);
   const [books, setBooks] = useState<Book[]>([]);
+  const userIdRef = useRef<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -105,6 +110,14 @@ function LibraryPage() {
       const { data: u } = await getSessionUser();
       setUserEmail(u.user?.email ?? null);
       if (!u.user) return;
+      userIdRef.current = u.user.id;
+      // Volver a la biblioteca muestra al instante lo último cargado y lo actualiza detrás.
+      const snap = librarySnapshots.get(u.user.id);
+      if (snap) {
+        setBooks(snap.books); setSessions(snap.sessions); setCompleted(snap.completed);
+        setReadingGoal(snap.goal); setGoalDraft(snap.goal); setGuide(snap.guide);
+        setLoading(false);
+      }
       // La membresía (cortesías, rol admin) se sincroniza una vez por sesión y sin frenar la carga.
       const key = `koa-membership-${u.user.id}`;
       let cached: string | null = null;
@@ -143,25 +156,36 @@ function LibraryPage() {
     setBooks(list);
   }
 
+  useEffect(() => {
+    if (!loading && userIdRef.current) librarySnapshots.set(userIdRef.current, { books, sessions, completed, goal: readingGoal, guide });
+  }, [loading, books, sessions, completed, readingGoal, guide]);
+
   async function refreshAll() {
-    await refreshBooks();
-    try {
-      const allSessions:Session[]=[];
-      const allCompleted:Completion[]=[];
+    // Libros, sesiones y lecturas terminadas a la vez (antes iban una detrás de otra).
+    const loadSessions = async () => {
+      const all:Session[]=[];
       for(let offset=0;;offset+=500){
         const {data,error}=await supabase.from("reading_sessions").select("*").order("day",{ascending:false}).order("id").range(offset,offset+499);
         if(error) throw error;
-        allSessions.push(...data);
-        if(data.length<500) break;
+        all.push(...data);
+        if(data.length<500) return all;
       }
+    };
+    const loadCompleted = async () => {
+      const all:Completion[]=[];
       for(let offset=0;;offset+=500){
         const {data,error}=await supabase.from("completed_readings").select("*").order("finished_at",{ascending:false}).order("book_id").order("cycle").range(offset,offset+499);
         if(error) throw error;
-        allCompleted.push(...data);
-        if(data.length<500) break;
+        all.push(...data);
+        if(data.length<500) return all;
       }
-      setSessions(allSessions);setCompleted(allCompleted);setJournalError("");
-    }catch{setJournalError("No se pudo cargar el historial.");}
+    };
+    const [, journal] = await Promise.all([
+      refreshBooks(),
+      Promise.all([loadSessions(), loadCompleted()]).then(([a,b])=>({a,b})).catch(()=>null),
+    ]);
+    if(journal){setSessions(journal.a);setCompleted(journal.b);setJournalError("");}
+    else setJournalError("No se pudo cargar el historial.");
   }
 
   async function finishGuide(){
