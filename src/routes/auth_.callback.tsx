@@ -1,4 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  attributionMetadata,
+  clearAttribution,
+  readAttribution,
+  shouldTagNewUser,
+} from "@/lib/attribution";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cleanAuthUrl, readAuthReturn } from "@/lib/auth-return";
@@ -52,6 +58,22 @@ function hydrate(href: string): Promise<string | null> {
   return hydration;
 }
 
+// Alta con Google: la fuente (?ref= / utm_*) no viaja en el OAuth, así que se
+// copia a user_metadata al volver, solo si la cuenta es nueva y no tiene fuente.
+async function tagNewAccount() {
+  try {
+    const attribution = readAttribution();
+    if (!attribution) return;
+    const { data } = await supabase.auth.getUser();
+    const user = data.user;
+    if (!user || !shouldTagNewUser(user.user_metadata, user.created_at)) return;
+    const { error } = await supabase.auth.updateUser({ data: attributionMetadata(attribution) });
+    if (!error) clearAttribution();
+  } catch (cause) {
+    console.warn("[auth/callback] atribución", cause);
+  }
+}
+
 function AuthCallback() {
   const navigate = useNavigate();
   const [failure, setFailure] = useState<string | null>(null);
@@ -62,6 +84,7 @@ function AuthCallback() {
       if (!active) return;
       active = false;
       window.history.replaceState(window.history.state, "", cleanAuthUrl(href));
+      void tagNewAccount();
       navigate({ to: "/discover", replace: true });
     };
     const { data } = supabase.auth.onAuthStateChange((_e, session) => {

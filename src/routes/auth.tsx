@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { attributionMetadata, readAttribution } from "@/lib/attribution";
 import { useEffect, useState } from "react";
 import { BookOpen, Mail, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,7 +67,7 @@ function AuthPage() {
           options: {
             emailRedirectTo: appUrl("/auth/callback"),
             // El alta guarda la aceptación con la hora del servidor (migración 0020).
-            data: { privacy_version: PRIVACY_VERSION, contact_consent: contact },
+            data: { privacy_version: PRIVACY_VERSION, contact_consent: contact, ...attributionMetadata(readAttribution()) },
           },
         });
         if (error) throw error;

@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { captureAttribution } from "@/lib/attribution";
 import {
   Outlet,
   Link,
@@ -130,6 +131,7 @@ function RootComponent() {
   const [identity, setIdentity] = useState("initial");
   const [switching, setSwitching] = useState(false);
   useEffect(() => startNativeShell((path) => router.history.push(path)), [router]);
+  useEffect(() => captureAttribution(), []);
   useEffect(() => {
     let current: string | undefined;
     let revision = 0;

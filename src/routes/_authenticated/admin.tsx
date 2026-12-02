@@ -133,6 +133,7 @@ function AdminPage() {
       whopMonthly,
       whopYearly,
       courtesy: all.filter((u) => u.isPaid && u.paymentSource === "courtesy").length,
+      sources: Object.entries(all.reduce<Record<string, number>>((acc, u) => { const k = u.source ?? "Directo / sin fuente"; acc[k] = (acc[k] ?? 0) + 1; return acc; }, {})).sort((x, y) => y[1] - x[1]),
       mrr: whopMonthly * PRICES.monthly.usd + (whopYearly * PRICES.yearly.usd) / 12,
     };
   }, [all]);
@@ -140,7 +141,7 @@ function AdminPage() {
   const users = useMemo(() => {
     const q = search.toLowerCase().trim();
     return all
-      .filter((u) => !q || u.email.includes(q) || u.uid.toLowerCase().includes(q) || (u.displayName ?? "").toLowerCase().includes(q))
+      .filter((u) => !q || u.email.includes(q) || (u.source ?? "").includes(q) || u.uid.toLowerCase().includes(q) || (u.displayName ?? "").toLowerCase().includes(q))
       .filter((u) => {
         if (filter === "pro") return u.isPaid || u.isAdmin;
         if (filter === "free") return !u.isPaid && !u.isAdmin;
@@ -202,6 +203,8 @@ function AdminPage() {
               { label: "Whop anual", value: stats.whopYearly, tone: "mint" },
               { label: "Cortesía", value: stats.courtesy, tone: "ember" },
             ]} />
+          <DistributionCard title="Registros por fuente" subtitle="Enlaces con ?ref=aliado o utm_source"
+            rows={stats.sources.slice(0, 8).map(([label, value]) => ({ label, value }))} />
           <div className="dash-stats">
             <StatCard label="Registrados" value={stats.total} icon={Users} />
             <StatCard label="Pro" value={stats.pro} icon={Crown} tone="mint" />
@@ -231,7 +234,7 @@ function AdminPage() {
           <div className="relative">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <label htmlFor="admin-search" className="sr-only">Buscar lector</label>
-            <input id="admin-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por correo, nombre o id…" className="koa-field pl-10" />
+            <input id="admin-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por correo, nombre, id o fuente…" className="koa-field pl-10" />
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por plan">
             {filters.map((f) => (
@@ -247,7 +250,7 @@ function AdminPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold break-all">{u.email || "Sin correo"}</p>
-                      <p className="koa-muted text-xs">{u.displayName ? `${u.displayName} · ` : ""}desde {date(u.createdAt)}</p>
+                      <p className="koa-muted text-xs">{u.displayName ? `${u.displayName} · ` : ""}desde {date(u.createdAt)} · fuente: {u.source ?? "directo"}</p>
                     </div>
                     <div className="text-right">
                       <span className={`adv-chip ${label.tone}`}>{u.isPaid || u.isAdmin ? <Crown size={12} /> : null}{label.text}</span>

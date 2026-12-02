@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sourceLabel } from "@/lib/attribution";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -18,6 +19,8 @@ export type AdminUser = {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   accessExpiresAt: string | null;
+  /** Fuente del registro (?ref= o utm_source[/campaign]); null = directo o anterior a la atribución. */
+  source: string | null;
   books: number;
   usage: Partial<Record<"oracle" | "koa_chat" | "koa_ocr", number>>;
 };
@@ -145,6 +148,7 @@ export const listAdminPortal = createServerFn({ method: "GET" })
         currentPeriodEnd: m?.current_period_end ?? null,
         cancelAtPeriodEnd: Boolean(m?.cancel_at_period_end),
         accessExpiresAt: m?.access_expires_at ?? null,
+        source: sourceLabel(user.user_metadata),
         books: stats.get(user.id)?.books ?? 0,
         usage: stats.get(user.id)?.usage ?? {},
       };
