@@ -38,12 +38,20 @@ function scoreGoogleVolume(info: any, title: string, author?: string) {
   return titleScore * 1.5 + authorScore + hasPages + hasCover;
 }
 
+// Llave opcional de Google Books (solo servidor). Sin ella se usa la cuota
+// compartida, que suele responder 429.
+function withBooksKey(params: URLSearchParams) {
+  const key = process.env.GOOGLE_BOOKS_API_KEY;
+  if (key) params.set("key", key);
+  return params.toString();
+}
+
 async function fetchCatalogMetadata(title: string, author?: string): Promise<CatalogMetadata> {
   // Google Books — pull a wider candidate set and pick best match
   try {
     const q = [`intitle:${title}`, author ? `inauthor:${author}` : ""].filter(Boolean).join(" ");
     const params = new URLSearchParams({ q, maxResults: "10", printType: "books" });
-    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?${params.toString()}`);
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?${withBooksKey(params)}`);
     if (r.ok) {
       const d: any = await r.json();
       const items: any[] = d.items || [];
@@ -111,7 +119,7 @@ async function fetchCatalogMetadata(title: string, author?: string): Promise<Cat
 async function fetchOriginalCover(title: string, author?: string): Promise<string | null> {
   try {
     const q = [`intitle:${title}`, author ? `inauthor:${author}` : ""].filter(Boolean).join(" ");
-    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q, maxResults: "1" }).toString()}`);
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?${withBooksKey(new URLSearchParams({ q, maxResults: "1" }))}`);
     if (r.ok) {
       const d: any = await r.json();
       const img =
