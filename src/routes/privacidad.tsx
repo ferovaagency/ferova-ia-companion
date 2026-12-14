@@ -39,7 +39,7 @@ function Privacy() {
         </p>
 
         <section><h2>1. Responsable</h2>
-          <p>{LEGAL.owner}{LEGAL.taxId && ` · ${LEGAL.taxId}`}, responsable de {LEGAL.product} ({LEGAL.site}). Para cualquier asunto de datos, <Contact />.</p>
+          <p>{LEGAL.owner}{LEGAL.taxId && ` · ${LEGAL.taxId}`} · {LEGAL.address}, responsable de {LEGAL.product} ({LEGAL.site}). Para cualquier asunto de datos, <Contact />.</p>
         </section>
 
         <section><h2>2. Qué datos guardamos</h2>
