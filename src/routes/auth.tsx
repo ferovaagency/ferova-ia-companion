@@ -109,11 +109,18 @@ function AuthPage() {
         </Link>
 
         <div className="koa-card koa-auth-card p-8">
+          <div role="tablist" aria-label="Acceso" className="grid grid-cols-2 gap-2 mb-6">
+            {(["signin", "signup"] as const).map((m) => (
+              <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); setNotice(null); }} className={mode === m ? "koa-button py-2" : "koa-secondary py-2"}>
+                {m === "signin" ? "Entrar" : "Crear cuenta"}
+              </button>
+            ))}
+          </div>
           <h1 className="text-4xl mb-2">
-            {mode === "signin" ? "Bienvenido de vuelta" : "Crea tu estantería"}
+            {mode === "signin" ? "Entra a tu estantería" : "Crea tu estantería"}
           </h1>
           <p className="text-sm text-muted-foreground mb-6">
-            {mode === "signin" ? "Continúa con tu lectura." : "Tu santuario personal te espera."}
+            {mode === "signin" ? "¿Ya tienes cuenta? Continúa con tu lectura." : "Gratis para empezar. Tu santuario personal te espera."}
           </p>
 
           {!native && <>

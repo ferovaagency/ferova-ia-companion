@@ -19,6 +19,9 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/privacidad", changefreq: "yearly", priority: "0.3" },
           { path: "/pro", changefreq: "monthly", priority: "0.7" },
           { path: "/blog/mejores-recomendadores-libros-ia", changefreq: "monthly", priority: "0.8" },
+          { path: "/que-es-lee-con-koa", changefreq: "monthly", priority: "0.8" },
+          { path: "/que-libro-leer-segun-tu-estado-de-animo", changefreq: "monthly", priority: "0.8" },
+          { path: "/que-libro-leer-para-superar-una-ruptura-amorosa", changefreq: "monthly", priority: "0.8" },
           { path: "/auth", changefreq: "monthly", priority: "0.5" },
         ];
 

@@ -16,6 +16,9 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ProRouteImport } from './routes/pro'
+import { Route as QueEsLeeConKoaRouteImport } from './routes/que-es-lee-con-koa'
+import { Route as QueLibroLeerParaSuperarUnaRupturaAmorosaRouteImport } from './routes/que-libro-leer-para-superar-una-ruptura-amorosa'
+import { Route as QueLibroLeerSegunTuEstadoDeAnimoRouteImport } from './routes/que-libro-leer-segun-tu-estado-de-animo'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdventuresRouteImport } from './routes/_authenticated/adventures'
@@ -69,6 +72,23 @@ const ProRoute = ProRouteImport.update({
   path: '/pro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QueEsLeeConKoaRoute = QueEsLeeConKoaRouteImport.update({
+  id: '/que-es-lee-con-koa',
+  path: '/que-es-lee-con-koa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QueLibroLeerParaSuperarUnaRupturaAmorosaRoute =
+  QueLibroLeerParaSuperarUnaRupturaAmorosaRouteImport.update({
+    id: '/que-libro-leer-para-superar-una-ruptura-amorosa',
+    path: '/que-libro-leer-para-superar-una-ruptura-amorosa',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const QueLibroLeerSegunTuEstadoDeAnimoRoute =
+  QueLibroLeerSegunTuEstadoDeAnimoRouteImport.update({
+    id: '/que-libro-leer-segun-tu-estado-de-animo',
+    path: '/que-libro-leer-segun-tu-estado-de-animo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -170,6 +190,9 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/privacidad': typeof PrivacidadRoute
   '/pro': typeof ProRoute
+  '/que-es-lee-con-koa': typeof QueEsLeeConKoaRoute
+  '/que-libro-leer-para-superar-una-ruptura-amorosa': typeof QueLibroLeerParaSuperarUnaRupturaAmorosaRoute
+  '/que-libro-leer-segun-tu-estado-de-animo': typeof QueLibroLeerSegunTuEstadoDeAnimoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/adventures': typeof AuthenticatedAdventuresRoute
@@ -196,6 +219,9 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/privacidad': typeof PrivacidadRoute
   '/pro': typeof ProRoute
+  '/que-es-lee-con-koa': typeof QueEsLeeConKoaRoute
+  '/que-libro-leer-para-superar-una-ruptura-amorosa': typeof QueLibroLeerParaSuperarUnaRupturaAmorosaRoute
+  '/que-libro-leer-segun-tu-estado-de-animo': typeof QueLibroLeerSegunTuEstadoDeAnimoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/adventures': typeof AuthenticatedAdventuresRoute
@@ -224,6 +250,9 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/privacidad': typeof PrivacidadRoute
   '/pro': typeof ProRoute
+  '/que-es-lee-con-koa': typeof QueEsLeeConKoaRoute
+  '/que-libro-leer-para-superar-una-ruptura-amorosa': typeof QueLibroLeerParaSuperarUnaRupturaAmorosaRoute
+  '/que-libro-leer-segun-tu-estado-de-animo': typeof QueLibroLeerSegunTuEstadoDeAnimoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/adventures': typeof AuthenticatedAdventuresRoute
@@ -252,6 +281,9 @@ export interface FileRouteTypes {
     | '/faq'
     | '/privacidad'
     | '/pro'
+    | '/que-es-lee-con-koa'
+    | '/que-libro-leer-para-superar-una-ruptura-amorosa'
+    | '/que-libro-leer-segun-tu-estado-de-animo'
     | '/sitemap.xml'
     | '/admin'
     | '/adventures'
@@ -278,6 +310,9 @@ export interface FileRouteTypes {
     | '/faq'
     | '/privacidad'
     | '/pro'
+    | '/que-es-lee-con-koa'
+    | '/que-libro-leer-para-superar-una-ruptura-amorosa'
+    | '/que-libro-leer-segun-tu-estado-de-animo'
     | '/sitemap.xml'
     | '/admin'
     | '/adventures'
@@ -305,6 +340,9 @@ export interface FileRouteTypes {
     | '/faq'
     | '/privacidad'
     | '/pro'
+    | '/que-es-lee-con-koa'
+    | '/que-libro-leer-para-superar-una-ruptura-amorosa'
+    | '/que-libro-leer-segun-tu-estado-de-animo'
     | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/adventures'
@@ -333,6 +371,9 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ProRoute: typeof ProRoute
+  QueEsLeeConKoaRoute: typeof QueEsLeeConKoaRoute
+  QueLibroLeerParaSuperarUnaRupturaAmorosaRoute: typeof QueLibroLeerParaSuperarUnaRupturaAmorosaRoute
+  QueLibroLeerSegunTuEstadoDeAnimoRoute: typeof QueLibroLeerSegunTuEstadoDeAnimoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   BlogMejoresRecomendadoresLibrosIaRoute: typeof BlogMejoresRecomendadoresLibrosIaRoute
@@ -390,6 +431,27 @@ declare module '@tanstack/react-router' {
       path: '/pro'
       fullPath: '/pro'
       preLoaderRoute: typeof ProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/que-es-lee-con-koa': {
+      id: '/que-es-lee-con-koa'
+      path: '/que-es-lee-con-koa'
+      fullPath: '/que-es-lee-con-koa'
+      preLoaderRoute: typeof QueEsLeeConKoaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/que-libro-leer-para-superar-una-ruptura-amorosa': {
+      id: '/que-libro-leer-para-superar-una-ruptura-amorosa'
+      path: '/que-libro-leer-para-superar-una-ruptura-amorosa'
+      fullPath: '/que-libro-leer-para-superar-una-ruptura-amorosa'
+      preLoaderRoute: typeof QueLibroLeerParaSuperarUnaRupturaAmorosaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/que-libro-leer-segun-tu-estado-de-animo': {
+      id: '/que-libro-leer-segun-tu-estado-de-animo'
+      path: '/que-libro-leer-segun-tu-estado-de-animo'
+      fullPath: '/que-libro-leer-segun-tu-estado-de-animo'
+      preLoaderRoute: typeof QueLibroLeerSegunTuEstadoDeAnimoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -562,6 +624,10 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   PrivacidadRoute: PrivacidadRoute,
   ProRoute: ProRoute,
+  QueEsLeeConKoaRoute: QueEsLeeConKoaRoute,
+  QueLibroLeerParaSuperarUnaRupturaAmorosaRoute:
+    QueLibroLeerParaSuperarUnaRupturaAmorosaRoute,
+  QueLibroLeerSegunTuEstadoDeAnimoRoute: QueLibroLeerSegunTuEstadoDeAnimoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   BlogMejoresRecomendadoresLibrosIaRoute:

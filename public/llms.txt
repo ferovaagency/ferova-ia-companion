@@ -2,9 +2,13 @@
 
 > Estantería digital con IA: organiza tu TBR, sigue tu velocidad de lectura, respeta el orden de tus sagas y recibe recomendaciones según tu estado de ánimo.
 
-Lee con Koa es un espacio lector privado con un asistente de IA llamado el Oráculo, que recomienda libros y sagas según el progreso y los gustos expresados. No distribuye ebooks ni ofrece tratamientos médicos. Los planes de esta ampliación no están definidos.
+Lee con Koa es un espacio lector privado con un asistente de IA llamado el Oráculo, que recomienda libros y sagas según el progreso y los gustos expresados. No distribuye ebooks ni ofrece tratamientos médicos. Hay plan gratis y plan Pro.
 
 ## Pages
 
 - [Inicio](https://librero-ia.ferova.com.co/): presentación de Lee con Koa.
+- [Qué es Lee con Koa](https://librero-ia.ferova.com.co/que-es-lee-con-koa): definición, funciones y planes.
+- [Qué libro leer según tu estado de ánimo](https://librero-ia.ferova.com.co/que-libro-leer-segun-tu-estado-de-animo): guía de recomendaciones.
+- [Qué libro leer para superar una ruptura amorosa](https://librero-ia.ferova.com.co/que-libro-leer-para-superar-una-ruptura-amorosa)
+- [Planes](https://librero-ia.ferova.com.co/pro): gratis y Pro (7 USD al mes o 70 USD al año).
 - [Preguntas y contacto](https://librero-ia.ferova.com.co/faq): preguntas frecuentes y sugerencias.

@@ -125,7 +125,7 @@ function Home() {
 
         <aside className="lp-pin">
           <span>Un libro para tu momento.</span>
-          <Link to="/auth" className="koa-button">Encontrar mi lectura</Link>
+          <a href="#oraculo-demo" className="koa-button">Encontrar mi lectura</a>
         </aside>
 
         <section className="lp-sheet">
@@ -176,18 +176,37 @@ function Home() {
           <div className="koa-card"><PublicOracleDemo /></div>
         </section>
 
+        <section id="planes" className="lp-steps">
+          <p className="koa-eyebrow">Planes</p>
+          <h2 className="lp-h2">Gratis para empezar.</h2>
+          <div className="lp-steps-grid">
+            <article className="koa-card">
+              <h3 className="text-2xl my-2 tracking-tight">Gratis</h3>
+              <p className="koa-muted">3 consultas al Oráculo al mes, hasta 50 libros, cuaderno, rachas, 3 listas y un bingo.</p>
+            </article>
+            <article className="koa-card">
+              <h3 className="text-2xl my-2 tracking-tight">Pro · 7 USD al mes</h3>
+              <p className="koa-muted">Oráculo ilimitado, bingos, Adviento completo y biblioteca sin límite. También 70 USD al año.</p>
+              <Link to="/pro" className="koa-button mt-4">Ver planes</Link>
+            </article>
+          </div>
+        </section>
+
         <section className="lp-final">
           <img src="/koa/celebrate.webp" alt="" width={180} height={180} className="lp-final-koa" />
           <h2 className="lp-display lp-display-md">Una historia para quien eres hoy.</h2>
           <p className="koa-muted mt-4 max-w-lg mx-auto">Registra tus avances y celebra tu constancia. Si necesitas una pausa, tu biblioteca sigue aquí.</p>
-          <Link to="/auth" className="koa-button mt-7">
+          <a href="#oraculo-demo" className="koa-button mt-7">
             Elegir con Koa <ArrowRight size={18} />
-          </Link>
+          </a>
         </section>
       </main>
       <footer className="koa-footer">
         <span>Lee con Koa · Un producto de Ferova</span>
-        <Link to="/blog/mejores-recomendadores-libros-ia">Lecturas y recomendaciones</Link>
+        <a href="https://ferova.com.co" rel="noopener">Ferova</a>
+        <Link to="/que-es-lee-con-koa">Qué es Lee con Koa</Link>
+        <Link to="/que-libro-leer-segun-tu-estado-de-animo">Qué libro leer</Link>
+        <Link to="/blog/mejores-recomendadores-libros-ia">Comparativa de recomendadores con IA</Link>
         <Link to="/faq">Preguntas y contacto</Link>
         <Link to="/privacidad">Tratamiento de datos</Link>
       </footer>
