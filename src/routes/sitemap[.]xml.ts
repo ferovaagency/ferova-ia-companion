@@ -18,7 +18,12 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/faq", changefreq: "monthly", priority: "0.7" },
           { path: "/privacidad", changefreq: "yearly", priority: "0.3" },
           { path: "/pro", changefreq: "monthly", priority: "0.7" },
-          { path: "/blog/mejores-recomendadores-libros-ia", changefreq: "monthly", priority: "0.8" },
+          {
+            path: "/blog/mejores-recomendadores-libros-ia",
+            changefreq: "monthly",
+            priority: "0.8",
+          },
+          { path: "/blog/libros-para-leer-en-vacaciones", changefreq: "monthly", priority: "0.8" },
           { path: "/auth", changefreq: "monthly", priority: "0.5" },
         ];
 

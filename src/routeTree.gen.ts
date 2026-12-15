@@ -28,6 +28,7 @@ import { Route as AuthenticatedReadRouteImport } from './routes/_authenticated/r
 import { Route as AuthenticatedRefugeRouteImport } from './routes/_authenticated/refuge'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
+import { Route as BlogLibrosParaLeerEnVacacionesRouteImport } from './routes/blog.libros-para-leer-en-vacaciones'
 import { Route as BlogMejoresRecomendadoresLibrosIaRouteImport } from './routes/blog.mejores-recomendadores-libros-ia'
 import { Route as UHandleRouteImport } from './routes/u.$handle'
 import { Route as AuthenticatedBooksBookIdRouteImport } from './routes/_authenticated/books.$bookId'
@@ -129,6 +130,12 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogLibrosParaLeerEnVacacionesRoute =
+  BlogLibrosParaLeerEnVacacionesRouteImport.update({
+    id: '/blog/libros-para-leer-en-vacaciones',
+    path: '/blog/libros-para-leer-en-vacaciones',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogMejoresRecomendadoresLibrosIaRoute =
   BlogMejoresRecomendadoresLibrosIaRouteImport.update({
     id: '/blog/mejores-recomendadores-libros-ia',
@@ -182,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/refuge': typeof AuthenticatedRefugeRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/u/$handle': typeof UHandleRoute
   '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
@@ -208,6 +216,7 @@ export interface FileRoutesByTo {
   '/refuge': typeof AuthenticatedRefugeRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/u/$handle': typeof UHandleRoute
   '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
@@ -236,6 +245,7 @@ export interface FileRoutesById {
   '/_authenticated/refuge': typeof AuthenticatedRefugeRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/auth_/callback': typeof AuthCallbackRoute
+  '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/u/$handle': typeof UHandleRoute
   '/_authenticated/books/$bookId': typeof AuthenticatedBooksBookIdRoute
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/refuge'
     | '/settings'
     | '/auth/callback'
+    | '/blog/libros-para-leer-en-vacaciones'
     | '/blog/mejores-recomendadores-libros-ia'
     | '/u/$handle'
     | '/books/$bookId'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/refuge'
     | '/settings'
     | '/auth/callback'
+    | '/blog/libros-para-leer-en-vacaciones'
     | '/blog/mejores-recomendadores-libros-ia'
     | '/u/$handle'
     | '/books/$bookId'
@@ -317,6 +329,7 @@ export interface FileRouteTypes {
     | '/_authenticated/refuge'
     | '/_authenticated/settings'
     | '/auth_/callback'
+    | '/blog/libros-para-leer-en-vacaciones'
     | '/blog/mejores-recomendadores-libros-ia'
     | '/u/$handle'
     | '/_authenticated/books/$bookId'
@@ -335,6 +348,7 @@ export interface RootRouteChildren {
   ProRoute: typeof ProRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  BlogLibrosParaLeerEnVacacionesRoute: typeof BlogLibrosParaLeerEnVacacionesRoute
   BlogMejoresRecomendadoresLibrosIaRoute: typeof BlogMejoresRecomendadoresLibrosIaRoute
   UHandleRoute: typeof UHandleRoute
   ApiPublicOracleDemoRoute: typeof ApiPublicOracleDemoRoute
@@ -476,6 +490,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/libros-para-leer-en-vacaciones': {
+      id: '/blog/libros-para-leer-en-vacaciones'
+      path: '/blog/libros-para-leer-en-vacaciones'
+      fullPath: '/blog/libros-para-leer-en-vacaciones'
+      preLoaderRoute: typeof BlogLibrosParaLeerEnVacacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/mejores-recomendadores-libros-ia': {
       id: '/blog/mejores-recomendadores-libros-ia'
       path: '/blog/mejores-recomendadores-libros-ia'
@@ -564,6 +585,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProRoute: ProRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  BlogLibrosParaLeerEnVacacionesRoute: BlogLibrosParaLeerEnVacacionesRoute,
   BlogMejoresRecomendadoresLibrosIaRoute:
     BlogMejoresRecomendadoresLibrosIaRoute,
   UHandleRoute: UHandleRoute,
