@@ -16,7 +16,10 @@ const FAQ = [
     q: "¿Qué libro corto leer en vacaciones?",
     a: "Una novela breve o un libro de cuentos. Crónica de una muerte anunciada y El viejo y el mar son dos ejemplos clásicos.",
   },
-  { q: "¿Koa cobra?", a: "No, pedir tu lista es gratis." },
+  {
+    q: "¿Pedirle libros a Koa tiene costo?",
+    a: "Puedes hacerlo gratis: el plan gratis incluye 3 consultas al Oráculo al mes. Con Lee con Koa Pro no tienes ese límite.",
+  },
   {
     q: "¿Qué pasa si no termino el libro?",
     a: "Nada. Pídele a Koa otro más corto o de otro ánimo.",
@@ -169,8 +172,9 @@ function BlogPage() {
           <h2 className="font-serif text-2xl font-bold mt-8 mb-4">Cómo funciona Koa</h2>
           <p className="leading-relaxed mb-6">
             Koa es el recomendador de libros de Ferova. Le cuentas cómo llegas hoy y cuánto tiempo
-            tienes, y te propone tres libros con la razón de cada uno. Es gratis, y en diciembre
-            tiene el Adviento lector. Si quieres comparar opciones, lee también{" "}
+            tienes, y te propone tres libros con la razón de cada uno. El plan gratis incluye 3
+            consultas al mes, y en diciembre está el Adviento lector. Si quieres comparar opciones,
+            lee también{" "}
             <Link to="/blog/mejores-recomendadores-libros-ia" className="text-accent underline">
               los mejores recomendadores de libros con IA
             </Link>
