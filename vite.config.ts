@@ -29,6 +29,14 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
     serverFns: { generateFunctionId: stableServerFnId },
+    // Los loaders de las rutas traen consigo supabase, zod y las consultas de cada pantalla:
+    // por defecto se quedan en el JS de entrada y lo inflan para la portada. Se separan junto
+    // al componente de cada ruta (misma descarga que ya ocurre al navegar o precargar).
+    router: {
+      codeSplittingOptions: {
+        defaultBehavior: [["component", "loader"], ["errorComponent"], ["notFoundComponent"]],
+      },
+    },
     ...(mobile ? { spa: { enabled: true } } : {}),
   },
 });

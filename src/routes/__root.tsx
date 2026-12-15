@@ -12,7 +12,6 @@ import { arrivedToRecover } from "@/lib/auth-return";
 import { clearPrivateView, PRIVACY_EVENT } from "@/lib/privacy-cache";
 import { startNativeShell } from "@/lib/native-shell";
 
-import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -139,6 +138,12 @@ function RootComponent() {
   useEffect(() => {
     let current: string | undefined;
     let revision = 0;
+    let disposed = false;
+    let unsubscribe: (() => void) | undefined;
+    // El cliente de Supabase se carga aparte para no meterlo en el JS de la primera pintura;
+    // INITIAL_SESSION se emite al suscribirse, así que no se pierde ningún aviso.
+    void import("@/integrations/supabase/client").then(({ supabase }) => {
+    if (disposed) return;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       const next = session?.user.id ?? "anonymous";
       // El primer aviso (INITIAL_SESSION) solo fija la identidad de partida: los datos
@@ -166,11 +171,13 @@ function RootComponent() {
         }
       });
     });
+    unsubscribe = () => data.subscription.unsubscribe();
+    });
     const storage = (e: StorageEvent) => { if (e.key === "koa-permissions-changed") { clearPrivateView(queryClient); void router.invalidate(); } };
     const privacy = () => { void router.invalidate(); };
     window.addEventListener("storage", storage);
     window.addEventListener(PRIVACY_EVENT, privacy);
-    return () => { revision++; data.subscription.unsubscribe(); window.removeEventListener("storage", storage); window.removeEventListener(PRIVACY_EVENT, privacy); };
+    return () => { revision++; disposed = true; unsubscribe?.(); window.removeEventListener("storage", storage); window.removeEventListener(PRIVACY_EVENT, privacy); };
   }, [router, queryClient]);
 
   return (
