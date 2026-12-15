@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { isNativeApp } from "@/lib/platform";
 import { ArrowRight, BookOpen, Sparkles, NotebookPen, ScanLine, Flame, Compass, Moon, Play } from "lucide-react";
-import { PublicOracleDemo } from "@/components/koa/PublicOracleDemo";
+import { LazyOracleDemo } from "@/components/koa/LazyOracleDemo";
 export const Route = createFileRoute("/")({
   // En la app de tienda no hay portada de venta: se entra directo a la app.
   beforeLoad: () => {
@@ -173,7 +173,7 @@ function Home() {
         </section>
 
         <section className="lp-demo">
-          <div className="koa-card"><PublicOracleDemo /></div>
+          <div className="koa-card"><LazyOracleDemo /></div>
         </section>
 
         <section className="lp-final">

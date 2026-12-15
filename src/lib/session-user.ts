@@ -1,5 +1,7 @@
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+
+// El cliente de Supabase se importa al usarlo para que no viaje en el JS de la portada.
+const client = () => import("@/integrations/supabase/client").then((m) => m.supabase);
 
 // En el navegador basta la sesión guardada para saber quién es el lector:
 // cada consulta ya viaja con su token y Supabase la valida con RLS.
@@ -8,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 // No usar en el servidor: allí se valida con requireSupabaseAuth.
 
 export async function getSessionUser(): Promise<{ data: { user: User | null }; error: null }> {
+  const supabase = await client();
   const { data } = await supabase.auth.getSession();
   return { data: { user: data.session?.user ?? null }, error: null };
 }
@@ -25,6 +28,7 @@ export async function needsOnboarding(userId: string): Promise<boolean> {
       return false;
     }
   } catch { /* almacenamiento bloqueado: se consulta */ }
+  const supabase = await client();
   const { data, error } = await supabase.from("profiles").select("onboarding_finished_at").eq("id", userId).maybeSingle();
   // Ante un error no se bloquea la app: se vuelve a comprobar en la siguiente carga.
   if (error) return false;
