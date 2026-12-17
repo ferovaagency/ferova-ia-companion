@@ -23,6 +23,8 @@ export interface Book {
   reading_speed_days: number | null;
   user_rating: number | null;
   user_review: string | null;
+  review_public: boolean;
+  public_review_id: string;
   created_at: string;
   updated_at: string;
 }

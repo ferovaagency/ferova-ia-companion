@@ -40,6 +40,8 @@ export type Database = {
           user_id: string
           user_rating: number | null
           user_review: string | null
+          review_public: boolean
+          public_review_id: string
         }
         Insert: {
           author?: string
@@ -66,6 +68,8 @@ export type Database = {
           user_id: string
           user_rating?: number | null
           user_review?: string | null
+          review_public?: boolean
+          public_review_id?: string
         }
         Update: {
           author?: string
@@ -92,6 +96,8 @@ export type Database = {
           user_id?: string
           user_rating?: number | null
           user_review?: string | null
+          review_public?: boolean
+          public_review_id?: string
         }
         Relationships: []
       }
@@ -1384,6 +1390,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      reader_public_reviews: { Args: { p_title: string; p_author: string }; Returns: Json }
+      reader_review_report: { Args: { p_id: string; p_reason: string }; Returns: undefined }
       advent_unlocked: {
         Args: { p_day: string; p_slot: number; p_year: number }
         Returns: boolean

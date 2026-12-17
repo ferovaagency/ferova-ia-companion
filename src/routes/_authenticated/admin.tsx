@@ -500,6 +500,7 @@ function AdminPage() {
 
       {tab === "reportes" && <section className="adv-pebble space-y-4">
         <h2 className="text-xl font-bold">Reportes de lectores</h2>
+        <p className="koa-muted">Reseñas públicas: nadie las edita ni las borra. «Resuelto» oculta la reseña del público; «Descartado» la mantiene visible. Con 3 reportes de personas distintas se oculta sola hasta que se revise.</p>
         {!reports.length && <p className="koa-muted">No hay reportes.</p>}
         {reports.map((r) => (
           <article key={r.id} className="rounded-2xl border border-border p-4 space-y-3">

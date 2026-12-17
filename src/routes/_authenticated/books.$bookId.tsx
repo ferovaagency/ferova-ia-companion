@@ -10,6 +10,7 @@ import { ShareButton } from "@/components/koa/ShareButton";
 import { userError } from "@/lib/koa-data";
 import type { Book } from "@/types";
 import { BookFeelings } from "@/components/koa/BookFeelings";
+import { PublicReviews } from "@/components/koa/PublicReviews";
 import { StarRating, formatStars } from "@/components/koa/StarRating";
 import { ReadDate } from "@/components/koa/ReadDate";
 import { ReadingTrail } from "@/components/ui/reading-trail";
@@ -142,6 +143,7 @@ function BookPage() {
       </section>
       {failure && <ErrorNotice>{failure}</ErrorNotice>}
       <BookFeelings book={b} refresh={refresh} />
+      <PublicReviews title={b.title} author={b.author} mine={b.public_review_id} />
       {edit && (
         <EditBookModal
           books={books}
