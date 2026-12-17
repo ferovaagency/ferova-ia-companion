@@ -112,7 +112,7 @@ export async function syncWhopMembership(membership: WhopMembership) {
   const { data: current } = await supabaseAdmin.from("memberships").select("payment_source,paid_at").eq("user_id", userId).maybeSingle();
   const active = PRO_STATUSES.has(membership.status);
   // Una cortesía, un acceso manual o un admin no se pierden porque Whop cancele.
-  const keepsOtherAccess = current && ["courtesy", "manual", "admin"].includes(current.payment_source) && !active;
+  const keepsOtherAccess = current && ["courtesy", "manual", "admin", "editorial"].includes(current.payment_source) && !active;
   const fields = {
     whop_membership_id: membership.id,
     plan: planKind(membership.variant_id),
