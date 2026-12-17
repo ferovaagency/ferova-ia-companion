@@ -130,9 +130,9 @@ function BlogPage() {
           </h1>
 
           <p className="text-lg text-muted-foreground leading-relaxed mb-6">
-            Entre los lanzamientos grandes también hay misterio y novela negra en las editoriales
-            independientes. Esta lista sale de la línea Ágatha de Calixta Editores, dedicada a
-            misterio, novela negra, crimen y thriller psicológico.
+            Más allá de los lanzamientos de las grandes editoriales, también hay misterio y novela
+            negra en las independientes. Esta lista sale de la línea Ágatha de Calixta Editores,
+            dedicada a misterio, novela negra, crimen y thriller psicológico.
           </p>
           <p className="text-lg text-muted-foreground leading-relaxed mb-6">
             Aclaración: armamos la lista con el catálogo público de la editorial, no leímos todos
@@ -143,8 +143,8 @@ function BlogPage() {
 
           <h2 className="font-serif text-2xl font-bold mt-8 mb-4">Línea Ágatha de Calixta</h2>
           <p className="leading-relaxed mb-4">
-            Estos son los cinco títulos de la línea Ágatha en el catálogo de Calixta al 17 de
-            diciembre de 2026:
+            Estos son cinco títulos de la línea Ágatha que aparecen en el catálogo de Calixta al 17
+            de diciembre de 2026:
           </p>
           <ul className="list-disc pl-6 space-y-3 mb-8">
             {BOOKS.map((b) => (

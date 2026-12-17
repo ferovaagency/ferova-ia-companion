@@ -45,7 +45,7 @@ const BOOKS: { title: string; author: string; note?: string }[] = [
   {
     title: "Matria bruja",
     author: "Santiago López",
-    note: "Para quien prefiere la fantasía oscura: la editorial lo clasifica como terror. Es una novela con brujería y rituales ambientada en una Colombia distópica.",
+    note: "Para quien prefiere la fantasía oscura: la editorial lo describe como terror sobrenatural. Es una novela con brujería y rituales ambientada en una Colombia distópica.",
   },
 ];
 
@@ -163,8 +163,8 @@ function BlogPage() {
           </h2>
           <p className="leading-relaxed mb-4">
             Calixta organiza su catálogo en líneas editoriales. La línea Arturo agrupa fantasía
-            épica, ciencia ficción y aventura. Estos son sus títulos, más dos que la editorial
-            describe con elementos de fantasía:
+            épica, ciencia ficción y aventura. Estos son títulos de esa línea que aparecen en el
+            catálogo, más dos que la editorial describe con elementos de fantasía:
           </p>
           <ul className="list-disc pl-6 space-y-3 mb-8">
             {BOOKS.map((b) => (
