@@ -3,6 +3,7 @@ Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 # AI crawlers — explicitly allowed
 User-agent: GPTBot

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { db, as, q, check, outsider, member } from './audit-database.mjs';
 
 await db.exec('reset role');
-for (const file of ['0015_immutable_reward_evidence.sql', '0016_reader_plans_whop.sql', '0021_editorial_profiles.sql', '0024_catalog_connector.sql']) {
+for (const file of ['0015_immutable_reward_evidence.sql', '0016_reader_plans_whop.sql', '0021_editorial_profiles.sql', '0023_public_anonymous_reviews.sql', '0024_catalog_connector.sql', '0025_public_book_pages.sql']) {
   await db.exec(readFileSync(new URL('../drizzle/migrations/' + file, import.meta.url), 'utf8'));
 }
 await db.query(`select grant_editorial_profile($1,'ed-uno','Ed Uno','','','')`, [outsider]);
@@ -58,6 +58,26 @@ await check('a source needs written permission and https', async () => {
   await assert.rejects(db.query(`insert into catalog_sources(editorial_id,kind,url,permission_note,permission_confirmed_at) values($1,'onix','http://x.test/o.xml','correo',now())`, [e]), /check|violates/);
   await assert.rejects(db.query(`insert into catalog_sources(editorial_id,kind,url,permission_note,permission_confirmed_at) values($1,'onix','https://x.test/o.xml','',now())`, [e]), /check|violates/);
   await db.query(`insert into catalog_sources(editorial_id,kind,url,permission_note,permission_confirmed_at) values($1,'onix','https://x.test/o.xml','correo 1-dic',now())`, [e]);
+});
+await check('slug is generated, stable and unique; public index returns only shown books', async () => {
+  await db.exec('reset role');
+  const e = await ed('ed-uno');
+  const a = await up(e, ['9780306406158'], 'Cien Años de Soledad');
+  const b = await up(e, ['9780306406159'], 'Cien Años de Soledad');
+  const rows = await q(`select id,slug from catalog_books where id in ($1,$2)`, [a, b]);
+  const sa = rows.find((r) => r.id === a).slug, sb = rows.find((r) => r.id === b).slug;
+  assert.match(sa, /^[a-z0-9]+(-[a-z0-9]+)*$/); assert.notEqual(sa, sb);
+  await up(e, ['9780306406158'], 'Título cambiado');
+  assert.equal((await q(`select slug from catalog_books where id=$1`, [a]))[0].slug, sa);
+  await db.exec(`update catalog_books set show=false where id='${b}'; update catalog_books set show=true where id='${a}'`);
+  await db.exec('set role anon');
+  const all = await q(`select public.catalog_public_index() j`);
+  const ids = all[0].j.map((x) => x.id);
+  assert.ok(ids.includes(a)); assert.ok(!ids.includes(b));
+  const one = (await q(`select public.catalog_public_index(null,$1) j`, [sa]))[0].j;
+  assert.equal(one.length, 1); assert.equal(one[0].id, a); assert.equal(one[0].review_count, 0);
+  assert.equal((await q(`select public.catalog_public_index(null,'no-existe') j`))[0].j.length, 0);
+  await db.exec('reset role');
 });
 console.log('catalog database assertions passed');
 await db.close();

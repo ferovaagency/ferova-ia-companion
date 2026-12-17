@@ -6,14 +6,14 @@ import { ErrorNotice } from "./UI";
 import { StarDisplay, formatStars } from "./StarRating";
 import { userError } from "@/lib/koa-data";
 
-type PublicReview = { id: string; stars: number | null; review: string; tags: string[]; spoiler?: boolean };
+export type PublicReview = { id: string; stars: number | null; review: string; tags: string[]; spoiler?: boolean };
 
 /** Reseñas públicas y anónimas de otras personas. Ferova y las editoriales no las escriben ni las borran:
  * si 3 personas distintas reportan una, deja de mostrarse mientras se revisa. */
-export function PublicReviews({ title, author, mine }: { title: string; author: string; mine?: string }) {
+export function PublicReviews({ title, author, mine, initial }: { title: string; author: string; mine?: string; initial?: PublicReview[] }) {
   const [reporting, setReporting] = useState<string | null>(null); const [reason, setReason] = useState("");
   const [shown, setShown] = useState<Set<string>>(new Set()); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
-  const query = useQuery({ queryKey: ["public-reviews", title, author], queryFn: async () => {
+  const query = useQuery({ queryKey: ["public-reviews", title, author], initialData: initial, queryFn: async () => {
     const r = await supabase.rpc("reader_public_reviews", { p_title: title, p_author: author }); if (r.error) throw r.error; return (r.data ?? []) as unknown as PublicReview[];
   } });
   const reviews = (query.data ?? []).filter((r) => r.id !== mine);

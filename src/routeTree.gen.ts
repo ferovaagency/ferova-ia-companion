@@ -13,9 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
+import { Route as EditorialesRouteImport } from './routes/editoriales'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ProRouteImport } from './routes/pro'
+import { Route as SitemapEditorialesDotxmlRouteImport } from './routes/sitemap-editoriales[.]xml'
+import { Route as SitemapEstaticasDotxmlRouteImport } from './routes/sitemap-estaticas[.]xml'
+import { Route as SitemapLibrosChar123nChar125DotxmlRouteImport } from './routes/sitemap-libros-{$n}[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdventuresRouteImport } from './routes/_authenticated/adventures'
@@ -32,6 +36,8 @@ import { Route as BlogLibrosParaLeerEnVacacionesRouteImport } from './routes/blo
 import { Route as BlogMejoresRecomendadoresLibrosIaRouteImport } from './routes/blog.mejores-recomendadores-libros-ia'
 import { Route as ClubSlugRouteImport } from './routes/club.$slug'
 import { Route as EditorialSlugRouteImport } from './routes/editorial.$slug'
+import { Route as IrIdRouteImport } from './routes/ir.$id'
+import { Route as LibroSlugRouteImport } from './routes/libro.$slug'
 import { Route as UHandleRouteImport } from './routes/u.$handle'
 import { Route as AuthenticatedBooksBookIdRouteImport } from './routes/_authenticated/books.$bookId'
 import { Route as AuthenticatedClubsClubIdRouteImport } from './routes/_authenticated/clubs.$clubId'
@@ -58,6 +64,11 @@ const CommunityRoute = CommunityRouteImport.update({
   path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditorialesRoute = EditorialesRouteImport.update({
+  id: '/editoriales',
+  path: '/editoriales',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
@@ -73,6 +84,23 @@ const ProRoute = ProRouteImport.update({
   path: '/pro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapEditorialesDotxmlRoute =
+  SitemapEditorialesDotxmlRouteImport.update({
+    id: '/sitemap-editoriales.xml',
+    path: '/sitemap-editoriales.xml',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SitemapEstaticasDotxmlRoute = SitemapEstaticasDotxmlRouteImport.update({
+  id: '/sitemap-estaticas.xml',
+  path: '/sitemap-estaticas.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapLibrosChar123nChar125DotxmlRoute =
+  SitemapLibrosChar123nChar125DotxmlRouteImport.update({
+    id: '/sitemap-libros-{$n}.xml',
+    path: '/sitemap-libros-{$n}.xml',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -155,6 +183,16 @@ const EditorialSlugRoute = EditorialSlugRouteImport.update({
   path: '/editorial/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IrIdRoute = IrIdRouteImport.update({
+  id: '/ir/$id',
+  path: '/ir/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibroSlugRoute = LibroSlugRouteImport.update({
+  id: '/libro/$slug',
+  path: '/libro/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UHandleRoute = UHandleRouteImport.update({
   id: '/u/$handle',
   path: '/u/$handle',
@@ -192,9 +230,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/editoriales': typeof EditorialesRoute
   '/faq': typeof FaqRoute
   '/privacidad': typeof PrivacidadRoute
   '/pro': typeof ProRoute
+  '/sitemap-editoriales.xml': typeof SitemapEditorialesDotxmlRoute
+  '/sitemap-estaticas.xml': typeof SitemapEstaticasDotxmlRoute
+  '/sitemap-libros-{$n}.xml': typeof SitemapLibrosChar123nChar125DotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/adventures': typeof AuthenticatedAdventuresRoute
@@ -211,6 +253,8 @@ export interface FileRoutesByFullPath {
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/club/$slug': typeof ClubSlugRoute
   '/editorial/$slug': typeof EditorialSlugRoute
+  '/ir/$id': typeof IrIdRoute
+  '/libro/$slug': typeof LibroSlugRoute
   '/u/$handle': typeof UHandleRoute
   '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
@@ -222,9 +266,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/editoriales': typeof EditorialesRoute
   '/faq': typeof FaqRoute
   '/privacidad': typeof PrivacidadRoute
   '/pro': typeof ProRoute
+  '/sitemap-editoriales.xml': typeof SitemapEditorialesDotxmlRoute
+  '/sitemap-estaticas.xml': typeof SitemapEstaticasDotxmlRoute
+  '/sitemap-libros-{$n}.xml': typeof SitemapLibrosChar123nChar125DotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/adventures': typeof AuthenticatedAdventuresRoute
@@ -241,6 +289,8 @@ export interface FileRoutesByTo {
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/club/$slug': typeof ClubSlugRoute
   '/editorial/$slug': typeof EditorialSlugRoute
+  '/ir/$id': typeof IrIdRoute
+  '/libro/$slug': typeof LibroSlugRoute
   '/u/$handle': typeof UHandleRoute
   '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
@@ -254,9 +304,13 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/editoriales': typeof EditorialesRoute
   '/faq': typeof FaqRoute
   '/privacidad': typeof PrivacidadRoute
   '/pro': typeof ProRoute
+  '/sitemap-editoriales.xml': typeof SitemapEditorialesDotxmlRoute
+  '/sitemap-estaticas.xml': typeof SitemapEstaticasDotxmlRoute
+  '/sitemap-libros-{$n}.xml': typeof SitemapLibrosChar123nChar125DotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/adventures': typeof AuthenticatedAdventuresRoute
@@ -273,6 +327,8 @@ export interface FileRoutesById {
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/club/$slug': typeof ClubSlugRoute
   '/editorial/$slug': typeof EditorialSlugRoute
+  '/ir/$id': typeof IrIdRoute
+  '/libro/$slug': typeof LibroSlugRoute
   '/u/$handle': typeof UHandleRoute
   '/_authenticated/books/$bookId': typeof AuthenticatedBooksBookIdRoute
   '/_authenticated/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
@@ -286,9 +342,13 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/community'
+    | '/editoriales'
     | '/faq'
     | '/privacidad'
     | '/pro'
+    | '/sitemap-editoriales.xml'
+    | '/sitemap-estaticas.xml'
+    | '/sitemap-libros-{$n}.xml'
     | '/sitemap.xml'
     | '/admin'
     | '/adventures'
@@ -305,6 +365,8 @@ export interface FileRouteTypes {
     | '/blog/mejores-recomendadores-libros-ia'
     | '/club/$slug'
     | '/editorial/$slug'
+    | '/ir/$id'
+    | '/libro/$slug'
     | '/u/$handle'
     | '/books/$bookId'
     | '/clubs/$clubId'
@@ -316,9 +378,13 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/community'
+    | '/editoriales'
     | '/faq'
     | '/privacidad'
     | '/pro'
+    | '/sitemap-editoriales.xml'
+    | '/sitemap-estaticas.xml'
+    | '/sitemap-libros-{$n}.xml'
     | '/sitemap.xml'
     | '/admin'
     | '/adventures'
@@ -335,6 +401,8 @@ export interface FileRouteTypes {
     | '/blog/mejores-recomendadores-libros-ia'
     | '/club/$slug'
     | '/editorial/$slug'
+    | '/ir/$id'
+    | '/libro/$slug'
     | '/u/$handle'
     | '/books/$bookId'
     | '/clubs/$clubId'
@@ -347,9 +415,13 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/community'
+    | '/editoriales'
     | '/faq'
     | '/privacidad'
     | '/pro'
+    | '/sitemap-editoriales.xml'
+    | '/sitemap-estaticas.xml'
+    | '/sitemap-libros-{$n}.xml'
     | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/adventures'
@@ -366,6 +438,8 @@ export interface FileRouteTypes {
     | '/blog/mejores-recomendadores-libros-ia'
     | '/club/$slug'
     | '/editorial/$slug'
+    | '/ir/$id'
+    | '/libro/$slug'
     | '/u/$handle'
     | '/_authenticated/books/$bookId'
     | '/_authenticated/clubs/$clubId'
@@ -379,15 +453,21 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
+  EditorialesRoute: typeof EditorialesRoute
   FaqRoute: typeof FaqRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ProRoute: typeof ProRoute
+  SitemapEditorialesDotxmlRoute: typeof SitemapEditorialesDotxmlRoute
+  SitemapEstaticasDotxmlRoute: typeof SitemapEstaticasDotxmlRoute
+  SitemapLibrosChar123nChar125DotxmlRoute: typeof SitemapLibrosChar123nChar125DotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   BlogLibrosParaLeerEnVacacionesRoute: typeof BlogLibrosParaLeerEnVacacionesRoute
   BlogMejoresRecomendadoresLibrosIaRoute: typeof BlogMejoresRecomendadoresLibrosIaRoute
   ClubSlugRoute: typeof ClubSlugRoute
   EditorialSlugRoute: typeof EditorialSlugRoute
+  IrIdRoute: typeof IrIdRoute
+  LibroSlugRoute: typeof LibroSlugRoute
   UHandleRoute: typeof UHandleRoute
   ApiCatalogSyncRoute: typeof ApiCatalogSyncRoute
   ApiPublicOracleDemoRoute: typeof ApiPublicOracleDemoRoute
@@ -424,6 +504,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/editoriales': {
+      id: '/editoriales'
+      path: '/editoriales'
+      fullPath: '/editoriales'
+      preLoaderRoute: typeof EditorialesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/faq': {
       id: '/faq'
       path: '/faq'
@@ -443,6 +530,27 @@ declare module '@tanstack/react-router' {
       path: '/pro'
       fullPath: '/pro'
       preLoaderRoute: typeof ProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-editoriales.xml': {
+      id: '/sitemap-editoriales.xml'
+      path: '/sitemap-editoriales.xml'
+      fullPath: '/sitemap-editoriales.xml'
+      preLoaderRoute: typeof SitemapEditorialesDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-estaticas.xml': {
+      id: '/sitemap-estaticas.xml'
+      path: '/sitemap-estaticas.xml'
+      fullPath: '/sitemap-estaticas.xml'
+      preLoaderRoute: typeof SitemapEstaticasDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-libros-{$n}.xml': {
+      id: '/sitemap-libros-{$n}.xml'
+      path: '/sitemap-libros-{$n}.xml'
+      fullPath: '/sitemap-libros-{$n}.xml'
+      preLoaderRoute: typeof SitemapLibrosChar123nChar125DotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -557,6 +665,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EditorialSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ir/$id': {
+      id: '/ir/$id'
+      path: '/ir/$id'
+      fullPath: '/ir/$id'
+      preLoaderRoute: typeof IrIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/libro/$slug': {
+      id: '/libro/$slug'
+      path: '/libro/$slug'
+      fullPath: '/libro/$slug'
+      preLoaderRoute: typeof LibroSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/u/$handle': {
       id: '/u/$handle'
       path: '/u/$handle'
@@ -640,9 +762,14 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
+  EditorialesRoute: EditorialesRoute,
   FaqRoute: FaqRoute,
   PrivacidadRoute: PrivacidadRoute,
   ProRoute: ProRoute,
+  SitemapEditorialesDotxmlRoute: SitemapEditorialesDotxmlRoute,
+  SitemapEstaticasDotxmlRoute: SitemapEstaticasDotxmlRoute,
+  SitemapLibrosChar123nChar125DotxmlRoute:
+    SitemapLibrosChar123nChar125DotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   BlogLibrosParaLeerEnVacacionesRoute: BlogLibrosParaLeerEnVacacionesRoute,
@@ -650,6 +777,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogMejoresRecomendadoresLibrosIaRoute,
   ClubSlugRoute: ClubSlugRoute,
   EditorialSlugRoute: EditorialSlugRoute,
+  IrIdRoute: IrIdRoute,
+  LibroSlugRoute: LibroSlugRoute,
   UHandleRoute: UHandleRoute,
   ApiCatalogSyncRoute: ApiCatalogSyncRoute,
   ApiPublicOracleDemoRoute: ApiPublicOracleDemoRoute,

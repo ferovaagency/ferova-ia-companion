@@ -8,3 +8,9 @@ Lee con Koa es un espacio lector privado con un asistente de IA llamado el Orác
 
 - [Inicio](https://librero-ia.ferova.com.co/): presentación de Lee con Koa.
 - [Preguntas y contacto](https://librero-ia.ferova.com.co/faq): preguntas frecuentes y sugerencias.
+## Libros y editoriales
+
+- [Editoriales](https://librero-ia.ferova.com.co/editoriales): editoriales verificadas y su catálogo.
+- Cada libro tiene su página en /libro/{slug} con descripción, extracto de la editorial, reseñas de lectores y enlace a la tienda de la editorial. Cada editorial tiene su perfil en /editorial/{slug}.
+- Lee con Koa no vende libros ni muestra precios: el botón de compra lleva a la tienda de la editorial.
+- Mapa del sitio: https://librero-ia.ferova.com.co/sitemap.xml
