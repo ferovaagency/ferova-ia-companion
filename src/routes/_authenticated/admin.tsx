@@ -6,7 +6,10 @@ import {
   addCourtesyAccount,
   ensureMembership,
   listAdminPortal,
+  assignClubCoadmin,
   listEditorialProfiles,
+  listOpenClubs,
+  removeClubCoadmin,
   removeEditorialProfile,
   saveEditorialProfile,
   removeCourtesyAccount,
@@ -15,6 +18,7 @@ import {
   type AdminUser,
   type CourtesyItem,
   type EditorialItem,
+  type OpenClubItem,
 } from "@/lib/membership.functions";
 import { listFeedback, updateFeedbackStatus } from "@/lib/feedback.functions";
 import { listReaderReports, updateReaderReport } from "@/lib/social.functions";
@@ -79,6 +83,10 @@ function AdminPage() {
   const listEditorials = useServerFn(listEditorialProfiles);
   const saveEditorial = useServerFn(saveEditorialProfile);
   const removeEditorial = useServerFn(removeEditorialProfile);
+  const listClubs = useServerFn(listOpenClubs);
+  const assignCoadmin = useServerFn(assignClubCoadmin);
+  const removeCoadmin = useServerFn(removeClubCoadmin);
+  const [openClubs, setOpenClubs] = useState<OpenClubItem[]>([]);
   const [editorials, setEditorials] = useState<EditorialItem[]>([]);
   const [ed, setEd] = useState({ userId: "", name: "", slug: "", description: "", logoUrl: "", storeUrl: "" });
   const listFeedbackFn = useServerFn(listFeedback);
@@ -104,8 +112,9 @@ function AdminPage() {
   const refresh = async () => {
     setError(null);
     await ensureMembershipFn();
-    const [next, fb, rp, eds] = await Promise.all([listPortal(), listFeedbackFn(), listReportsFn(), listEditorials().catch(() => [] as EditorialItem[])]);
+    const [next, fb, rp, eds, clubs] = await Promise.all([listPortal(), listFeedbackFn(), listReportsFn(), listEditorials().catch(() => [] as EditorialItem[]), listClubs().catch(() => [] as OpenClubItem[])]);
     setEditorials(eds as EditorialItem[]);
+    setOpenClubs(clubs as OpenClubItem[]);
     setData(next as Portal);
     setFeedback(fb as FeedbackItem[]);
     setReports(rp as Report[]);
@@ -404,6 +413,27 @@ function AdminPage() {
               </div>
             ))}
             {!editorials.length && <p className="text-center text-xs koa-muted py-4">Sin editoriales todavía.</p>}
+          </div>
+          <div className="space-y-2 border-t border-border pt-4">
+            <h3 className="text-base font-bold">Clubes abiertos · coadministración</h3>
+            <p className="koa-muted text-xs">Un segundo administrador de Ferova ayuda a invitar y retirar integrantes. La editorial solo elige los libros.</p>
+            {openClubs.map((c) => (
+              <div key={c.id} className="rounded-2xl border border-border p-3 flex flex-wrap items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold break-words">{c.name} <span className="koa-muted font-normal">· {c.ownerEmail}</span></p>
+                  <p className="koa-muted text-xs"><Link to="/club/$slug" search={{ c: undefined }} params={{ slug: c.slug }} className="underline">/club/{c.slug}</Link> · Coadmin: {c.coadminEmail || "sin asignar"}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label htmlFor={`co-${c.id}`} className="sr-only">Coadministrador de {c.name}</label>
+                  <select id={`co-${c.id}`} className="koa-field" value={c.coadminId ?? ""} disabled={saving} onChange={(e) => e.target.value && run(() => assignCoadmin({ data: { clubId: c.id, userId: e.target.value } }), `Coadmin de «${c.name}» asignado.`)}>
+                    <option value="">Elige una cuenta…</option>
+                    {all.map((u) => <option key={u.uid} value={u.uid}>{u.email}</option>)}
+                  </select>
+                  {c.coadminId && <button type="button" disabled={saving} className="koa-icon" aria-label={`Quitar coadmin de ${c.name}`} title="Quitar coadmin" onClick={() => run(() => removeCoadmin({ data: { clubId: c.id } }), `Coadmin de «${c.name}» retirado.`)}><X size={16} /></button>}
+                </div>
+              </div>
+            ))}
+            {!openClubs.length && <p className="text-center text-xs koa-muted py-4">Sin clubes abiertos todavía.</p>}
           </div>
         </div>
       </section>}

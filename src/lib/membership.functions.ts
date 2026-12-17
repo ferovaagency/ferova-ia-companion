@@ -299,3 +299,43 @@ export const removeEditorialProfile = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export type OpenClubItem = { id: string; name: string; slug: string; ownerEmail: string; coadminId: string | null; coadminEmail: string };
+
+/** Clubes abiertos con su coadministrador de Ferova (rol "admin" en reader_club_members). */
+export const listOpenClubs = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const supabaseAdmin = await assertAdmin(context.userId);
+    const { data, error } = await supabaseAdmin.from("reader_clubs").select("id,name,slug,owner_id").eq("is_open", true).order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    const out: OpenClubItem[] = [];
+    for (const c of data ?? []) {
+      const { data: admins } = await supabaseAdmin.from("reader_club_members").select("user_id").eq("club_id", c.id).eq("role", "admin");
+      const coadminId = admins?.[0]?.user_id ?? null;
+      const [{ data: o }, co] = await Promise.all([supabaseAdmin.auth.admin.getUserById(c.owner_id), coadminId ? supabaseAdmin.auth.admin.getUserById(coadminId) : Promise.resolve(null)]);
+      out.push({ id: c.id, name: c.name, slug: c.slug ?? "", ownerEmail: o.user?.email ?? "", coadminId, coadminEmail: co?.data.user?.email ?? "" });
+    }
+    return out;
+  });
+
+/** Deja a una cuenta de Ferova como segundo administrador del club (reemplaza al anterior). */
+export const assignClubCoadmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ clubId: z.string().uuid(), userId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const supabaseAdmin = await assertAdmin(context.userId);
+    const { error } = await supabaseAdmin.rpc("assign_club_coadmin", { p_club: data.clubId, p_user: data.userId });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const removeClubCoadmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ clubId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const supabaseAdmin = await assertAdmin(context.userId);
+    const { error } = await supabaseAdmin.rpc("remove_club_coadmin", { p_club: data.clubId });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
