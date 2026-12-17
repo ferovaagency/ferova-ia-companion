@@ -11,95 +11,111 @@ Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: Claude-Web
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: Applebot
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: CCBot
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: meta-externalagent
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 User-agent: cohere-ai
 Allow: /
 Disallow: /admin
 Disallow: /library
 Disallow: /auth
+Disallow: /ir/
 
 Sitemap: https://librero-ia.ferova.com.co/sitemap.xml
