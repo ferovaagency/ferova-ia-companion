@@ -25,6 +25,7 @@ export interface Book {
   user_review: string | null;
   review_public: boolean;
   public_review_id: string;
+  review_spoiler: boolean;
   created_at: string;
   updated_at: string;
 }

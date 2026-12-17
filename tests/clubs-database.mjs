@@ -95,7 +95,7 @@ await check('public anonymous reviews: off by default, no identity, hidden by re
   await db.exec('set role anon');
   const r = await list();
   assert.equal(r.length, 1); assert.equal(r[0].review, 'Me encantó');
-  assert.deepEqual(Object.keys(r[0]).sort(), ['id','review','sort','stars','tags']);
+  assert.deepEqual(Object.keys(r[0]).sort(), ['id','review','sort','spoiler','stars','tags']);
   assert.equal(JSON.stringify(r).includes(owner), false);
   await assert.rejects(db.query(`select reader_review_report($1,'motivo largo')`, [bk.pid]), /permission/);
   await as(owner);

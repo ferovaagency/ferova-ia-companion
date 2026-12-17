@@ -42,6 +42,7 @@ export type Database = {
           user_review: string | null
           review_public: boolean
           public_review_id: string
+          review_spoiler: boolean
         }
         Insert: {
           author?: string
@@ -70,6 +71,7 @@ export type Database = {
           user_review?: string | null
           review_public?: boolean
           public_review_id?: string
+          review_spoiler?: boolean
         }
         Update: {
           author?: string
@@ -98,6 +100,7 @@ export type Database = {
           user_review?: string | null
           review_public?: boolean
           public_review_id?: string
+          review_spoiler?: boolean
         }
         Relationships: []
       }

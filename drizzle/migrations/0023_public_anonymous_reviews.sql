@@ -4,7 +4,8 @@
 -- escriben ni borran resenas; solo se oculta de la vista publica (el texto sigue siendo de su autora).
 ALTER TABLE public.books
   ADD COLUMN IF NOT EXISTS review_public boolean NOT NULL DEFAULT false,
-  ADD COLUMN IF NOT EXISTS public_review_id uuid NOT NULL DEFAULT gen_random_uuid();
+  ADD COLUMN IF NOT EXISTS public_review_id uuid NOT NULL DEFAULT gen_random_uuid(),
+  ADD COLUMN IF NOT EXISTS review_spoiler boolean NOT NULL DEFAULT false;
 CREATE UNIQUE INDEX IF NOT EXISTS books_public_review_id_key ON public.books(public_review_id);
 ALTER TABLE public.books DROP CONSTRAINT IF EXISTS books_review_public_needs_text;
 ALTER TABLE public.books ADD CONSTRAINT books_review_public_needs_text
@@ -25,7 +26,7 @@ CREATE OR REPLACE FUNCTION public.reader_public_reviews(p_title text, p_author t
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
   SELECT COALESCE(jsonb_agg(x ORDER BY x->>'sort' DESC), '[]'::jsonb) FROM (
     SELECT jsonb_build_object('id', b.public_review_id, 'stars', b.user_rating, 'review', b.user_review,
-             'tags', COALESCE(f.tags,'{}'::text[]), 'sort', md5(b.public_review_id::text)) x
+             'tags', COALESCE(f.tags,'{}'::text[]), 'spoiler', b.review_spoiler, 'sort', md5(b.public_review_id::text)) x
     FROM public.books b LEFT JOIN public.reader_feelings f ON f.book_id=b.id
     WHERE b.review_public AND lower(trim(b.title))=lower(trim(p_title)) AND lower(trim(b.author))=lower(trim(p_author))
       AND NOT koa_private.review_hidden(b.public_review_id)
