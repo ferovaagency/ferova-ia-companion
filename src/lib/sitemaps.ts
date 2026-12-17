@@ -1,7 +1,7 @@
 import { BASE_URL, SITEMAP_BOOKS_PER_FILE, bookUrl, chunk, editorialUrl, isBookIndexable, isEditorialIndexable, latest, sitemapIndexXml, urlsetXml, type PublicBook } from "@/lib/book-seo";
 import { fetchCatalogIndex, fetchEditorials } from "@/lib/public-catalog";
 
-const STATIC_PATHS = ["/", "/faq", "/privacidad", "/pro", "/blog/mejores-recomendadores-libros-ia", "/blog/libros-para-leer-en-vacaciones", "/auth", "/editoriales"];
+const STATIC_PATHS = ["/", "/faq", "/privacidad", "/pro", "/blog/mejores-recomendadores-libros-ia", "/blog/libros-para-leer-en-vacaciones", "/blog/libros-de-fantasia-editorial-independiente-colombiana", "/blog/novela-negra-y-thriller-editorial-independiente-colombiana", "/auth", "/editoriales"];
 export const xml = (body: string) => new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 export const notFoundXml = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
 
