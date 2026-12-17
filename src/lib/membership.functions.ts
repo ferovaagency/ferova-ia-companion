@@ -90,7 +90,7 @@ export const ensureMembership = createServerFn({ method: "POST" })
 
     const isAdmin = email === ADMIN_EMAIL;
     // Whop y los accesos manuales se conservan; la cortesía se recalcula desde su registro.
-    const keepsPaid = Boolean(existing?.is_paid && ["manual", "whop"].includes(existing.payment_source) && isFuture(existing.access_expires_at));
+    const keepsPaid = Boolean(existing?.is_paid && ["manual", "whop", "editorial"].includes(existing.payment_source) && isFuture(existing.access_expires_at));
     const shouldBePaid = isAdmin || Boolean(courtesy) || keepsPaid;
     const paymentSource = isAdmin ? "admin" : keepsPaid ? existing.payment_source : courtesy ? "courtesy" : "none";
 
@@ -170,6 +170,9 @@ export const setMembershipPaid = createServerFn({ method: "POST" })
     const email = authUser.user.email.toLowerCase().trim();
     const displayName = (authUser.user.user_metadata?.name as string | undefined) || email.split("@")[0];
     await supabaseAdmin.from("profiles").upsert({ id: data.userId, display_name: displayName }, { onConflict: "id" });
+    if (!data.isPaid && existing?.payment_source === "editorial" && existing.is_paid) {
+      throw new Error("Esta cuenta es una editorial verificada. Retira su perfil editorial para quitarle el Pro.");
+    }
     if (!data.isPaid && existing?.payment_source === "courtesy") {
       await supabaseAdmin.from("courtesy_accounts").update({ active: false, revoked_at: new Date().toISOString() }).eq("email", email);
     }
@@ -207,7 +210,7 @@ export const addCourtesyAccount = createServerFn({ method: "POST" })
     // Una suscripción de Whop activa no se toca.
     const { data: rows } = await supabaseAdmin.from("memberships").select("user_id,payment_source,is_paid").eq("email", email);
     for (const m of rows ?? []) {
-      if (m.payment_source === "whop" && m.is_paid) continue;
+      if (["whop", "editorial"].includes(m.payment_source) && m.is_paid) continue;
       await writeCompat((row) => supabaseAdmin.from("memberships").update(row).eq("user_id", m.user_id), {
         is_paid: true,
         payment_source: "courtesy",
@@ -245,5 +248,54 @@ export const resetMonthlyUsage = createServerFn({ method: "POST" })
     const first = `${month.getUTCFullYear()}-${String(month.getUTCMonth() + 1).padStart(2, "0")}-01`;
     const { error } = await supabaseAdmin.from("reader_feature_usage").delete().eq("user_id", data.userId).eq("month", first);
     if (error) throw new Error("No pude reiniciar las consultas. ¿Ya aplicaste la migración 0016?");
+    return { ok: true };
+  });
+
+export type EditorialItem = { ownerId: string; email: string; slug: string; name: string; description: string; logoUrl: string | null; storeUrl: string | null };
+
+const httpsUrl = z.string().trim().url().refine((u) => u.startsWith("https://"), "Debe empezar por https://");
+const editorialInput = z.object({
+  userId: z.string().uuid(),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Usa minúsculas, números y guiones").min(2).max(60),
+  name: z.string().trim().min(2).max(80),
+  description: z.string().trim().max(600).default(""),
+  logoUrl: httpsUrl.or(z.literal("")).default(""),
+  storeUrl: httpsUrl.or(z.literal("")).default(""),
+});
+
+export const listEditorialProfiles = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const supabaseAdmin = await assertAdmin(context.userId);
+    const { data, error } = await supabaseAdmin.from("editorial_profiles").select("owner_user_id,slug,name,description,logo_url,store_url").order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    const out: EditorialItem[] = [];
+    for (const r of data ?? []) {
+      const { data: u } = await supabaseAdmin.auth.admin.getUserById(r.owner_user_id);
+      out.push({ ownerId: r.owner_user_id, email: u.user?.email ?? "", slug: r.slug, name: r.name, description: r.description, logoUrl: r.logo_url, storeUrl: r.store_url });
+    }
+    return out;
+  });
+
+/** Crea el perfil editorial verificado y deja a su admin en Pro sin pago (origen "editorial"). */
+export const saveEditorialProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => editorialInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const supabaseAdmin = await assertAdmin(context.userId);
+    const { error } = await supabaseAdmin.rpc("grant_editorial_profile", {
+      p_user: data.userId, p_slug: data.slug, p_name: data.name, p_description: data.description, p_logo_url: data.logoUrl, p_store_url: data.storeUrl,
+    });
+    if (error) throw new Error(/duplicate|unique/i.test(error.message) ? "Ese enlace (slug) ya lo usa otra editorial." : error.message);
+    return { ok: true };
+  });
+
+export const removeEditorialProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ userId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const supabaseAdmin = await assertAdmin(context.userId);
+    const { error } = await supabaseAdmin.rpc("revoke_editorial_profile", { p_user: data.userId });
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
