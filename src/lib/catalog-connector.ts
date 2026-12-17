@@ -324,3 +324,31 @@ function absorb(base: CatalogRecord, extra: CatalogRecord) {
   base.cover ??= extra.cover;
   base.url ??= extra.url;
 }
+
+/** True si la IP (v4 o v6) es privada, local, de enlace local, de metadatos o reservada: nunca se lee. */
+export function isPrivateIp(ip: string): boolean {
+  const raw = ip.trim().toLowerCase().replace(/^\[|\]$/g, "").split("%")[0];
+  const mapped = raw.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  const v4 = mapped ? mapped[1] : raw;
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(v4)) {
+    const [a, b] = v4.split(".").map(Number);
+    if ([a, b].some((n) => n > 255)) return true;
+    return (
+      a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0) ||
+      (a === 198 && (b === 18 || b === 19))
+    );
+  }
+  if (raw.includes(":")) {
+    return (
+      raw === "::" || raw === "::1" ||
+      /^f[cd]/.test(raw) || /^fe[89ab]/.test(raw) || /^ff/.test(raw) ||
+      raw.startsWith("64:ff9b:") || raw.startsWith("2001:db8")
+    );
+  }
+  return true;
+}

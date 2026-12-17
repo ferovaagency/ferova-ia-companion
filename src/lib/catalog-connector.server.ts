@@ -1,11 +1,13 @@
 import process from "node:process";
 import { timingSafeEqual } from "node:crypto";
+import { lookup } from "node:dns/promises";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { findEdition } from "./isbn-catalog";
 import { isbn13 } from "./reading";
 import {
   BOT_NAME,
   httpsUrl,
+  isPrivateIp,
   mergeByIsbn,
   parseJsonLd,
   parseOnix,
@@ -70,19 +72,39 @@ function safeHost(url: URL) {
     !h.startsWith("[")
   );
 }
+/** Resuelve el nombre y exige que TODAS sus IP sean públicas (si no resuelve, no se lee). */
+async function assertPublicHost(url: URL): Promise<void> {
+  if (!safeHost(url)) throw new Error("Dirección no permitida");
+  let addrs: { address: string }[];
+  try {
+    addrs = await lookup(url.hostname, { all: true });
+  } catch {
+    throw new Error("No se pudo resolver la dirección");
+  }
+  if (!addrs.length || addrs.some((a) => isPrivateIp(a.address))) throw new Error("Dirección no permitida");
+}
+const MAX_REDIRECTS = 5;
 async function get(url: string, accept = "*/*"): Promise<string> {
-  const target = new URL(url);
-  if (!safeHost(target)) throw new Error("Dirección no permitida");
-  const response = await fetch(target, {
-    headers: { "user-agent": `${BOT_NAME}/1.0 (+https://librero-ia.ferova.com.co)`, accept },
-    signal: AbortSignal.timeout(20000),
-    redirect: "follow",
-  });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  if (!safeHost(new URL(response.url))) throw new Error("Redirección no permitida");
-  const text = await response.text();
-  if (text.length > MAX_BYTES) throw new Error("Respuesta demasiado grande");
-  return text;
+  let target = new URL(url);
+  for (let hop = 0; ; hop++) {
+    // Cada salto (incluido el primero) se valida ANTES de pedirlo.
+    await assertPublicHost(target);
+    const response = await fetch(target, {
+      headers: { "user-agent": `${BOT_NAME}/1.0 (+https://librero-ia.ferova.com.co)`, accept },
+      signal: AbortSignal.timeout(20000),
+      redirect: "manual",
+    });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location || hop >= MAX_REDIRECTS) throw new Error("Redirección no permitida");
+      target = new URL(location, target);
+      continue;
+    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const text = await response.text();
+    if (text.length > MAX_BYTES) throw new Error("Respuesta demasiado grande");
+    return text;
+  }
 }
 const robotsCache = new Map<string, string>();
 async function allowed(url: string): Promise<boolean> {
