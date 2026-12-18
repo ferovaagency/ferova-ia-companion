@@ -13,9 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
+import { Route as EditorialesRouteImport } from './routes/editoriales'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ProRouteImport } from './routes/pro'
+import { Route as SitemapEditorialesDotxmlRouteImport } from './routes/sitemap-editoriales[.]xml'
+import { Route as SitemapEstaticasDotxmlRouteImport } from './routes/sitemap-estaticas[.]xml'
+import { Route as SitemapLibrosChar123nChar125DotxmlRouteImport } from './routes/sitemap-libros-{$n}[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdventuresRouteImport } from './routes/_authenticated/adventures'
@@ -28,11 +32,18 @@ import { Route as AuthenticatedReadRouteImport } from './routes/_authenticated/r
 import { Route as AuthenticatedRefugeRouteImport } from './routes/_authenticated/refuge'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
+import { Route as BlogLibrosDeFantasiaEditorialIndependienteColombianaRouteImport } from './routes/blog.libros-de-fantasia-editorial-independiente-colombiana'
 import { Route as BlogLibrosParaLeerEnVacacionesRouteImport } from './routes/blog.libros-para-leer-en-vacaciones'
 import { Route as BlogMejoresRecomendadoresLibrosIaRouteImport } from './routes/blog.mejores-recomendadores-libros-ia'
+import { Route as BlogNovelaNegraYThrillerEditorialIndependienteColombianaRouteImport } from './routes/blog.novela-negra-y-thriller-editorial-independiente-colombiana'
+import { Route as ClubSlugRouteImport } from './routes/club.$slug'
+import { Route as EditorialSlugRouteImport } from './routes/editorial.$slug'
+import { Route as IrIdRouteImport } from './routes/ir.$id'
+import { Route as LibroSlugRouteImport } from './routes/libro.$slug'
 import { Route as UHandleRouteImport } from './routes/u.$handle'
 import { Route as AuthenticatedBooksBookIdRouteImport } from './routes/_authenticated/books.$bookId'
 import { Route as AuthenticatedClubsClubIdRouteImport } from './routes/_authenticated/clubs.$clubId'
+import { Route as ApiCatalogSyncRouteImport } from './routes/api/catalog/sync'
 import { Route as ApiPublicOracleDemoRouteImport } from './routes/api/public/oracle-demo'
 import { Route as ApiWhopWebhookRouteImport } from './routes/api/whop/webhook'
 
@@ -55,6 +66,11 @@ const CommunityRoute = CommunityRouteImport.update({
   path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditorialesRoute = EditorialesRouteImport.update({
+  id: '/editoriales',
+  path: '/editoriales',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
@@ -70,6 +86,23 @@ const ProRoute = ProRouteImport.update({
   path: '/pro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapEditorialesDotxmlRoute =
+  SitemapEditorialesDotxmlRouteImport.update({
+    id: '/sitemap-editoriales.xml',
+    path: '/sitemap-editoriales.xml',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SitemapEstaticasDotxmlRoute = SitemapEstaticasDotxmlRouteImport.update({
+  id: '/sitemap-estaticas.xml',
+  path: '/sitemap-estaticas.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapLibrosChar123nChar125DotxmlRoute =
+  SitemapLibrosChar123nChar125DotxmlRouteImport.update({
+    id: '/sitemap-libros-{$n}.xml',
+    path: '/sitemap-libros-{$n}.xml',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -130,6 +163,12 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute =
+  BlogLibrosDeFantasiaEditorialIndependienteColombianaRouteImport.update({
+    id: '/blog/libros-de-fantasia-editorial-independiente-colombiana',
+    path: '/blog/libros-de-fantasia-editorial-independiente-colombiana',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogLibrosParaLeerEnVacacionesRoute =
   BlogLibrosParaLeerEnVacacionesRouteImport.update({
     id: '/blog/libros-para-leer-en-vacaciones',
@@ -142,6 +181,32 @@ const BlogMejoresRecomendadoresLibrosIaRoute =
     path: '/blog/mejores-recomendadores-libros-ia',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute =
+  BlogNovelaNegraYThrillerEditorialIndependienteColombianaRouteImport.update({
+    id: '/blog/novela-negra-y-thriller-editorial-independiente-colombiana',
+    path: '/blog/novela-negra-y-thriller-editorial-independiente-colombiana',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ClubSlugRoute = ClubSlugRouteImport.update({
+  id: '/club/$slug',
+  path: '/club/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditorialSlugRoute = EditorialSlugRouteImport.update({
+  id: '/editorial/$slug',
+  path: '/editorial/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IrIdRoute = IrIdRouteImport.update({
+  id: '/ir/$id',
+  path: '/ir/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibroSlugRoute = LibroSlugRouteImport.update({
+  id: '/libro/$slug',
+  path: '/libro/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UHandleRoute = UHandleRouteImport.update({
   id: '/u/$handle',
   path: '/u/$handle',
@@ -159,6 +224,11 @@ const AuthenticatedClubsClubIdRoute =
     path: '/clubs/$clubId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiCatalogSyncRoute = ApiCatalogSyncRouteImport.update({
+  id: '/api/catalog/sync',
+  path: '/api/catalog/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOracleDemoRoute = ApiPublicOracleDemoRouteImport.update({
   id: '/api/public/oracle-demo',
   path: '/api/public/oracle-demo',
@@ -174,9 +244,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/editoriales': typeof EditorialesRoute
   '/faq': typeof FaqRoute
   '/privacidad': typeof PrivacidadRoute
   '/pro': typeof ProRoute
+  '/sitemap-editoriales.xml': typeof SitemapEditorialesDotxmlRoute
+  '/sitemap-estaticas.xml': typeof SitemapEstaticasDotxmlRoute
+  '/sitemap-libros-{$n}.xml': typeof SitemapLibrosChar123nChar125DotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/adventures': typeof AuthenticatedAdventuresRoute
@@ -189,11 +263,18 @@ export interface FileRoutesByFullPath {
   '/refuge': typeof AuthenticatedRefugeRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/blog/libros-de-fantasia-editorial-independiente-colombiana': typeof BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute
   '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
+  '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
+  '/club/$slug': typeof ClubSlugRoute
+  '/editorial/$slug': typeof EditorialSlugRoute
+  '/ir/$id': typeof IrIdRoute
+  '/libro/$slug': typeof LibroSlugRoute
   '/u/$handle': typeof UHandleRoute
   '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
+  '/api/catalog/sync': typeof ApiCatalogSyncRoute
   '/api/public/oracle-demo': typeof ApiPublicOracleDemoRoute
   '/api/whop/webhook': typeof ApiWhopWebhookRoute
 }
@@ -201,9 +282,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/editoriales': typeof EditorialesRoute
   '/faq': typeof FaqRoute
   '/privacidad': typeof PrivacidadRoute
   '/pro': typeof ProRoute
+  '/sitemap-editoriales.xml': typeof SitemapEditorialesDotxmlRoute
+  '/sitemap-estaticas.xml': typeof SitemapEstaticasDotxmlRoute
+  '/sitemap-libros-{$n}.xml': typeof SitemapLibrosChar123nChar125DotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/adventures': typeof AuthenticatedAdventuresRoute
@@ -216,11 +301,18 @@ export interface FileRoutesByTo {
   '/refuge': typeof AuthenticatedRefugeRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/blog/libros-de-fantasia-editorial-independiente-colombiana': typeof BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute
   '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
+  '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
+  '/club/$slug': typeof ClubSlugRoute
+  '/editorial/$slug': typeof EditorialSlugRoute
+  '/ir/$id': typeof IrIdRoute
+  '/libro/$slug': typeof LibroSlugRoute
   '/u/$handle': typeof UHandleRoute
   '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
+  '/api/catalog/sync': typeof ApiCatalogSyncRoute
   '/api/public/oracle-demo': typeof ApiPublicOracleDemoRoute
   '/api/whop/webhook': typeof ApiWhopWebhookRoute
 }
@@ -230,9 +322,13 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/editoriales': typeof EditorialesRoute
   '/faq': typeof FaqRoute
   '/privacidad': typeof PrivacidadRoute
   '/pro': typeof ProRoute
+  '/sitemap-editoriales.xml': typeof SitemapEditorialesDotxmlRoute
+  '/sitemap-estaticas.xml': typeof SitemapEstaticasDotxmlRoute
+  '/sitemap-libros-{$n}.xml': typeof SitemapLibrosChar123nChar125DotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/adventures': typeof AuthenticatedAdventuresRoute
@@ -245,11 +341,18 @@ export interface FileRoutesById {
   '/_authenticated/refuge': typeof AuthenticatedRefugeRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/auth_/callback': typeof AuthCallbackRoute
+  '/blog/libros-de-fantasia-editorial-independiente-colombiana': typeof BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute
   '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
+  '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
+  '/club/$slug': typeof ClubSlugRoute
+  '/editorial/$slug': typeof EditorialSlugRoute
+  '/ir/$id': typeof IrIdRoute
+  '/libro/$slug': typeof LibroSlugRoute
   '/u/$handle': typeof UHandleRoute
   '/_authenticated/books/$bookId': typeof AuthenticatedBooksBookIdRoute
   '/_authenticated/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
+  '/api/catalog/sync': typeof ApiCatalogSyncRoute
   '/api/public/oracle-demo': typeof ApiPublicOracleDemoRoute
   '/api/whop/webhook': typeof ApiWhopWebhookRoute
 }
@@ -259,9 +362,13 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/community'
+    | '/editoriales'
     | '/faq'
     | '/privacidad'
     | '/pro'
+    | '/sitemap-editoriales.xml'
+    | '/sitemap-estaticas.xml'
+    | '/sitemap-libros-{$n}.xml'
     | '/sitemap.xml'
     | '/admin'
     | '/adventures'
@@ -274,11 +381,18 @@ export interface FileRouteTypes {
     | '/refuge'
     | '/settings'
     | '/auth/callback'
+    | '/blog/libros-de-fantasia-editorial-independiente-colombiana'
     | '/blog/libros-para-leer-en-vacaciones'
     | '/blog/mejores-recomendadores-libros-ia'
+    | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
+    | '/club/$slug'
+    | '/editorial/$slug'
+    | '/ir/$id'
+    | '/libro/$slug'
     | '/u/$handle'
     | '/books/$bookId'
     | '/clubs/$clubId'
+    | '/api/catalog/sync'
     | '/api/public/oracle-demo'
     | '/api/whop/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -286,9 +400,13 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/community'
+    | '/editoriales'
     | '/faq'
     | '/privacidad'
     | '/pro'
+    | '/sitemap-editoriales.xml'
+    | '/sitemap-estaticas.xml'
+    | '/sitemap-libros-{$n}.xml'
     | '/sitemap.xml'
     | '/admin'
     | '/adventures'
@@ -301,11 +419,18 @@ export interface FileRouteTypes {
     | '/refuge'
     | '/settings'
     | '/auth/callback'
+    | '/blog/libros-de-fantasia-editorial-independiente-colombiana'
     | '/blog/libros-para-leer-en-vacaciones'
     | '/blog/mejores-recomendadores-libros-ia'
+    | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
+    | '/club/$slug'
+    | '/editorial/$slug'
+    | '/ir/$id'
+    | '/libro/$slug'
     | '/u/$handle'
     | '/books/$bookId'
     | '/clubs/$clubId'
+    | '/api/catalog/sync'
     | '/api/public/oracle-demo'
     | '/api/whop/webhook'
   id:
@@ -314,9 +439,13 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/community'
+    | '/editoriales'
     | '/faq'
     | '/privacidad'
     | '/pro'
+    | '/sitemap-editoriales.xml'
+    | '/sitemap-estaticas.xml'
+    | '/sitemap-libros-{$n}.xml'
     | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/adventures'
@@ -329,11 +458,18 @@ export interface FileRouteTypes {
     | '/_authenticated/refuge'
     | '/_authenticated/settings'
     | '/auth_/callback'
+    | '/blog/libros-de-fantasia-editorial-independiente-colombiana'
     | '/blog/libros-para-leer-en-vacaciones'
     | '/blog/mejores-recomendadores-libros-ia'
+    | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
+    | '/club/$slug'
+    | '/editorial/$slug'
+    | '/ir/$id'
+    | '/libro/$slug'
     | '/u/$handle'
     | '/_authenticated/books/$bookId'
     | '/_authenticated/clubs/$clubId'
+    | '/api/catalog/sync'
     | '/api/public/oracle-demo'
     | '/api/whop/webhook'
   fileRoutesById: FileRoutesById
@@ -343,14 +479,25 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
+  EditorialesRoute: typeof EditorialesRoute
   FaqRoute: typeof FaqRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ProRoute: typeof ProRoute
+  SitemapEditorialesDotxmlRoute: typeof SitemapEditorialesDotxmlRoute
+  SitemapEstaticasDotxmlRoute: typeof SitemapEstaticasDotxmlRoute
+  SitemapLibrosChar123nChar125DotxmlRoute: typeof SitemapLibrosChar123nChar125DotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute: typeof BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute
   BlogLibrosParaLeerEnVacacionesRoute: typeof BlogLibrosParaLeerEnVacacionesRoute
   BlogMejoresRecomendadoresLibrosIaRoute: typeof BlogMejoresRecomendadoresLibrosIaRoute
+  BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute: typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
+  ClubSlugRoute: typeof ClubSlugRoute
+  EditorialSlugRoute: typeof EditorialSlugRoute
+  IrIdRoute: typeof IrIdRoute
+  LibroSlugRoute: typeof LibroSlugRoute
   UHandleRoute: typeof UHandleRoute
+  ApiCatalogSyncRoute: typeof ApiCatalogSyncRoute
   ApiPublicOracleDemoRoute: typeof ApiPublicOracleDemoRoute
   ApiWhopWebhookRoute: typeof ApiWhopWebhookRoute
 }
@@ -385,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/editoriales': {
+      id: '/editoriales'
+      path: '/editoriales'
+      fullPath: '/editoriales'
+      preLoaderRoute: typeof EditorialesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/faq': {
       id: '/faq'
       path: '/faq'
@@ -404,6 +558,27 @@ declare module '@tanstack/react-router' {
       path: '/pro'
       fullPath: '/pro'
       preLoaderRoute: typeof ProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-editoriales.xml': {
+      id: '/sitemap-editoriales.xml'
+      path: '/sitemap-editoriales.xml'
+      fullPath: '/sitemap-editoriales.xml'
+      preLoaderRoute: typeof SitemapEditorialesDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-estaticas.xml': {
+      id: '/sitemap-estaticas.xml'
+      path: '/sitemap-estaticas.xml'
+      fullPath: '/sitemap-estaticas.xml'
+      preLoaderRoute: typeof SitemapEstaticasDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-libros-{$n}.xml': {
+      id: '/sitemap-libros-{$n}.xml'
+      path: '/sitemap-libros-{$n}.xml'
+      fullPath: '/sitemap-libros-{$n}.xml'
+      preLoaderRoute: typeof SitemapLibrosChar123nChar125DotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -490,6 +665,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/libros-de-fantasia-editorial-independiente-colombiana': {
+      id: '/blog/libros-de-fantasia-editorial-independiente-colombiana'
+      path: '/blog/libros-de-fantasia-editorial-independiente-colombiana'
+      fullPath: '/blog/libros-de-fantasia-editorial-independiente-colombiana'
+      preLoaderRoute: typeof BlogLibrosDeFantasiaEditorialIndependienteColombianaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/libros-para-leer-en-vacaciones': {
       id: '/blog/libros-para-leer-en-vacaciones'
       path: '/blog/libros-para-leer-en-vacaciones'
@@ -502,6 +684,41 @@ declare module '@tanstack/react-router' {
       path: '/blog/mejores-recomendadores-libros-ia'
       fullPath: '/blog/mejores-recomendadores-libros-ia'
       preLoaderRoute: typeof BlogMejoresRecomendadoresLibrosIaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': {
+      id: '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
+      path: '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
+      fullPath: '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
+      preLoaderRoute: typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/club/$slug': {
+      id: '/club/$slug'
+      path: '/club/$slug'
+      fullPath: '/club/$slug'
+      preLoaderRoute: typeof ClubSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editorial/$slug': {
+      id: '/editorial/$slug'
+      path: '/editorial/$slug'
+      fullPath: '/editorial/$slug'
+      preLoaderRoute: typeof EditorialSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ir/$id': {
+      id: '/ir/$id'
+      path: '/ir/$id'
+      fullPath: '/ir/$id'
+      preLoaderRoute: typeof IrIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/libro/$slug': {
+      id: '/libro/$slug'
+      path: '/libro/$slug'
+      fullPath: '/libro/$slug'
+      preLoaderRoute: typeof LibroSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/u/$handle': {
@@ -524,6 +741,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/clubs/$clubId'
       preLoaderRoute: typeof AuthenticatedClubsClubIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/catalog/sync': {
+      id: '/api/catalog/sync'
+      path: '/api/catalog/sync'
+      fullPath: '/api/catalog/sync'
+      preLoaderRoute: typeof ApiCatalogSyncRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/oracle-demo': {
       id: '/api/public/oracle-demo'
@@ -580,15 +804,29 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
+  EditorialesRoute: EditorialesRoute,
   FaqRoute: FaqRoute,
   PrivacidadRoute: PrivacidadRoute,
   ProRoute: ProRoute,
+  SitemapEditorialesDotxmlRoute: SitemapEditorialesDotxmlRoute,
+  SitemapEstaticasDotxmlRoute: SitemapEstaticasDotxmlRoute,
+  SitemapLibrosChar123nChar125DotxmlRoute:
+    SitemapLibrosChar123nChar125DotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute:
+    BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute,
   BlogLibrosParaLeerEnVacacionesRoute: BlogLibrosParaLeerEnVacacionesRoute,
   BlogMejoresRecomendadoresLibrosIaRoute:
     BlogMejoresRecomendadoresLibrosIaRoute,
+  BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute:
+    BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute,
+  ClubSlugRoute: ClubSlugRoute,
+  EditorialSlugRoute: EditorialSlugRoute,
+  IrIdRoute: IrIdRoute,
+  LibroSlugRoute: LibroSlugRoute,
   UHandleRoute: UHandleRoute,
+  ApiCatalogSyncRoute: ApiCatalogSyncRoute,
   ApiPublicOracleDemoRoute: ApiPublicOracleDemoRoute,
   ApiWhopWebhookRoute: ApiWhopWebhookRoute,
 }

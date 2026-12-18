@@ -6,11 +6,19 @@ import {
   addCourtesyAccount,
   ensureMembership,
   listAdminPortal,
+  assignClubCoadmin,
+  listEditorialProfiles,
+  listOpenClubs,
+  removeClubCoadmin,
+  removeEditorialProfile,
+  saveEditorialProfile,
   removeCourtesyAccount,
   resetMonthlyUsage,
   setMembershipPaid,
   type AdminUser,
   type CourtesyItem,
+  type EditorialItem,
+  type OpenClubItem,
 } from "@/lib/membership.functions";
 import { listFeedback, updateFeedbackStatus } from "@/lib/feedback.functions";
 import { listReaderReports, updateReaderReport } from "@/lib/social.functions";
@@ -60,6 +68,7 @@ function planLabel(u: AdminUser): { text: string; detail: string; tone: "mint" |
     const when = u.currentPeriodEnd ? (u.cancelAtPeriodEnd ? `cancela el ${date(u.currentPeriodEnd)}` : `renueva el ${date(u.currentPeriodEnd)}`) : "";
     return { text: `Pro · Whop ${kind}`.trim(), detail: when, tone: "mint" };
   }
+  if (u.paymentSource === "editorial") return { text: "Pro · editorial", detail: "sin pago, verificada", tone: "mint" };
   if (u.paymentSource === "courtesy") return { text: "Pro · cortesía", detail: u.accessExpiresAt ? `hasta el ${date(u.accessExpiresAt)}` : "sin vencimiento", tone: "ember" };
   return { text: "Pro · manual", detail: u.accessExpiresAt ? `hasta el ${date(u.accessExpiresAt)}` : "sin vencimiento", tone: "ember" };
 }
@@ -71,6 +80,15 @@ function AdminPage() {
   const addCourtesy = useServerFn(addCourtesyAccount);
   const removeCourtesy = useServerFn(removeCourtesyAccount);
   const resetUsage = useServerFn(resetMonthlyUsage);
+  const listEditorials = useServerFn(listEditorialProfiles);
+  const saveEditorial = useServerFn(saveEditorialProfile);
+  const removeEditorial = useServerFn(removeEditorialProfile);
+  const listClubs = useServerFn(listOpenClubs);
+  const assignCoadmin = useServerFn(assignClubCoadmin);
+  const removeCoadmin = useServerFn(removeClubCoadmin);
+  const [openClubs, setOpenClubs] = useState<OpenClubItem[]>([]);
+  const [editorials, setEditorials] = useState<EditorialItem[]>([]);
+  const [ed, setEd] = useState({ userId: "", name: "", slug: "", description: "", logoUrl: "", storeUrl: "" });
   const listFeedbackFn = useServerFn(listFeedback);
   const updateFeedbackFn = useServerFn(updateFeedbackStatus);
   const listReportsFn = useServerFn(listReaderReports);
@@ -94,7 +112,9 @@ function AdminPage() {
   const refresh = async () => {
     setError(null);
     await ensureMembershipFn();
-    const [next, fb, rp] = await Promise.all([listPortal(), listFeedbackFn(), listReportsFn()]);
+    const [next, fb, rp, eds, clubs] = await Promise.all([listPortal(), listFeedbackFn(), listReportsFn(), listEditorials().catch(() => [] as EditorialItem[]), listClubs().catch(() => [] as OpenClubItem[])]);
+    setEditorials(eds as EditorialItem[]);
+    setOpenClubs(clubs as OpenClubItem[]);
     setData(next as Portal);
     setFeedback(fb as FeedbackItem[]);
     setReports(rp as Report[]);
@@ -335,6 +355,87 @@ function AdminPage() {
             {!data?.courtesy.length && <p className="text-center text-xs koa-muted py-6">Sin cortesías activas.</p>}
           </div>
         </div>
+        <div id="editorial-form" className="adv-pebble space-y-5 scroll-mt-24 xl:col-span-3">
+          <div>
+            <h2 className="text-xl font-bold flex items-center gap-2"><ShieldCheck size={18} /> Editoriales verificadas</h2>
+            <p className="koa-muted text-xs mt-1">Crea el perfil público (logo, descripción y tienda) y deja a su admin en Pro sin pago, con origen «editorial». Debe tener cuenta en Koa.</p>
+          </div>
+          <form
+            className="grid md:grid-cols-2 gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!ed.userId) return;
+              void run(async () => {
+                await saveEditorial({ data: ed });
+                setEd({ userId: "", name: "", slug: "", description: "", logoUrl: "", storeUrl: "" });
+              }, "Editorial guardada: su admin ya es Pro.");
+            }}
+          >
+            <div className="md:col-span-2">
+              <label htmlFor="ed-user" className="koa-label">Cuenta del admin de la editorial</label>
+              <select id="ed-user" required className="koa-field" value={ed.userId} onChange={(e) => setEd({ ...ed, userId: e.target.value })}>
+                <option value="">Elige una cuenta…</option>
+                {all.map((u) => <option key={u.uid} value={u.uid}>{u.email}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="ed-name" className="koa-label">Nombre</label>
+              <input id="ed-name" required minLength={2} maxLength={80} className="koa-field" value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value, slug: ed.slug || e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") })} />
+            </div>
+            <div>
+              <label htmlFor="ed-slug" className="koa-label">Enlace (/editorial/…)</label>
+              <input id="ed-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" minLength={2} maxLength={60} className="koa-field" value={ed.slug} onChange={(e) => setEd({ ...ed, slug: e.target.value.toLowerCase() })} />
+            </div>
+            <div className="md:col-span-2">
+              <label htmlFor="ed-desc" className="koa-label">Descripción</label>
+              <textarea id="ed-desc" maxLength={600} rows={3} className="koa-field" value={ed.description} onChange={(e) => setEd({ ...ed, description: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="ed-logo" className="koa-label">Logo (URL https)</label>
+              <input id="ed-logo" type="url" placeholder="https://…" className="koa-field" value={ed.logoUrl} onChange={(e) => setEd({ ...ed, logoUrl: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="ed-store" className="koa-label">Tienda (URL https)</label>
+              <input id="ed-store" type="url" placeholder="https://…" className="koa-field" value={ed.storeUrl} onChange={(e) => setEd({ ...ed, storeUrl: e.target.value })} />
+            </div>
+            <Button type="submit" className="md:col-span-2" disabled={saving || !ed.userId}>{saving ? <Loader2 className="animate-spin" /> : <ShieldCheck />}Guardar editorial y dar Pro</Button>
+          </form>
+          <div className="space-y-2">
+            {editorials.map((item) => (
+              <div key={item.ownerId} className="rounded-2xl border border-border p-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold break-words">{item.name} <span className="koa-muted font-normal">· {item.email}</span></p>
+                  <p className="koa-muted text-xs"><Link to="/editorial/$slug" params={{ slug: item.slug }} className="underline">/editorial/{item.slug}</Link></p>
+                </div>
+                <button type="button" onClick={() => window.confirm("¿Retirar esta editorial y su Pro editorial?") && run(() => removeEditorial({ data: { userId: item.ownerId } }), `Editorial «${item.name}» retirada.`)} disabled={saving} className="koa-icon" aria-label={`Retirar editorial ${item.name}`} title="Retirar editorial">
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+            {!editorials.length && <p className="text-center text-xs koa-muted py-4">Sin editoriales todavía.</p>}
+          </div>
+          <div className="space-y-2 border-t border-border pt-4">
+            <h3 className="text-base font-bold">Clubes abiertos · coadministración</h3>
+            <p className="koa-muted text-xs">Un segundo administrador de Ferova ayuda a invitar y retirar integrantes. La editorial solo elige los libros.</p>
+            {openClubs.map((c) => (
+              <div key={c.id} className="rounded-2xl border border-border p-3 flex flex-wrap items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold break-words">{c.name} <span className="koa-muted font-normal">· {c.ownerEmail}</span></p>
+                  <p className="koa-muted text-xs"><Link to="/club/$slug" search={{ c: undefined }} params={{ slug: c.slug }} className="underline">/club/{c.slug}</Link> · Coadmin: {c.coadminEmail || "sin asignar"}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label htmlFor={`co-${c.id}`} className="sr-only">Coadministrador de {c.name}</label>
+                  <select id={`co-${c.id}`} className="koa-field" value={c.coadminId ?? ""} disabled={saving} onChange={(e) => e.target.value && run(() => assignCoadmin({ data: { clubId: c.id, userId: e.target.value } }), `Coadmin de «${c.name}» asignado.`)}>
+                    <option value="">Elige una cuenta…</option>
+                    {all.map((u) => <option key={u.uid} value={u.uid}>{u.email}</option>)}
+                  </select>
+                  {c.coadminId && <button type="button" disabled={saving} className="koa-icon" aria-label={`Quitar coadmin de ${c.name}`} title="Quitar coadmin" onClick={() => run(() => removeCoadmin({ data: { clubId: c.id } }), `Coadmin de «${c.name}» retirado.`)}><X size={16} /></button>}
+                </div>
+              </div>
+            ))}
+            {!openClubs.length && <p className="text-center text-xs koa-muted py-4">Sin clubes abiertos todavía.</p>}
+          </div>
+        </div>
       </section>}
 
       {tab === "planes" && <section className="adv-pebble space-y-4">
@@ -399,6 +500,7 @@ function AdminPage() {
 
       {tab === "reportes" && <section className="adv-pebble space-y-4">
         <h2 className="text-xl font-bold">Reportes de lectores</h2>
+        <p className="koa-muted">Reseñas públicas: nadie las edita ni las borra. «Resuelto» oculta la reseña del público; «Descartado» la mantiene visible. Con 3 reportes de personas distintas se oculta sola hasta que se revise.</p>
         {!reports.length && <p className="koa-muted">No hay reportes.</p>}
         {reports.map((r) => (
           <article key={r.id} className="rounded-2xl border border-border p-4 space-y-3">
