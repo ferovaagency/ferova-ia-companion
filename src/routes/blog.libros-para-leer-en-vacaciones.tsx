@@ -178,6 +178,10 @@ function BlogPage() {
             <Link to="/blog/mejores-recomendadores-libros-ia" className="text-accent underline">
               los mejores recomendadores de libros con IA
             </Link>
+            . Y si el libro es para otra persona, mira estas ideas de{" "}
+            <Link to="/blog/libros-para-regalar-en-navidad" className="text-accent underline">
+              libros para regalar en Navidad
+            </Link>
             .
           </p>
 
