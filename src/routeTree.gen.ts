@@ -34,6 +34,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as BlogLibrosDeFantasiaEditorialIndependienteColombianaRouteImport } from './routes/blog.libros-de-fantasia-editorial-independiente-colombiana'
 import { Route as BlogLibrosParaLeerEnVacacionesRouteImport } from './routes/blog.libros-para-leer-en-vacaciones'
+import { Route as BlogLibrosParaRegalarEnNavidadRouteImport } from './routes/blog.libros-para-regalar-en-navidad'
 import { Route as BlogMejoresRecomendadoresLibrosIaRouteImport } from './routes/blog.mejores-recomendadores-libros-ia'
 import { Route as BlogNovelaNegraYThrillerEditorialIndependienteColombianaRouteImport } from './routes/blog.novela-negra-y-thriller-editorial-independiente-colombiana'
 import { Route as ClubSlugRouteImport } from './routes/club.$slug'
@@ -175,6 +176,12 @@ const BlogLibrosParaLeerEnVacacionesRoute =
     path: '/blog/libros-para-leer-en-vacaciones',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogLibrosParaRegalarEnNavidadRoute =
+  BlogLibrosParaRegalarEnNavidadRouteImport.update({
+    id: '/blog/libros-para-regalar-en-navidad',
+    path: '/blog/libros-para-regalar-en-navidad',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogMejoresRecomendadoresLibrosIaRoute =
   BlogMejoresRecomendadoresLibrosIaRouteImport.update({
     id: '/blog/mejores-recomendadores-libros-ia',
@@ -265,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/blog/libros-de-fantasia-editorial-independiente-colombiana': typeof BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute
   '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
+  '/blog/libros-para-regalar-en-navidad': typeof BlogLibrosParaRegalarEnNavidadRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
   '/club/$slug': typeof ClubSlugRoute
@@ -303,6 +311,7 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/blog/libros-de-fantasia-editorial-independiente-colombiana': typeof BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute
   '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
+  '/blog/libros-para-regalar-en-navidad': typeof BlogLibrosParaRegalarEnNavidadRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
   '/club/$slug': typeof ClubSlugRoute
@@ -343,6 +352,7 @@ export interface FileRoutesById {
   '/auth_/callback': typeof AuthCallbackRoute
   '/blog/libros-de-fantasia-editorial-independiente-colombiana': typeof BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute
   '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
+  '/blog/libros-para-regalar-en-navidad': typeof BlogLibrosParaRegalarEnNavidadRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
   '/club/$slug': typeof ClubSlugRoute
@@ -383,6 +393,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/blog/libros-de-fantasia-editorial-independiente-colombiana'
     | '/blog/libros-para-leer-en-vacaciones'
+    | '/blog/libros-para-regalar-en-navidad'
     | '/blog/mejores-recomendadores-libros-ia'
     | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
     | '/club/$slug'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/blog/libros-de-fantasia-editorial-independiente-colombiana'
     | '/blog/libros-para-leer-en-vacaciones'
+    | '/blog/libros-para-regalar-en-navidad'
     | '/blog/mejores-recomendadores-libros-ia'
     | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
     | '/club/$slug'
@@ -460,6 +472,7 @@ export interface FileRouteTypes {
     | '/auth_/callback'
     | '/blog/libros-de-fantasia-editorial-independiente-colombiana'
     | '/blog/libros-para-leer-en-vacaciones'
+    | '/blog/libros-para-regalar-en-navidad'
     | '/blog/mejores-recomendadores-libros-ia'
     | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
     | '/club/$slug'
@@ -490,6 +503,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute: typeof BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute
   BlogLibrosParaLeerEnVacacionesRoute: typeof BlogLibrosParaLeerEnVacacionesRoute
+  BlogLibrosParaRegalarEnNavidadRoute: typeof BlogLibrosParaRegalarEnNavidadRoute
   BlogMejoresRecomendadoresLibrosIaRoute: typeof BlogMejoresRecomendadoresLibrosIaRoute
   BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute: typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
   ClubSlugRoute: typeof ClubSlugRoute
@@ -679,6 +693,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogLibrosParaLeerEnVacacionesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/libros-para-regalar-en-navidad': {
+      id: '/blog/libros-para-regalar-en-navidad'
+      path: '/blog/libros-para-regalar-en-navidad'
+      fullPath: '/blog/libros-para-regalar-en-navidad'
+      preLoaderRoute: typeof BlogLibrosParaRegalarEnNavidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/mejores-recomendadores-libros-ia': {
       id: '/blog/mejores-recomendadores-libros-ia'
       path: '/blog/mejores-recomendadores-libros-ia'
@@ -817,6 +838,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute:
     BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute,
   BlogLibrosParaLeerEnVacacionesRoute: BlogLibrosParaLeerEnVacacionesRoute,
+  BlogLibrosParaRegalarEnNavidadRoute: BlogLibrosParaRegalarEnNavidadRoute,
   BlogMejoresRecomendadoresLibrosIaRoute:
     BlogMejoresRecomendadoresLibrosIaRoute,
   BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute:
