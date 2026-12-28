@@ -10,6 +10,7 @@ import { ShareButton } from "@/components/koa/ShareButton";
 import { userError } from "@/lib/koa-data";
 import type { Book } from "@/types";
 import { BookFeelings } from "@/components/koa/BookFeelings";
+import { FinishedReview } from "@/components/koa/FinishedReview";
 import { PublicReviews } from "@/components/koa/PublicReviews";
 import { StarRating, formatStars } from "@/components/koa/StarRating";
 import { ReadDate } from "@/components/koa/ReadDate";
@@ -25,6 +26,7 @@ function BookPage() {
   const { data: books = [], isLoading, error, refetch } = useReader();
   const [edit, setEdit] = useState(false);
   const [progress, setProgress] = useState(false);
+  const [finished, setFinished] = useState<Book | null>(null);
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   const b = books.find((b) => b.id === bookId);
@@ -155,9 +157,18 @@ function BookPage() {
       )}{" "}
       {progress && (
         <Modal title="Actualizar progreso" onClose={() => setProgress(false)}>
-          <SessionForm book={b} onSaved={refresh} onClose={() => setProgress(false)} />
+          <SessionForm
+            book={b}
+            onSaved={async () => {
+              const { data: fresh } = await refetch();
+              const now = fresh?.find((x) => x.id === b.id);
+              if (now?.status === "READ" && b.status !== "READ") setFinished(now);
+            }}
+            onClose={() => setProgress(false)}
+          />
         </Modal>
       )}
+      {finished && <FinishedReview book={finished} onClose={() => setFinished(null)} onSaved={refresh} />}
     </>
   );
 }

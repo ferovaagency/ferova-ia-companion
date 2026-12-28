@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { ProBanner } from "./ProBanner";
 import { AdventPromo } from "./AdventPromo";
 import { ConsentGate } from "./ConsentGate";
+import { NewYearGoal } from "./NewYearGoal";
 export function Koa({
   pose = "welcome",
   className = "",
@@ -102,6 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
         <AdventPromo />
         <ConsentGate />
+        <NewYearGoal />
       </div>
       <nav aria-label="Navegación móvil" className="koa-mobile-nav">
         {tabs.map((t) => (

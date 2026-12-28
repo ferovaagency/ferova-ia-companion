@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sameWork } from "./sagas";
 export function normalizedIdentity(title: string, author: string) {
   return `${title.toLowerCase().replace(/[\s\p{P}]+/gu, "")}|${author.toLowerCase().replace(/[\s\p{P}]+/gu, "")}`;
 }
@@ -12,7 +13,7 @@ export function duplicateBook(a: IdentityBook, b: IdentityBook) {
 }
 export function uniqueDiscoveries<T extends IdentityBook>(pool: T[], excluded: IdentityBook[]) {
   const result: T[] = [];
-  for (const book of pool) if (![...excluded, ...result].some((b) => duplicateBook(book, b))) result.push(book);
+  for (const book of pool) if (![...excluded, ...result].some((b) => duplicateBook(book, b) || sameWork(book, b))) result.push(book);
   return result;
 }
 export function localCalendarDate(zone: string, now = new Date()) {
@@ -30,6 +31,7 @@ export const catalogBookSchema = z.object({
 export type CatalogBook = z.infer<typeof catalogBookSchema>;
 export const monthlyTasks = ["Elegir una historia para comenzar", "Descubrir una voz nueva", "Explorar otro lugar", "Volver a una lectura querida", "Probar un género diferente", "Leer a mi ritmo", "Compartir una recomendación", "Hacer espacio para un pendiente", "Guardar una cita con su fuente", "Descubrir un mundo imaginado", "Elegir una historia breve", "Mirar mis lecturas del año"];
 export const feelingSchema = z.object({ tears: z.number().int().min(0).max(5).nullable(), immersion: z.number().int().min(0).max(5).nullable(), tags: z.array(z.string().trim().min(1).max(40)).max(12), tier: z.enum(["S", "A", "B", "C", "D"]).nullable(), tier_rank: z.number().int().min(1).max(10000).nullable() });
-export function feelingPrompt(signals: unknown, direction: "similar" | "different") {
-  return `Señales expresadas por la persona: ${JSON.stringify(signals)}. Hoy quiere ${direction === "similar" ? "una sensación parecida" : "algo emocionalmente diferente"}. Lágrimas e inmersión son intensidad, no disgusto. Solo las estrellas y opiniones expresas indican preferencia. No infieras diagnósticos ni emociones no expresadas.`;
+export function feelingPrompt(signals: unknown, direction?: "similar" | "different" | null) {
+  const today = direction ? ` Hoy quiere ${direction === "similar" ? "una sensación parecida" : "algo emocionalmente diferente"}.` : " No indicó si hoy busca una sensación parecida o distinta: decide por lo que cuenta en su mensaje.";
+  return `Señales expresadas por la persona: ${JSON.stringify(signals)}.${today} Lágrimas e inmersión son intensidad, no disgusto. Solo las estrellas y opiniones expresas indican preferencia. No infieras diagnósticos ni emociones no expresadas.`;
 }

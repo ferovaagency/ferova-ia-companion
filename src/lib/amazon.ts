@@ -1,4 +1,5 @@
 const AMAZON_AFFILIATE_TAG = "libreroia-21";
+export const AMAZON_DISCLOSURE = "Los enlaces a Amazon son de afiliado: Lee con Koa puede recibir una comisión sin costo adicional para ti.";
 
 export function amazonSearchUrl(title: string, author?: string | null) {
   const q = encodeURIComponent([title, author].filter(Boolean).join(" "));

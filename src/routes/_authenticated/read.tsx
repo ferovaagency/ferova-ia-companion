@@ -17,6 +17,7 @@ import {
 import { BookCover } from "@/components/BookCover";
 import { Soundscape } from "@/components/koa/Soundscape";
 import { Chat } from "@/components/koa/Chat";
+import { FinishedReview } from "@/components/koa/FinishedReview";
 import { ReadingTrail } from "@/components/ui/reading-trail";
 export const Route = createFileRoute("/_authenticated/read")({
   validateSearch: (s: Record<string, unknown>): { book?: string } => ({
@@ -32,6 +33,7 @@ function ReadPage() {
   const { book: id } = Route.useSearch();
   const [selected, setSelected] = useState(id ?? "");
   const [userId, setUserId] = useState("");
+  const [finished, setFinished] = useState<Book | null>(null);
   useEffect(() => {
     void currentUser().then((u) => setUserId(u.id));
   }, []);
@@ -74,10 +76,23 @@ function ReadPage() {
             book={book}
             userId={userId}
             refresh={async () => {
-              await refetch();
+              // Al terminarse, el libro sale de esta lista: la ventana de opinión vive aquí.
+              const { data: fresh } = await refetch();
+              const now = fresh?.find((b) => b.id === book.id);
+              if (now?.status === "READ") setFinished(now);
             }}
           />
         </>
+      )}
+      {finished && (
+        <FinishedReview
+          key={finished.id}
+          book={finished}
+          onClose={() => setFinished(null)}
+          onSaved={async () => {
+            await refetch();
+          }}
+        />
       )}
     </>
   );

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { BookOpen, CalendarHeart, Grid3x3, ImageUp, PenLine, Plus, Sparkles, Users } from "lucide-react";
+import { BookOpen, CalendarHeart, Grid3x3, ImageUp, Library, PenLine, Plus, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/koa/UI";
 import { BingoEditor } from "@/components/koa/BingoEditor";
@@ -10,6 +10,7 @@ import { ReaderCalendars } from "@/components/koa/ReaderCalendars";
 import { SharedAdventures, useSharedBingos } from "@/components/koa/SharedAdventures";
 import { BingoImageImport } from "@/components/koa/CreativeBingo";
 import { sharedOptions } from "@/lib/social-data";
+import { SagaShelf } from "@/components/koa/SagaShelf";
 import { bingoTemplates, newDraft, type BingoDraft } from "@/lib/bingo";
 import { bingoQueryOptions, bingoProgressQueryOptions } from "@/lib/bingo-data";
 import { getBooks } from "@/lib/koa-data";
@@ -17,7 +18,7 @@ import { Link } from "@tanstack/react-router";
 import { usePlan } from "@/hooks/use-plan";
 
 const booksOptions = { queryKey: ["koa-books"], queryFn: getBooks };
-type Tab = "bingos" | "start" | "calendars" | "shared";
+type Tab = "bingos" | "start" | "calendars" | "sagas" | "shared";
 
 export const Route = createFileRoute("/_authenticated/adventures")({
   head: () => ({
@@ -61,13 +62,14 @@ function Adventures() {
     { id: "bingos", label: "Mis bingos", icon: <Grid3x3 size={16} />, count: boards.length },
     { id: "start", label: "Empezar uno nuevo", icon: <Plus size={16} /> },
     { id: "calendars", label: "Calendarios", icon: <CalendarHeart size={16} /> },
+    { id: "sagas", label: "Sagas", icon: <Library size={16} /> },
     { id: "shared", label: "Compartidas", icon: <Users size={16} />, count: shared.length || undefined },
   ];
 
   return (
     <>
       <PageTitle eyebrow="Retos opcionales, a tu ritmo" title="Aventuras con Koa" actions={isFree ? undefined : <Button onClick={() => setEditor({ initial: newDraft() })}><Plus />Crear bingo</Button>}>
-        Bingos y calendarios para elegir, disfrutar y seguir leyendo. Las experiencias son opcionales y nunca cuentan como días de lectura.
+        Bingos, calendarios y sagas para elegir, disfrutar y seguir leyendo. Las experiencias son opcionales y nunca cuentan como días de lectura.
       </PageTitle>
 
       <div className="adv-tabs" role="tablist" aria-label="Secciones de Aventuras">
@@ -81,6 +83,7 @@ function Adventures() {
       </div>
 
       <div id={`adv-panel-${tab}`} role="tabpanel" aria-labelledby={`adv-tab-${tab}`}>
+        {tab === "sagas" && <SagaShelf books={books} />}
         {tab === "bingos" &&
           (boards.length ? (
             <div className="space-y-10">

@@ -98,7 +98,7 @@ function Home() {
             <span className="lp-display-soft"><Words text="Descúbrelo con Koa." delay={320} /></span>
           </h1>
           <p className="lp-lead">
-            Hay un libro para cada momento. Cuéntale a Koa cómo estás, qué te apetece y cuánto tiempo tienes.
+            Hay un libro para cada momento. Cuéntale a Koa cómo estás y qué te apetece.
           </p>
           <div className="lp-stage">
             <div className="lp-orbit" aria-hidden="true" />
