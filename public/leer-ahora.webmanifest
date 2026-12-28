@@ -1,0 +1,21 @@
+{
+  "id": "/ahora",
+  "name": "Lee con Koa: leer ahora",
+  "short_name": "Leer ahora",
+  "description": "Inicia, pausa y termina tu sesión de lectura.",
+  "lang": "es",
+  "start_url": "/ahora",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14122b",
+  "theme_color": "#14122b",
+  "icons": [
+    { "src": "/koa/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/koa/app-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Empezar a leer", "url": "/ahora?accion=iniciar", "icons": [{ "src": "/koa/app-192.png", "sizes": "192x192" }] },
+    { "name": "Pausar", "url": "/ahora?accion=pausar", "icons": [{ "src": "/koa/app-192.png", "sizes": "192x192" }] },
+    { "name": "Terminar sesión", "url": "/ahora?accion=terminar", "icons": [{ "src": "/koa/app-192.png", "sizes": "192x192" }] }
+  ]
+}

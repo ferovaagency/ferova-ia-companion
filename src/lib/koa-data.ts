@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import type { Book } from "@/types";
+import type { CloudSession } from "@/lib/reader-timer";
 export type Preferences = {
   user_id: string;
   pace: "gentle" | "weekend" | "flexible";
@@ -68,6 +69,12 @@ export type KoaDatabase = Omit<Database, "public"> & {
     Functions: Omit<Database["public"]["Functions"], "set_bingo_cell"> & {
       // PostgreSQL accepts NULL to clear a cell; generated RPC arguments omit nullability.
       set_bingo_cell: { Args: { p_board: string; p_index: number; p_book: string | null; p_complete: boolean }; Returns: undefined };
+      reader_session_list: { Args: Record<string, never>; Returns: CloudSession[] };
+      reader_session_put: {
+        Args: { p_id: string; p_book: string; p_cycle: number; p_from: number; p_elapsed: number; p_running: boolean };
+        Returns: boolean;
+      };
+      reader_session_discard: { Args: { p_id: string }; Returns: undefined };
       claim_koa_request: { Args: Record<string, never>; Returns: undefined };
       close_reader_session: {
         Args: {

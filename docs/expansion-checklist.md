@@ -132,3 +132,12 @@ Starting branch supplied by user: main `61a2c26`; no checkout, manual commit, pu
 - [x] Sagas: un tomo suelto sin confirmar no crea una saga; nombres escritos distinto se unen y las sagas de un mismo universo se agrupan.
 - [ ] Probar con IA y catálogo reales: calidad del Oráculo y búsqueda de sagas. Aquí solo se probó la lógica y la interfaz con datos simulados.
 - [ ] Publicar nueva versión de las apps de tienda para que reciban la interfaz.
+
+## Leer ahora: cronómetro en la cuenta y pantalla rápida — 2026-12-28
+
+- [x] Migración `0027_active_reading_sessions`: la sesión en curso vive en la cuenta, solo accesible por funciones que validan al dueño. Iniciar y pausar no escriben historial; la lectura se registra solo con `close_reader_session` (o `record_reading` si no hay cronómetro).
+- [x] Un solo libro en marcha a la vez. Sin conexión el tiempo cuenta en el equipo y se guarda al volver; una sesión ya cerrada no se revive.
+- [x] `/ahora`: iniciar, pausar, terminar y anotar página, instalable como icono. Accesos directos `/ahora?accion=iniciar|pausar|terminar`.
+- [ ] Aplicar la migración 0027 en la base alojada. Sin ella el cronómetro sigue funcionando, solo en cada equipo.
+- [ ] Probar el icono en un iPhone y un Android reales. Aquí solo se probó en Chromium con datos simulados.
+- [ ] Widget nativo: pendiente hasta que haya apps publicadas; un icono web no puede mostrar el tiempo corriendo.
