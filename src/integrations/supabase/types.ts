@@ -515,17 +515,23 @@ export type Database = {
       }
       reader_ai_usage: {
         Row: {
+          enrich_requests: number
+          enrich_start: string
           requests: number
           user_id: string
           window_start: string
         }
         ComputedFields: never
         Insert: {
+          enrich_requests?: number
+          enrich_start?: string
           requests?: number
           user_id: string
           window_start?: string
         }
         Update: {
+          enrich_requests?: number
+          enrich_start?: string
           requests?: number
           user_id?: string
           window_start?: string
@@ -1029,6 +1035,28 @@ export type Database = {
         }
         Relationships: []
       }
+      reader_goals: {
+        Row: {
+          goal: number
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          goal: number
+          updated_at?: string
+          user_id?: string
+          year: number
+        }
+        Update: {
+          goal?: number
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
       reader_joint_comments: {
         Row: {
           body: string
@@ -1325,6 +1353,28 @@ export type Database = {
           },
         ]
       }
+      reader_oracle_suggestions: {
+        Row: {
+          created_at: string
+          id: string
+          options: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          options: NonNullable<Json>
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          options?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: []
+      }
       reader_preferences: {
         Row: {
           moods: string[]
@@ -1396,6 +1446,34 @@ export type Database = {
           day?: string
           source?: string
           source_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reader_sagas: {
+        Row: {
+          author: string
+          books: NonNullable<Json>
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string
+          books: NonNullable<Json>
+          created_at?: string
+          id?: string
+          name: string
+          user_id?: string
+        }
+        Update: {
+          author?: string
+          books?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          name?: string
           user_id?: string
         }
         Relationships: []
@@ -1513,6 +1591,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      reader_wish_links: {
+        Row: {
+          created_at: string
+          message: string
+          name: string
+          show_reading: boolean
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          message?: string
+          name: string
+          show_reading?: boolean
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          message?: string
+          name?: string
+          show_reading?: boolean
+          token?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       reader_wishes: {
         Row: {
@@ -1648,6 +1754,7 @@ export type Database = {
         Args: { p_book_slug?: string; p_editorial_slug?: string }
         Returns: Json
       }
+      claim_koa_enrich: { Args: Record<PropertyKey, never>; Returns: boolean }
       claim_koa_request: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -1829,6 +1936,20 @@ export type Database = {
         Returns: string
       }
       reader_share_payload: { Args: { p_id: string }; Returns: Json }
+      reader_wish_link_off: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      reader_wish_link_public: { Args: { p_token: string }; Returns: Json }
+      reader_wish_link_save: {
+        Args: {
+          p_message: string
+          p_name: string
+          p_rotate?: boolean
+          p_show_reading: boolean
+        }
+        Returns: string
+      }
       record_reading: {
         Args: {
           p_book: string
@@ -1882,6 +2003,10 @@ export type Database = {
       }
       set_finished_date: {
         Args: { p_book: string; p_cycle: number; p_day: string; p_zone: string }
+        Returns: undefined
+      }
+      set_reading_goal: {
+        Args: { p_goal: number; p_year: number }
         Returns: undefined
       }
       upsert_catalog_book: {
