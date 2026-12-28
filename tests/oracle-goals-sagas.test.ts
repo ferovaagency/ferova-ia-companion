@@ -129,19 +129,57 @@ describe("meta y estadísticas", () => {
 
 describe("sagas", () => {
   it("coloca los libros guardados y señala el siguiente", () => {
-    const { mine, popular } = sagaViews([
+    const { mine: groups, popular, loose } = sagaViews([
       shelfBook({ title: "The Final Empire", author: "Brandon Sanderson", series_name: "Mistborn", series_index: 1 }),
       shelfBook({ title: "Bajo la misma estrella", author: "John Green", series_name: "Saga rara", series_index: 1, status: "TBR" }),
     ], []);
-    expect(mine.map((s) => s.name)).toEqual(["Nacidos de la Bruma", "Saga rara"]);
+    const mine = groups.flatMap((g) => g.sagas);
+    // La otra saga del Cosmere se muestra al lado; un tomo suelto sin confirmar no crea una saga.
+    expect(mine.map((s) => s.name)).toEqual(["Nacidos de la Bruma", "El archivo de las tormentas"]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].name).toBe("Cosmere");
+    expect(loose.map((b) => b.title)).toEqual(["Bajo la misma estrella"]);
     expect(mine[0]).toMatchObject({ read: 1, total: 7, next: { n: 2 } });
-    expect(mine[1].source).toBe("shelf");
-    expect(popular.some((s) => s.id === "nacidos-bruma")).toBe(false);
+    expect(popular.flatMap((g) => g.sagas).some((s) => s.id === "nacidos-bruma")).toBe(false);
   });
   it("una saga buscada reemplaza al grupo incompleto de la estantería", () => {
     const { mine } = sagaViews([shelfBook({ title: "Rito", author: "T. Pratchett", series_name: "Mundodisco", series_index: 3 })],
       [{ id: "s", name: "Mundodisco", author: "Terry Pratchett", books: [{ n: 1, title: "El color de la magia" }, { n: 3, title: "Ritos iguales" }] }]);
     expect(mine).toHaveLength(1);
-    expect(mine[0].volumes[1].shelf?.title).toBe("Rito");
+    expect(mine[0].sagas[0].volumes[1].shelf?.title).toBe("Rito");
+  });
+  it("un libro independiente no aparece y dos ediciones no forman una saga", () => {
+    const { mine, loose } = sagaViews([
+      shelfBook({ id: "a", title: "Rayuela", author: "Julio Cortázar" }),
+      shelfBook({ id: "b", title: "Cree en ti", author: "Rut Nieves", series_name: "Cree en ti", series_index: 1 }),
+      shelfBook({ id: "c", title: "Cree en ti (Bolsillo)", author: "Rut Nieves", series_name: "Cree en ti", series_index: 1 }),
+    ], []);
+    expect(mine).toEqual([]);
+    expect(loose).toHaveLength(1);
+  });
+  it("une nombres escritos distinto y relaciona las sagas de un mismo universo", () => {
+    const clare = (id: string, title: string, series_name: string, series_index: number) => shelfBook({ id, title, author: "Cassandra Clare", series_name, series_index });
+    const { mine, loose } = sagaViews([
+      clare("1", "Cazadores de sombras: Ciudad de hueso", "Cazadores de sombras", 1),
+      clare("6", "Cazadores de sombras: Ciudad del fuego celestial", "Cazadores de sombras (The Mortal Instruments)", 6),
+      clare("o", "Ángel mecánico", "Cazadores de sombras: Los orígenes", 1),
+    ], []);
+    expect(loose).toEqual([]);
+    expect(mine).toHaveLength(1);
+    expect(mine[0].sagas.map((s) => s.owned)).toEqual([2, 1, 0, 0]);
+    const other = sagaViews([
+      shelfBook({ id: "1", title: "Uno", author: "Ana Ruiz", series_name: "Mareas", series_index: 1 }), shelfBook({ id: "2", title: "Dos", author: "Ana Ruiz", series_name: "Saga Mareas", series_index: 2 }),
+      shelfBook({ id: "3", title: "Tres", author: "Ana Ruiz", series_name: "Mareas: El origen", series_index: 1 }), shelfBook({ id: "4", title: "Cuatro", author: "Ana Ruiz", series_name: "Mareas: El origen", series_index: 2 }),
+      shelfBook({ id: "5", title: "Cinco", author: "Luis Paz", series_name: "Mareas", series_index: 3 }),
+    ], []);
+    expect(other.mine).toHaveLength(1);
+    expect(other.mine[0].sagas).toHaveLength(2);
+    expect(other.loose.map((b) => b.title)).toEqual(["Cinco"]);
+  });
+  it("el título manda sobre un número de tomo equivocado", () => {
+    const { mine } = sagaViews([
+      shelfBook({ id: "p", title: "El precio a pagar", author: "Rachel Reid", series_name: "Game Changers", series_index: 1 }),
+    ], []);
+    expect(mine[0].sagas[0].volumes.filter((v) => v.shelf).map((v) => v.n)).toEqual([3]);
   });
 });

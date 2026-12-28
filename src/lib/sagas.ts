@@ -76,6 +76,42 @@ export const SAGAS: Saga[] = [
     v(1, "El duque y yo", "The Duke and I"), v(2, "El vizconde que me amó", "The Viscount Who Loved Me"), v(3, "Te doy mi corazón", "An Offer from a Gentleman"), v(4, "Seduciendo a Mr. Bridgerton", "Romancing Mister Bridgerton"),
     v(5, "A sir Phillip, con amor", "To Sir Phillip, With Love"), v(6, "El corazón de una Bridgerton", "When He Was Wicked"), v(7, "Por un beso", "It's in His Kiss"), v(8, "Buscando esposa", "On the Way to the Wedding")] },
   { id: "culpables", name: "Culpables", aliases: ["Culpa mía"], author: "Mercedes Ron", books: [v(1, "Culpa mía"), v(2, "Culpa tuya"), v(3, "Culpa nuestra")] },
+  { id: "cazadores-sombras", name: "Cazadores de sombras", aliases: ["The Mortal Instruments", "Los instrumentos mortales"], author: "Cassandra Clare", universe: "Cazadores de sombras", note: "La primera saga del universo. Planeta sugiere leer Los orígenes después del tercer tomo.", books: [
+    v(1, "Ciudad de hueso", "City of Bones"), v(2, "Ciudad de ceniza", "City of Ashes"), v(3, "Ciudad de cristal", "City of Glass"), v(4, "Ciudad de los ángeles caídos", "City of Fallen Angels"), v(5, "Ciudad de las almas perdidas", "City of Lost Souls"), v(6, "Ciudad del fuego celestial", "City of Heavenly Fire")] },
+  { id: "cazadores-origenes", name: "Cazadores de sombras: Los orígenes", aliases: ["The Infernal Devices", "Los orígenes"], author: "Cassandra Clare", universe: "Cazadores de sombras", note: "Precuela: ocurre en el Londres victoriano.", books: [
+    v(1, "Ángel mecánico", "Clockwork Angel"), v(2, "Príncipe mecánico", "Clockwork Prince"), v(3, "Princesa mecánica", "Clockwork Princess")] },
+  { id: "cazadores-renacimiento", name: "Cazadores de sombras: Renacimiento", aliases: ["The Dark Artifices", "Renacimiento"], author: "Cassandra Clare", universe: "Cazadores de sombras", note: "Ocurre después de Ciudad del fuego celestial.", books: [
+    v(1, "Lady Midnight", "Lady Midnight"), v(2, "El señor de las sombras", "Lord of Shadows"), v(3, "La reina del aire y la oscuridad", "Queen of Air and Darkness")] },
+  { id: "cazadores-ultimas-horas", name: "Cazadores de sombras: Las últimas horas", aliases: ["The Last Hours", "Las últimas horas"], author: "Cassandra Clare", universe: "Cazadores de sombras", note: "Sigue a la generación posterior a Los orígenes.", books: [
+    v(1, "La cadena de oro", "Chain of Gold"), v(2, "La cadena de hierro", "Chain of Iron"), v(3, "La cadena de espinas", "Chain of Thorns")] },
+  { id: "caraval", name: "Caraval", aliases: [], author: "Stephanie Garber", universe: "Mundo de Caraval", books: [
+    v(1, "Caraval", "Caraval"), v(2, "Legendary", "Legendary"), v(3, "Finale", "Finale"), extra("Spectacular", "Spectacular", "Novela corta navideña")] },
+  { id: "corazon-roto", name: "Érase una vez un corazón roto", aliases: ["Once Upon a Broken Heart"], author: "Stephanie Garber", universe: "Mundo de Caraval", note: "Se entiende sola, pero desvela partes de Caraval.", books: [
+    v(1, "Érase una vez un corazón roto", "Once Upon a Broken Heart"), v(2, "La balada de nunca jamás", "The Ballad of Never After"), v(3, "Una maldición de amor verdadero", "A Curse for True Love")] },
+  { id: "humo-hueso", name: "Hija de humo y hueso", aliases: ["Daughter of Smoke and Bone"], author: "Laini Taylor", books: [
+    v(1, "Hija de humo y hueso", "Daughter of Smoke & Bone"), v(2, "Días de sangre y resplandor", "Days of Blood & Starlight"), v(3, "Sueños de dioses y monstruos", "Dreams of Gods & Monsters")] },
+  { id: "cronicas-lunares", name: "Crónicas lunares", aliases: ["The Lunar Chronicles", "Las crónicas lunares"], author: "Marissa Meyer", books: [
+    v(1, "Cinder", "Cinder"), v(2, "Scarlet", "Scarlet"), v(3, "Cress", "Cress"), v(4, "Winter", "Winter")] },
+  { id: "langdon", name: "Robert Langdon", aliases: [], author: "Dan Brown", note: "Cada caso se entiende por separado.", books: [
+    v(1, "Ángeles y demonios", "Angels & Demons"), v(2, "El código Da Vinci", "The Da Vinci Code"), v(3, "El símbolo perdido", "The Lost Symbol"), v(4, "Inferno", "Inferno"), v(5, "Origen", "Origin"), v(6, "El último secreto", "The Secret of Secrets")] },
+  { id: "todo-por-el-juego", name: "Todo por el juego", aliases: ["All for the Game"], author: "Nora Sakavic", note: "La trilogía original.", books: [
+    v(1, "La madriguera del zorro", "The Foxhole Court"), v(2, "El rey cuervo", "The Raven King"), v(3, "La guardia del rey", "The King's Men")] },
+  { id: "game-changers", name: "Game Changers", aliases: [], author: "Rachel Reid", note: "Heated Rivalry y The Long Game siguen a la misma pareja.", books: [
+    v(1, "Cambiar el juego", "Game Changer"), v(2, "Más que rivales", "Heated Rivalry"), v(3, "El precio a pagar", "Tough Guy"), v(4, "Common Goal", "Common Goal"), v(5, "Modelo a seguir", "Role Model"), v(6, "The Long Game", "The Long Game")] },
+  { id: "empleada", name: "La empleada", aliases: ["La asistenta", "The Housemaid"], author: "Freida McFadden", note: "En España se publica como La asistenta.", books: [
+    { ...v(1, "La empleada", "The Housemaid"), alt: "La asistenta" }, { ...v(2, "El secreto de la empleada", "The Housemaid's Secret"), alt: "El secreto de la asistenta" }, extra("La boda de la empleada", "The Housemaid's Wedding", "Relato, entre el segundo y el tercero"), { ...v(3, "La empleada te vigila", "The Housemaid Is Watching"), alt: "La asistenta te vigila" }] },
+  { id: "virtudes-estoicas", name: "Las cuatro virtudes estoicas", aliases: ["Las 4 virtudes estoicas", "Las cuatro virtudes cardinales", "Virtudes cardinales", "The Stoic Virtues"], author: "Ryan Holiday", note: "Ensayos independientes; se pueden leer sueltos.", books: [
+    v(1, "La llamada del coraje", "Courage Is Calling"), v(2, "La disciplina marcará tu destino", "Discipline Is Destiny"), v(3, "Ser justo en un mundo injusto", "Right Thing, Right Now"), v(4, "La sabiduría es la recompensa", "Wisdom Takes Work")] },
+  { id: "windy-city", name: "Windy City", aliases: ["Mile High"], author: "Liz Tomforde", note: "Cada libro sigue a una pareja distinta.", books: [
+    v(1, "Rozando el cielo", "Mile High"), v(2, "Jugando fuerte", "The Right Move"), v(3, "Perdiendo el control", "Caught Up"), v(4, "Siguiendo el juego", "Play Along"), v(5, "Volviendo a empezar", "Rewind It Back")] },
+  { id: "goldman", name: "Marcus Goldman", aliases: [], author: "Joël Dicker", note: "Orden de publicación.", books: [
+    v(1, "La verdad sobre el caso Harry Quebert", "La Vérité sur l'affaire Harry Quebert"), v(2, "El libro de los Baltimore", "Le Livre des Baltimore"), v(3, "El caso Alaska Sanders", "L'Affaire Alaska Sanders")] },
+  { id: "aristoteles-dante", name: "Aristóteles y Dante", aliases: ["Aristotle and Dante"], author: "Benjamin Alire Sáenz", books: [
+    v(1, "Aristóteles y Dante descubren los secretos del universo", "Aristotle and Dante Discover the Secrets of the Universe"), v(2, "Aristóteles y Dante se sumergen en las aguas del mundo", "Aristotle and Dante Dive into the Waters of the World")] },
+  { id: "lupin", name: "Arsenio Lupin", aliases: ["Arsène Lupin"], author: "Maurice Leblanc", note: "Las cinco primeras; hay más aventuras después.", books: [
+    v(1, "Arsenio Lupin, caballero ladrón", "Arsène Lupin, gentleman-cambrioleur"), v(2, "Arsenio Lupin contra Herlock Sholmes", "Arsène Lupin contre Herlock Sholmès"), v(3, "La aguja hueca", "L'Aiguille creuse"), v(4, "813", "813"), v(5, "El tapón de cristal", "Le Bouchon de cristal")] },
+  { id: "deja-que-ocurra", name: "Deja que ocurra", aliases: [], author: "Alice Kellen", books: [v(1, "Todo lo que nunca fuimos"), v(2, "Todo lo que somos juntos")] },
+  { id: "enfrentados", name: "Enfrentados", aliases: [], author: "Mercedes Ron", books: [v(1, "Marfil"), v(2, "Ébano")] },
 ];
 
 export const key = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -146,55 +182,94 @@ export function sameWork(a: Work, b: Work): boolean {
   return names(a).map(titleKeys).some((k) => B.some((n) => sameTitle(k, n)));
 }
 
+/** «Cazadores de sombras (The Mortal Instruments)», «Saga Cazadores de sombras»: el mismo nombre. */
+const seriesName = (name: string) => key(name.replace(/\s*[([][^)\]]*[)\]]/g, " ") || name)
+  .replace(/^(?:(?:la|the) )?(?:saga|serie|series|trilogia|bilogia) (?:de |del )?(?=\S)/, "").replace(/^(?:el|la|los|las|the) (?=\S)/, "");
+
 /** Nombre único de la saga en cualquier idioma, para comparar volúmenes. */
 export function seriesKey(name: string, author?: string): string {
-  const k = key(name);
-  const saga = SAGAS.find((s) => [s.name, ...s.aliases].some((n) => key(n) === k) && (!author || sameAuthor(author, s.author)));
+  const k = seriesName(name);
+  const saga = SAGAS.find((s) => [s.name, ...s.aliases].some((n) => seriesName(n) === k) && (!author || sameAuthor(author, s.author)));
   return saga ? `#${saga.id}` : k;
 }
 
 export type ShelfBook = Pick<Book, "id" | "title" | "author" | "status" | "series_name" | "series_index" | "cover_url">;
-export type SagaView = Saga & { volumes: (SagaBook & { shelf?: ShelfBook })[]; source: "catalog" | "shelf" | "search"; read: number; owned: number; total: number; next?: SagaBook & { shelf?: ShelfBook } };
+export type SagaView = Saga & { volumes: (SagaBook & { shelf?: ShelfBook })[]; source: "catalog" | "shelf" | "search"; shelfIds: string[]; read: number; owned: number; total: number; next?: SagaBook & { shelf?: ShelfBook } };
 
+const byRead = (x: ShelfBook, y: ShelfBook) => Number(y.status === "READ") - Number(x.status === "READ");
 function view(saga: Saga, source: SagaView["source"], shelf: ShelfBook[], linked: ShelfBook[] = []): SagaView {
   const used = new Set<string>();
-  const volumes = saga.books.map((b) => {
-    const match = shelf.filter((s) => !used.has(s.id) && sameWork(s, { title: b.title, author: saga.author || s.author, aliases: [b.original, b.alt] }));
-    const byNumber = linked.filter((s) => !used.has(s.id) && b.n !== undefined && s.series_index === b.n);
-    const found = [...match, ...byNumber].sort((x, y) => Number(y.status === "READ") - Number(x.status === "READ"))[0];
+  // Primero mandan los títulos; el número guardado solo ayuda con lo que quede sin colocar.
+  const byTitle = saga.books.map((b) => {
+    const match = shelf.filter((s) => !used.has(s.id) && sameWork(s, { title: b.title, author: saga.author || s.author, aliases: [b.original, b.alt] })).sort(byRead);
     // Otra edición del mismo tomo no cuenta dos veces.
     for (const s of match) used.add(s.id);
+    return match;
+  });
+  const volumes = saga.books.map((b, i) => {
+    const found = byTitle[i][0] ?? linked.filter((s) => !used.has(s.id) && b.n !== undefined && s.series_index === b.n).sort(byRead)[0];
     if (found) used.add(found.id);
     return { ...b, shelf: found };
   });
   const main = volumes.filter((b) => b.n !== undefined);
   const counted = main.length ? main : volumes;
-  return { ...saga, source, volumes, total: counted.length, read: counted.filter((b) => b.shelf?.status === "READ").length, owned: volumes.filter((b) => b.shelf).length, next: counted.find((b) => b.shelf?.status !== "READ") };
+  return { ...saga, source, volumes, shelfIds: [...used], total: counted.length, read: counted.filter((b) => b.shelf?.status === "READ").length, owned: volumes.filter((b) => b.shelf).length, next: counted.find((b) => b.shelf?.status !== "READ") };
 }
 
 export type FoundSaga = { id: string; name: string; author: string; books: SagaBook[] };
 
-/** Sagas de la persona (su estantería y sus búsquedas) y, aparte, las populares que aún no tiene. */
-export function sagaViews(shelf: ShelfBook[], found: FoundSaga[]): { mine: SagaView[]; popular: SagaView[] } {
+/** Sagas emparentadas, en su orden de lectura. `name` falta cuando la saga va sola. */
+export type SagaGroup = { id: string; name?: string; sagas: SagaView[] };
+
+function related(sagas: SagaView[]): SagaGroup[] {
+  const groups = new Map<string, SagaGroup>();
+  for (const s of sagas) {
+    // Fuera del catálogo, «Nombre: Subtítulo» del mismo autor pertenece a «Nombre».
+    const base = s.name.split(/\s*:\s+|\.\s+/)[0];
+    const parent = s.universe ? undefined : sagas.find((o) => sameAuthor(o.author, s.author) && seriesName(o.universe ?? o.name.split(/\s*:\s+|\.\s+/)[0]) === seriesName(base));
+    const name = s.universe ?? parent?.universe ?? base;
+    const id = s.universe || parent ? `${key(name)}|${key((parent ?? s).author)}` : s.id;
+    const group = groups.get(id) ?? { id, name, sagas: [] };
+    group.sagas.push(s);
+    groups.set(id, group);
+  }
+  return [...groups.values()].map((g) => (g.sagas.length > 1 ? g : { ...g, name: undefined }))
+    .sort((a, b) => (a.name ?? a.sagas[0].name).localeCompare(b.name ?? b.sagas[0].name, "es"));
+}
+
+/**
+ * Sagas de la persona, agrupadas por universo. Un solo libro con nombre de saga que nadie ha confirmado
+ * no es una saga: va a `loose` para que la persona la busque o la descarte.
+ */
+export function sagaViews(shelf: ShelfBook[], found: FoundSaga[]): { mine: SagaGroup[]; popular: SagaGroup[]; loose: ShelfBook[] } {
   const catalog = SAGAS.map((saga) => view(saga, "catalog", shelf, shelf.filter((b) => b.series_name && seriesKey(b.series_name, b.author) === `#${saga.id}`)));
-  const covered = new Set(catalog.flatMap((s) => s.volumes.flatMap((b) => (b.shelf ? [b.shelf.id] : []))));
   const searched = found.filter((f) => !seriesKey(f.name, f.author).startsWith("#")).map((f) =>
-    view({ ...f, aliases: [] }, "search", shelf, shelf.filter((b) => b.series_name && key(b.series_name) === key(f.name) && (!f.author || sameAuthor(b.author, f.author)))));
-  const known = new Set(searched.map((s) => key(s.name)));
-  const groups = new Map<string, ShelfBook[]>();
+    view({ ...f, aliases: [] }, "search", shelf, shelf.filter((b) => b.series_name && seriesKey(b.series_name) === seriesKey(f.name) && (!f.author || sameAuthor(b.author, f.author)))));
+  const covered = new Set([...catalog, ...searched].flatMap((s) => s.shelfIds));
+  const known = new Set(searched.map((s) => seriesKey(s.name)));
+  const groups: { k: string; books: ShelfBook[] }[] = [];
   for (const b of shelf) {
     if (!b.series_name || covered.has(b.id)) continue;
     const k = seriesKey(b.series_name, b.author);
     if (k.startsWith("#") || known.has(k)) continue;
-    groups.set(k, [...(groups.get(k) ?? []), b]);
+    const group = groups.find((g) => g.k === k && sameAuthor(g.books[0].author, b.author));
+    if (group) group.books.push(b); else groups.push({ k, books: [b] });
   }
-  const own = [...groups].map(([k, books]): SagaView => {
-    const sorted = [...books].sort((a, b) => (a.series_index ?? 999) - (b.series_index ?? 999));
-    const volumes = sorted.map((b) => ({ n: b.series_index ?? undefined, title: b.title, shelf: b }));
-    return { id: `shelf-${k}`, name: books[0].series_name!, aliases: [], author: books[0].author, books: volumes, volumes, source: "shelf", total: volumes.length, owned: volumes.length, read: volumes.filter((b) => b.shelf.status === "READ").length, next: volumes.find((b) => b.shelf.status !== "READ") };
-  });
-  const byName = (a: SagaView, b: SagaView) => a.name.localeCompare(b.name, "es");
-  return { mine: [...catalog.filter((s) => s.owned), ...searched, ...own].sort(byName), popular: catalog.filter((s) => !s.owned).sort(byName) };
+  const own: SagaView[] = [], loose: ShelfBook[] = [];
+  for (const { k, books } of groups) {
+    const works = [...books].sort(byRead).filter((b, i, all) => all.findIndex((o) => sameWork(o, b)) === i);
+    if (works.length < 2) { loose.push(works[0]); continue; }
+    const volumes = works.sort((a, b) => (a.series_index ?? 999) - (b.series_index ?? 999)).map((b) => ({ n: b.series_index || undefined, title: b.title, shelf: b }));
+    own.push({ id: `shelf-${k}-${key(works[0].author)}`, name: works[0].series_name!, aliases: [], author: works[0].author, books: volumes, volumes, source: "shelf", shelfIds: books.map((b) => b.id), total: volumes.length, owned: volumes.length, read: volumes.filter((b) => b.shelf.status === "READ").length, next: volumes.find((b) => b.shelf.status !== "READ") });
+  }
+  // Si tienes una saga de un universo, sus hermanas se ven a su lado aunque no las hayas empezado.
+  const universes = new Set(catalog.filter((s) => s.owned && s.universe).map((s) => s.universe));
+  const isMine = (s: SagaView) => s.owned > 0 || universes.has(s.universe);
+  return {
+    mine: related([...catalog.filter(isMine), ...searched, ...own]),
+    popular: related(catalog.filter((s) => !isMine(s))),
+    loose: loose.sort((a, b) => a.title.localeCompare(b.title, "es")),
+  };
 }
 
 export function matchesSaga(saga: SagaView, query: string) {

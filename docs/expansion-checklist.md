@@ -128,6 +128,7 @@ Starting branch supplied by user: main `61a2c26`; no checkout, manual commit, pu
 - [x] Meta por año con pregunta de año nuevo; estadísticas por mes, año anterior y géneros desde `completed_readings`.
 - [x] Sagas en Aventuras: catálogo fijo, sagas de la estantería y búsqueda contrastada con Open Library ("Por confirmar" si no aparece).
 - [x] Enlace de lista de deseos: apagado por defecto, revocable, solo muestra los campos elegidos.
-- [ ] Aplicar la migración `0026_goals_oracle_history_sagas_wish_link` en la base alojada (no aplicada en este cambio).
+- [x] Migración `0026_goals_oracle_history_sagas_wish_link` aplicada en la base alojada (Lovable la registró como `0017_…`, con el mismo contenido).
+- [x] Sagas: un tomo suelto sin confirmar no crea una saga; nombres escritos distinto se unen y las sagas de un mismo universo se agrupan.
 - [ ] Probar con IA y catálogo reales: calidad del Oráculo y búsqueda de sagas. Aquí solo se probó la lógica y la interfaz con datos simulados.
 - [ ] Publicar nueva versión de las apps de tienda para que reciban la interfaz.

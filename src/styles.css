@@ -1796,6 +1796,8 @@ html.koa-native .skip-link:focus { top: env(safe-area-inset-top); }
 
 /* Sagas */
 .saga-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.saga-universe { grid-column: 1 / -1; padding: 1rem; border: 1px solid var(--glass-edge); border-radius: 22px; }
+.saga-loose summary { cursor: pointer; min-height: 32px; }
 .saga-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; width: 100%; text-align: left; }
 .saga-head > span > span { display: block; }
 .saga-head:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 8px; }
