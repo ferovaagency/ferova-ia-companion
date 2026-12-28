@@ -37,6 +37,7 @@ import { Route as BlogLibrosParaLeerEnVacacionesRouteImport } from './routes/blo
 import { Route as BlogMejoresRecomendadoresLibrosIaRouteImport } from './routes/blog.mejores-recomendadores-libros-ia'
 import { Route as BlogNovelaNegraYThrillerEditorialIndependienteColombianaRouteImport } from './routes/blog.novela-negra-y-thriller-editorial-independiente-colombiana'
 import { Route as ClubSlugRouteImport } from './routes/club.$slug'
+import { Route as DeseosTokenRouteImport } from './routes/deseos.$token'
 import { Route as EditorialSlugRouteImport } from './routes/editorial.$slug'
 import { Route as IrIdRouteImport } from './routes/ir.$id'
 import { Route as LibroSlugRouteImport } from './routes/libro.$slug'
@@ -192,6 +193,11 @@ const ClubSlugRoute = ClubSlugRouteImport.update({
   path: '/club/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeseosTokenRoute = DeseosTokenRouteImport.update({
+  id: '/deseos/$token',
+  path: '/deseos/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EditorialSlugRoute = EditorialSlugRouteImport.update({
   id: '/editorial/$slug',
   path: '/editorial/$slug',
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
   '/club/$slug': typeof ClubSlugRoute
+  '/deseos/$token': typeof DeseosTokenRoute
   '/editorial/$slug': typeof EditorialSlugRoute
   '/ir/$id': typeof IrIdRoute
   '/libro/$slug': typeof LibroSlugRoute
@@ -306,6 +313,7 @@ export interface FileRoutesByTo {
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
   '/club/$slug': typeof ClubSlugRoute
+  '/deseos/$token': typeof DeseosTokenRoute
   '/editorial/$slug': typeof EditorialSlugRoute
   '/ir/$id': typeof IrIdRoute
   '/libro/$slug': typeof LibroSlugRoute
@@ -346,6 +354,7 @@ export interface FileRoutesById {
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
   '/club/$slug': typeof ClubSlugRoute
+  '/deseos/$token': typeof DeseosTokenRoute
   '/editorial/$slug': typeof EditorialSlugRoute
   '/ir/$id': typeof IrIdRoute
   '/libro/$slug': typeof LibroSlugRoute
@@ -386,6 +395,7 @@ export interface FileRouteTypes {
     | '/blog/mejores-recomendadores-libros-ia'
     | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
     | '/club/$slug'
+    | '/deseos/$token'
     | '/editorial/$slug'
     | '/ir/$id'
     | '/libro/$slug'
@@ -424,6 +434,7 @@ export interface FileRouteTypes {
     | '/blog/mejores-recomendadores-libros-ia'
     | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
     | '/club/$slug'
+    | '/deseos/$token'
     | '/editorial/$slug'
     | '/ir/$id'
     | '/libro/$slug'
@@ -463,6 +474,7 @@ export interface FileRouteTypes {
     | '/blog/mejores-recomendadores-libros-ia'
     | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
     | '/club/$slug'
+    | '/deseos/$token'
     | '/editorial/$slug'
     | '/ir/$id'
     | '/libro/$slug'
@@ -493,6 +505,7 @@ export interface RootRouteChildren {
   BlogMejoresRecomendadoresLibrosIaRoute: typeof BlogMejoresRecomendadoresLibrosIaRoute
   BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute: typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
   ClubSlugRoute: typeof ClubSlugRoute
+  DeseosTokenRoute: typeof DeseosTokenRoute
   EditorialSlugRoute: typeof EditorialSlugRoute
   IrIdRoute: typeof IrIdRoute
   LibroSlugRoute: typeof LibroSlugRoute
@@ -700,6 +713,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClubSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/deseos/$token': {
+      id: '/deseos/$token'
+      path: '/deseos/$token'
+      fullPath: '/deseos/$token'
+      preLoaderRoute: typeof DeseosTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/editorial/$slug': {
       id: '/editorial/$slug'
       path: '/editorial/$slug'
@@ -822,6 +842,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute:
     BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute,
   ClubSlugRoute: ClubSlugRoute,
+  DeseosTokenRoute: DeseosTokenRoute,
   EditorialSlugRoute: EditorialSlugRoute,
   IrIdRoute: IrIdRoute,
   LibroSlugRoute: LibroSlugRoute,

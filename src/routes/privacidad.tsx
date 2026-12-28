@@ -46,8 +46,10 @@ function Privacy() {
           <ul>
             <li><strong>Cuenta:</strong> correo, nombre visible y, si entras con Google, el nombre que Google comparte.</li>
             <li><strong>Lectura:</strong> tu biblioteca, estados, fechas, páginas, sesiones, estrellas, reseñas y sensaciones.</li>
-            <li><strong>Contenido que creas:</strong> notas, citas, fotos y audios del cuaderno, listas, bingos, calendarios y conversaciones con Koa.</li>
+            <li><strong>Contenido que creas:</strong> notas, citas, fotos y audios del cuaderno, listas, bingos, calendarios, sagas y conversaciones con Koa.</li>
+            <li><strong>Oráculo:</strong> los títulos que te propuso, para saber cuáles seguiste y afinar las siguientes sugerencias. Lo que escribes al pedir una recomendación se usa para responderte y no lo guardamos.</li>
             <li><strong>Perfil social (opcional):</strong> lo que decidas mostrar en Mi refugio, amistades y clubes.</li>
+            <li><strong>Enlace de lista de deseos (opcional):</strong> el nombre y el mensaje que escribas para quien reciba tu enlace.</li>
             <li><strong>Plan Pro:</strong> el estado de tu suscripción. Los datos de pago los maneja Whop; nosotros no vemos tu tarjeta.</li>
             <li><strong>Uso técnico:</strong> registros necesarios para que la app funcione y sea segura.</li>
           </ul>
@@ -71,6 +73,7 @@ function Privacy() {
             <li><strong>Open Library y Google Books:</strong> reciben solo el ISBN o el título que buscas.</li>
             <li><strong>Whop:</strong> procesa el pago del plan Pro.</li>
           </ul>
+          <p>Si creas un enlace de tu lista de deseos, cualquier persona que lo tenga verá el nombre y mensaje que escribiste, los títulos, autores y portadas de tu lista y, solo si lo activas, qué lees ahora y cuántos libros terminaste este año. Puedes cambiarlo o apagarlo cuando quieras.</p>
           <p>Estos servicios pueden estar fuera de {LEGAL.country}. Al aceptar esta política autorizas esa transferencia, que se hace con proveedores que ofrecen garantías de seguridad.</p>
         </section>
 

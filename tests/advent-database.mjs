@@ -20,8 +20,17 @@ const makePro = async (id) => {
 const complete = (slot) => db.query(`select complete_advent_challenge($1,$2,'UTC')`, [cal, slot]);
 
 await check('challenges stay locked before their December day', async () => {
+  // La fecha se fija aquí: con el reloj real, la prueba solo pasaba antes del 2 de diciembre de 2026.
+  const open = async (day) => (await q(`select public.advent_unlocked(2026,2,$1::date) ok`, [day]))[0].ok;
+  await db.exec('reset role');
+  assert.equal(await open('2026-12-01'), false);
+  assert.equal(await open('2026-12-02'), true);
+  // Un calendario del año que viene sigue cerrado en cualquier fecha: el reto pasa por esa misma regla.
+  const next = (await q(`insert into reader_calendars(user_id,kind,year) values($1,'advent',extract(year from now())::int+1) returning id`, [reader]))[0].id;
   await as(reader);
-  await assert.rejects(complete(2), /se abre el 2 de diciembre/);
+  await assert.rejects(db.query(`select complete_advent_challenge($1,2,'UTC')`, [next]), /se abre el 2 de diciembre/);
+  await db.exec('reset role');
+  await db.query(`delete from reader_calendars where id=$1`, [next]);
 });
 
 // Simula estar en diciembre: el resto de pruebas no depende de la fecha real.

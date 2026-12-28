@@ -118,3 +118,16 @@ Starting branch supplied by user: main `61a2c26`; no checkout, manual commit, pu
 - Local Chromium cannot start: its socket operation is denied by the execution environment. No new visual or signed-in browser acceptance is claimed. Google OAuth, physical camera/microphone, real catalog AI flows and complete signed-in mobile/keyboard/offline acceptance remain external checks.
 - No production publish requested or performed.
 - Direct verification: **134 unique checks passed** (16 rule tests; 8 timer checks; 13 reading DB; 19 bingo DB; 30 discovery DB; 44 cumulative audit DB; 4 reward regressions). TypeScript and production build passed. Build reports the existing large-chunk advisory; it is not a build failure.
+
+## Oráculo, metas, estadísticas, sagas y lista de deseos — 2026-12-28
+
+- [x] Oráculo: sin selector de minutos, sensación opcional, texto en ventana que se lee como párrafo. Las apps anteriores siguen enviando `direction` y el servidor lo acepta.
+- [x] Oráculo: compara la obra (títulos original y traducido) con la estantería y con lo ya propuesto; segunda revisión contra ediciones repetidas y temas hirientes, que si falla no bloquea la respuesta.
+- [x] Historial de sugerencias: solo títulos, nunca el texto escrito. De ahí se deduce si la siguió, la guardó o empezó otro libro.
+- [x] Al terminar un libro (biblioteca, Leer y ficha) se abre estrellas y opinión; no publica reseñas por su cuenta.
+- [x] Meta por año con pregunta de año nuevo; estadísticas por mes, año anterior y géneros desde `completed_readings`.
+- [x] Sagas en Aventuras: catálogo fijo, sagas de la estantería y búsqueda contrastada con Open Library ("Por confirmar" si no aparece).
+- [x] Enlace de lista de deseos: apagado por defecto, revocable, solo muestra los campos elegidos.
+- [ ] Aplicar la migración `0026_goals_oracle_history_sagas_wish_link` en la base alojada (no aplicada en este cambio).
+- [ ] Probar con IA y catálogo reales: calidad del Oráculo y búsqueda de sagas. Aquí solo se probó la lógica y la interfaz con datos simulados.
+- [ ] Publicar nueva versión de las apps de tienda para que reciban la interfaz.
