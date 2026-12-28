@@ -120,6 +120,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+/** Pantalla rápida: sin menús ni avisos, solo la lectura. El consentimiento sí se pide. */
+export function QuickShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="koa-app koa-quick">
+      <div id="main-content" className="koa-quick-main">
+        {children}
+        <ConsentGate />
+      </div>
+    </div>
+  );
+}
 // Encabezado de las páginas públicas (FAQ, planes, privacidad, blog): igual al de la portada.
 export function PublicHeader({ active }: { active?: "pro" | "faq" | "privacidad" | "blog" }) {
   return (

@@ -23,6 +23,7 @@ import { Route as SitemapLibrosChar123nChar125DotxmlRouteImport } from './routes
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdventuresRouteImport } from './routes/_authenticated/adventures'
+import { Route as AuthenticatedAhoraRouteImport } from './routes/_authenticated/ahora'
 import { Route as AuthenticatedDiscoverRouteImport } from './routes/_authenticated/discover'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedListsRouteImport } from './routes/_authenticated/lists'
@@ -117,6 +118,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const AuthenticatedAdventuresRoute = AuthenticatedAdventuresRouteImport.update({
   id: '/adventures',
   path: '/adventures',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAhoraRoute = AuthenticatedAhoraRouteImport.update({
+  id: '/ahora',
+  path: '/ahora',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDiscoverRoute = AuthenticatedDiscoverRouteImport.update({
@@ -260,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/adventures': typeof AuthenticatedAdventuresRoute
+  '/ahora': typeof AuthenticatedAhoraRoute
   '/discover': typeof AuthenticatedDiscoverRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/lists': typeof AuthenticatedListsRoute
@@ -299,6 +306,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/adventures': typeof AuthenticatedAdventuresRoute
+  '/ahora': typeof AuthenticatedAhoraRoute
   '/discover': typeof AuthenticatedDiscoverRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/lists': typeof AuthenticatedListsRoute
@@ -340,6 +348,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/adventures': typeof AuthenticatedAdventuresRoute
+  '/_authenticated/ahora': typeof AuthenticatedAhoraRoute
   '/_authenticated/discover': typeof AuthenticatedDiscoverRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/lists': typeof AuthenticatedListsRoute
@@ -381,6 +390,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin'
     | '/adventures'
+    | '/ahora'
     | '/discover'
     | '/library'
     | '/lists'
@@ -420,6 +430,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin'
     | '/adventures'
+    | '/ahora'
     | '/discover'
     | '/library'
     | '/lists'
@@ -460,6 +471,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/adventures'
+    | '/_authenticated/ahora'
     | '/_authenticated/discover'
     | '/_authenticated/library'
     | '/_authenticated/lists'
@@ -613,6 +625,13 @@ declare module '@tanstack/react-router' {
       path: '/adventures'
       fullPath: '/adventures'
       preLoaderRoute: typeof AuthenticatedAdventuresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ahora': {
+      id: '/_authenticated/ahora'
+      path: '/ahora'
+      fullPath: '/ahora'
+      preLoaderRoute: typeof AuthenticatedAhoraRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/discover': {
@@ -789,6 +808,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAdventuresRoute: typeof AuthenticatedAdventuresRoute
+  AuthenticatedAhoraRoute: typeof AuthenticatedAhoraRoute
   AuthenticatedDiscoverRoute: typeof AuthenticatedDiscoverRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedListsRoute: typeof AuthenticatedListsRoute
@@ -804,6 +824,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAdventuresRoute: AuthenticatedAdventuresRoute,
+  AuthenticatedAhoraRoute: AuthenticatedAhoraRoute,
   AuthenticatedDiscoverRoute: AuthenticatedDiscoverRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedListsRoute: AuthenticatedListsRoute,

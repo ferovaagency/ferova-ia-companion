@@ -171,7 +171,7 @@ REGLAS CRÍTICAS:
 1. IDIOMA: respeta SIEMPRE el idioma original del título introducido por el usuario. Si lo escribió en inglés, devuélvelo en inglés. NO traduzcas el título ni el nombre del autor.
 2. EXACTITUD: usa el título y autor más reconocidos del libro real. Si dudas entre varias ediciones, elige la edición original más conocida.
 3. PÁGINAS: usa un número realista de una edición de bolsillo típica. Si los metadatos catalogados dan 0, estima en base a tu conocimiento del libro. Nunca devuelvas 0 a menos que sea un libro muy corto real.
-4. SAGAS: si pertenece a una saga literaria, completa series_name (nombre exacto de la saga) y series_index (número entero). Si no, ambos null.
+4. SAGAS: si pertenece a una saga literaria, completa series_name (nombre exacto de la saga, sin paréntesis ni subtítulos de edición) y series_index (número entero desde 1). La mayoría de los libros NO pertenecen a una saga: si es un libro independiente, un clásico suelto, un ensayo, o no estás seguro, ambos null. No uses el título del libro, una colección editorial ni un personaje para inventar una saga.
 5. GÉNERO: un solo género corto y específico (ej. "Fantasía épica", "Novela negra", "Ensayo filosófico").
 6. MOODS: 3-5 adjetivos en minúscula sobre atmósfera/tono ("oscuro", "esperanzador", "ágil", "melancólico"...).
 7. DESCRIPTION: 1-2 frases breves sin spoilers, en ${responseLang}.

@@ -7,7 +7,7 @@ import type { Book } from "@/types";
 import { koaDb, userError } from "@/lib/koa-data";
 import { currentUser } from "@/hooks/use-reader";
 import { findSaga } from "@/lib/sagas.functions";
-import { matchesSaga, sagaViews, sameWork, type FoundSaga, type SagaView } from "@/lib/sagas";
+import { matchesSaga, sagaViews, sameWork, type FoundSaga, type SagaGroup, type SagaView, type ShelfBook } from "@/lib/sagas";
 import { ErrorNotice } from "./UI";
 
 const STATUS: Record<string, string> = { READ: "Leído", READING: "Leyendo", TBR: "Por leer", PAUSED: "En pausa", ABANDONED: "Abandonado", WISH: "En deseos" };
@@ -32,9 +32,10 @@ export function SagaShelf({ books }: { books: Book[] }) {
     if (error) throw error;
     return data as WishRow[];
   } });
-  const { mine, popular } = useMemo(() => sagaViews(books, found), [books, found]);
-  const mineShown = mine.filter((s) => matchesSaga(s, query));
-  const popularShown = popular.filter((s) => matchesSaga(s, query));
+  const { mine, popular, loose } = useMemo(() => sagaViews(books, found), [books, found]);
+  const only = (groups: SagaGroup[]) => groups.map((g) => ({ ...g, sagas: g.sagas.filter((s) => matchesSaga(s, query)) })).filter((g) => g.sagas.length);
+  const mineShown = only(mine), popularShown = only(popular);
+  const started = mineShown.reduce((n, g) => n + g.sagas.filter((s) => s.owned || s.source === "search").length, 0);
 
   async function lookup(name: string, author = "") {
     setBusy(true); setError(""); setNotice("");
@@ -62,7 +63,18 @@ export function SagaShelf({ books }: { books: Book[] }) {
     if (error) setError(userError(error));
     else await cache.invalidateQueries({ queryKey: ["koa-sagas"] });
   }
-  const card = (s: SagaView) => <SagaCard key={s.id} saga={s} wishes={wishes} busy={busy} onWish={wish} onRemove={remove} onLookup={lookup} />;
+  async function notASaga(book: ShelfBook) {
+    setError("");
+    const { error } = await koaDb.from("books").update({ series_name: null, series_index: null }).eq("id", book.id);
+    if (error) { setError(userError(error)); return; }
+    await cache.invalidateQueries({ queryKey: ["koa-books"] });
+    setNotice(`Listo: «${book.title}» queda como libro independiente.`);
+  }
+  const card = (s: SagaView, grouped = false) => <SagaCard key={s.id} saga={s} grouped={grouped} wishes={wishes} busy={busy} onWish={wish} onRemove={remove} onLookup={lookup} />;
+
+  const group = (g: SagaGroup) => g.name
+    ? <section key={g.id} className="saga-universe" aria-label={`Universo ${g.name}`}><h3 className="saga-name">{g.name}</h3><p className="koa-muted text-sm mb-3">{g.sagas.length} sagas relacionadas</p><div className="saga-grid">{g.sagas.map((s) => card(s, true))}</div></section>
+    : card(g.sagas[0]);
 
   return (
     <div className="space-y-8">
@@ -76,15 +88,30 @@ export function SagaShelf({ books }: { books: Book[] }) {
         <div role="status">{notice && <p className="mt-3 text-primary">{notice}</p>}</div>
       </form>
       {error && <ErrorNotice>{error}</ErrorNotice>}
-      {mineShown.length > 0 && <section className="space-y-4"><h2 className="text-xl font-bold">Mis sagas <span className="koa-muted font-normal text-sm">· {mineShown.length}</span></h2><div className="saga-grid">{mineShown.map(card)}</div></section>}
-      {!mine.length && !query && <p className="koa-muted">Cuando guardes un libro de una saga, aparecerá aquí con su orden de lectura.</p>}
-      {popularShown.length > 0 && <section className="space-y-4"><h2 className="text-xl font-bold">Sagas populares</h2><div className="saga-grid">{popularShown.map(card)}</div></section>}
+      {mineShown.length > 0 && <section className="space-y-4"><h2 className="text-xl font-bold">Mis sagas <span className="koa-muted font-normal text-sm">· {started}</span></h2><div className="saga-grid">{mineShown.map(group)}</div></section>}
+      {loose.length > 0 && !query && (
+        <details className="koa-card saga-loose">
+          <summary className="font-semibold">Libros que podrían ser de una saga · {loose.length}</summary>
+          <p className="koa-muted text-sm mt-2">Solo tienes un tomo y no he confirmado la saga. Búscala para ver el orden, o márcalo como libro independiente.</p>
+          <ul className="saga-list mt-3">
+            {loose.map((b) => (
+              <li key={b.id} className="flex-wrap">
+                <span className="min-w-0 flex-1 basis-48"><Link className="font-semibold underline-offset-4 hover:underline" to="/books/$bookId" params={{ bookId: b.id }}>{b.title}</Link><small className="koa-muted block">{b.author} · ¿{b.series_name}?</small></span>
+                <button type="button" className="saga-wish" disabled={busy} aria-label={`Buscar la saga de ${b.title}`} onClick={() => lookup(b.series_name!, b.author)}><Search size={14} aria-hidden />Buscar saga</button>
+                <button type="button" className="saga-wish" disabled={busy} aria-label={`${b.title} no es de una saga`} onClick={() => notASaga(b)}>No es una saga</button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {!mine.length && !loose.length && !query && <p className="koa-muted">Cuando guardes un libro de una saga, aparecerá aquí con su orden de lectura.</p>}
+      {popularShown.length > 0 && <section className="space-y-4"><h2 className="text-xl font-bold">Sagas populares</h2><div className="saga-grid">{popularShown.map(group)}</div></section>}
       {query && !mineShown.length && !popularShown.length && !busy && <p className="koa-muted">No tengo «{query}» a mano. Pulsa «Buscar otra saga» y la busco.</p>}
     </div>
   );
 }
 
-function SagaCard({ saga, wishes, busy, onWish, onRemove, onLookup }: { saga: SagaView; wishes: WishRow[]; busy: boolean; onWish: (title: string, author: string) => void; onRemove: (s: SagaView) => void; onLookup: (name: string, author?: string) => void }) {
+function SagaCard({ saga, grouped, wishes, busy, onWish, onRemove, onLookup }: { saga: SagaView; grouped: boolean; wishes: WishRow[]; busy: boolean; onWish: (title: string, author: string) => void; onRemove: (s: SagaView) => void; onLookup: (name: string, author?: string) => void }) {
   const [open, setOpen] = useState(false);
   const id = `saga-${saga.id.replace(/[^\w-]/g, "-")}`;
   const total = saga.total;
@@ -92,7 +119,7 @@ function SagaCard({ saga, wishes, busy, onWish, onRemove, onLookup }: { saga: Sa
     <article className="koa-card saga-card">
       <button type="button" className="saga-head" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <span className="min-w-0">
-          {saga.universe && <span className="koa-eyebrow">{saga.universe}</span>}
+          {!grouped && saga.universe && <span className="koa-eyebrow">{saga.universe}</span>}
           <span className="saga-name">{saga.name}</span>
           <span className="koa-muted text-sm">{saga.author} · {saga.volumes.length} {saga.volumes.length === 1 ? "libro" : "libros"}</span>
         </span>

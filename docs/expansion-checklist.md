@@ -128,6 +128,16 @@ Starting branch supplied by user: main `61a2c26`; no checkout, manual commit, pu
 - [x] Meta por año con pregunta de año nuevo; estadísticas por mes, año anterior y géneros desde `completed_readings`.
 - [x] Sagas en Aventuras: catálogo fijo, sagas de la estantería y búsqueda contrastada con Open Library ("Por confirmar" si no aparece).
 - [x] Enlace de lista de deseos: apagado por defecto, revocable, solo muestra los campos elegidos.
-- [ ] Aplicar la migración `0026_goals_oracle_history_sagas_wish_link` en la base alojada (no aplicada en este cambio).
+- [x] Migración `0026_goals_oracle_history_sagas_wish_link` aplicada en la base alojada (Lovable la registró como `0017_…`, con el mismo contenido).
+- [x] Sagas: un tomo suelto sin confirmar no crea una saga; nombres escritos distinto se unen y las sagas de un mismo universo se agrupan.
 - [ ] Probar con IA y catálogo reales: calidad del Oráculo y búsqueda de sagas. Aquí solo se probó la lógica y la interfaz con datos simulados.
 - [ ] Publicar nueva versión de las apps de tienda para que reciban la interfaz.
+
+## Leer ahora: cronómetro en la cuenta y pantalla rápida — 2026-12-28
+
+- [x] Migración `0027_active_reading_sessions`: la sesión en curso vive en la cuenta, solo accesible por funciones que validan al dueño. Iniciar y pausar no escriben historial; la lectura se registra solo con `close_reader_session` (o `record_reading` si no hay cronómetro).
+- [x] Un solo libro en marcha a la vez. Sin conexión el tiempo cuenta en el equipo y se guarda al volver; una sesión ya cerrada no se revive.
+- [x] `/ahora`: iniciar, pausar, terminar y anotar página, instalable como icono. Accesos directos `/ahora?accion=iniciar|pausar|terminar`.
+- [ ] Aplicar la migración 0027 en la base alojada. Sin ella el cronómetro sigue funcionando, solo en cada equipo.
+- [ ] Probar el icono en un iPhone y un Android reales. Aquí solo se probó en Chromium con datos simulados.
+- [ ] Widget nativo: pendiente hasta que haya apps publicadas; un icono web no puede mostrar el tiempo corriendo.
