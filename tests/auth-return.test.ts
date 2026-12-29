@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { cleanAuthUrl, readAuthReturn } from "../src/lib/auth-return";
+import { cleanAuthUrl, isRecoveryReturn, readAuthReturn } from "../src/lib/auth-return";
 
 const base = "https://koa.test/auth/callback";
 
 describe("OAuth return parsing", () => {
+  it("tells a password recovery link from a normal sign in", () => {
+    expect(isRecoveryReturn(`${base}#access_token=a&refresh_token=r&type=recovery`)).toBe(true);
+    expect(isRecoveryReturn(`${base}#access_token=a&refresh_token=r&type=signup`)).toBe(false);
+    expect(isRecoveryReturn(base)).toBe(false);
+  });
   it("reads tokens from the hash even without expires_in/token_type", () => {
     const r = readAuthReturn(`${base}#access_token=aaa&refresh_token=rrr&state=s1`);
     expect(r).toMatchObject({ accessToken: "aaa", refreshToken: "rrr", error: undefined });
