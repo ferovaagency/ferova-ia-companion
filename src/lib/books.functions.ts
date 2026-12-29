@@ -132,7 +132,7 @@ async function fetchOriginalCover(title: string, author?: string): Promise<strin
   return null;
 }
 
-/* ---------- enrich book metadata via Lovable AI ---------- */
+/* ---------- enrich book metadata with AI ---------- */
 const EnrichInput = z.object({ title: z.string().min(1), author: z.string().optional() });
 
 export const enrichBook = createServerFn({ method: "POST" })
@@ -141,7 +141,8 @@ export const enrichBook = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<EnrichedBook> => {
     // Pasado el límite por hora se añade igual, con los datos del catálogo y sin IA.
     const claim = await (context.supabase as unknown as { rpc: (fn: string) => PromiseLike<{ data: unknown }> }).rpc("claim_koa_enrich");
-    const key = claim.data === false ? undefined : process.env.LOVABLE_API_KEY;
+    const { aiAvailable, aiText } = await import("./claude.server");
+    const useAi = claim.data !== false && aiAvailable();
     const catalog = await fetchCatalogMetadata(data.title, data.author);
     const isSpanish = (catalog.language || "").toLowerCase().startsWith("es") || /[áéíóúñ¿¡]/i.test(data.title);
     const responseLang = isSpanish ? "ESPAÑOL" : "EL IDIOMA ORIGINAL DEL LIBRO (no traduzcas el título ni el autor)";
@@ -155,14 +156,9 @@ export const enrichBook = createServerFn({ method: "POST" })
       cover_url: catalog.cover_url || null,
     };
 
-    if (key) {
+    if (useAi) {
       try {
-        const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
-        const { generateText } = await import("ai");
-        const gateway = createLovableAiGatewayProvider(key);
-        const { text } = await generateText({
-          model: gateway("google/gemini-3-flash-preview"),
-          prompt: `Eres un catalogador bibliotecario experto y meticuloso. Devuelve metadatos precisos en ${responseLang} para el libro:
+        const prompt = `Eres un catalogador bibliotecario experto y meticuloso. Devuelve metadatos precisos en ${responseLang} para el libro:
 TÍTULO INTRODUCIDO POR EL USUARIO: "${data.title}"
 ${data.author ? `AUTOR INTRODUCIDO: "${data.author}"` : ""}
 METADATOS CATALOGADOS (Google Books / Open Library): ${JSON.stringify({ title: enriched.title, author: enriched.author, pages: enriched.pages, language: catalog.language })}
@@ -178,7 +174,12 @@ REGLAS CRÍTICAS:
 8. Si NO conoces con certeza el libro, devuelve title/author tal como llegaron y pages basadas en los metadatos catalogados.
 
 Devuelve SOLO JSON válido, sin markdown, con esta forma exacta:
-{"title": string, "author": string, "genre": string, "pages": number, "moods": string[], "series_name": string|null, "series_index": number|null, "description": string}`,
+{"title": string, "author": string, "genre": string, "pages": number, "moods": string[], "series_name": string|null, "series_index": number|null, "description": string}`;
+        const text = await aiText({ prompt }, async () => {
+          const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
+          const { generateText } = await import("ai");
+          const gateway = createLovableAiGatewayProvider(process.env.LOVABLE_API_KEY ?? "");
+          return (await generateText({ model: gateway("google/gemini-3-flash-preview"), prompt })).text;
         });
         const ai = parseJsonObject(text);
         // Trust AI for title/author/series/genre/moods/description; keep catalog pages if AI returns 0
@@ -298,10 +299,14 @@ REGLAS:
 ${data.exclude?.length ? `NO repitas ninguna de estas sugerencias anteriores que el usuario descartó: ${JSON.stringify(data.exclude)}. Ofrece alternativas realmente diferentes.\n` : ""}Propón tres libros distintos entre sí. Prioriza la estantería cuando encaje y completa con externos si hacen falta. Da un motivo específico para cada alternativa.
 Devuelve JSON {"options":[{"bookId":null,"external":{"title":"...","author":"...","original_title":"...","other_titles":["..."],"genre":"...","pages":0,"moods":["..."],"description":"...","series_name":null,"series_index":null},"reasoning":"..."}, ...]}.
 Para una opción interna usa bookId y external null. Para una saga externa incluye el número del tomo.`;
-      const ask = async (content: string) => {
-        const completion = await generateChatCompletion({ model: "google/gemini-3-flash-preview", messages: [{ role: "user", content }] });
-        return parseJsonObject(completion.choices[0]?.message.content ?? "");
-      };
+      const { aiText } = await import("./claude.server");
+      const ask = async (content: string) =>
+        parseJsonObject(
+          await aiText({ prompt: content }, async () => {
+            const completion = await generateChatCompletion({ model: "google/gemini-3-flash-preview", messages: [{ role: "user", content }] });
+            return completion.choices[0]?.message.content ?? "";
+          }),
+        );
       const options:RecommendationResult["options"]=[];
       const avoid = parseExcluded(data.exclude);
       const notes: string[] = [];
@@ -358,20 +363,18 @@ export const identifyCover = createServerFn({ method: "POST" })
     const {decodeImage}=await import("./image-decode.server");const clean=decodeImage(data.image);
     await claimFeature(context.supabase, "cover_vision");
     const quota=await context.supabase.rpc("claim_koa_request");if(quota.error)throw new Error("Has alcanzado el límite de consultas.");
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) return null;
-    const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
-    const { generateText } = await import("ai");
-    const gateway = createLovableAiGatewayProvider(key);
-    const { text } = await generateText({
-      model: gateway("google/gemini-3-flash-preview"),
-      messages: [{
-        role: "user",
-        content: [
-          { type: "text", text: 'Identifica el libro de esta portada. Conserva el idioma original del título (no traduzcas). Devuelve SOLO JSON {"title": string, "author": string}. Si no se distingue un libro, devuelve {"title": "", "author": ""}.' },
-          { type: "image", image: clean.image },
-        ],
-      }],
+    const { aiAvailable, aiText } = await import("./claude.server");
+    if (!aiAvailable()) return null;
+    const prompt = 'Identifica el libro de esta portada. Conserva el idioma original del título (no traduzcas). Devuelve SOLO JSON {"title": string, "author": string}. Si no se distingue un libro, devuelve {"title": "", "author": ""}.';
+    const text = await aiText({ prompt, image: clean.image }, async () => {
+      const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
+      const { generateText } = await import("ai");
+      const gateway = createLovableAiGatewayProvider(process.env.LOVABLE_API_KEY ?? "");
+      const reply = await generateText({
+        model: gateway("google/gemini-3-flash-preview"),
+        messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image", image: clean.image }] }],
+      });
+      return reply.text;
     });
     const r = parseJsonObject(text);
     const title = String(r.title ?? "").trim();

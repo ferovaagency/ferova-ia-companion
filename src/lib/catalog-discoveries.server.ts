@@ -1,6 +1,7 @@
 import process from "node:process";
 import { z } from "zod";
 import { generateResponse } from "@lovable.dev/ai-gateway";
+import { aiText } from "./claude.server";
 import { uniqueDiscoveries, type IdentityBook, type CatalogBook } from "./reader-discoveries";
 
 // Cada registro se valida por separado: un libro con formato raro no tira el resto.
@@ -59,9 +60,12 @@ export async function catalogPool(queries: string[]): Promise<CatalogBook[]> {
   return uniqueDiscoveries(books, []);
 }
 const AI_MODEL = "openai/gpt-6-astra";
-const outputText = (reply: Awaited<ReturnType<typeof generateResponse>>) =>
-  reply.output.flatMap((item) => (item.type === "message" ? item.content.flatMap((part) => (part.type === "output_text" ? [part.text] : [])) : [])).join("");
-const parseJson = (text: string) => JSON.parse(text.replace(/^```json\s*|```$/g, ""));
+const ask = (prompt: string) =>
+  aiText({ prompt }, async () => {
+    const reply = await generateResponse({ model: AI_MODEL, input: prompt });
+    return reply.output.flatMap((item) => (item.type === "message" ? item.content.flatMap((part) => (part.type === "output_text" ? [part.text] : [])) : [])).join("");
+  });
+const parseJson = (text: string) => JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? "");
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 /**
@@ -91,12 +95,12 @@ export async function verifyBook(idea: { title: string; author: string }): Promi
 export async function selectDiscoveries(context: unknown, request: string, count: number, excluded: IdentityBook[]) {
   // The oracle chooses identities FROM catalog records, never fabricates catalog metadata:
   // the AI proposes concrete books and each one only counts once Open Library confirms it.
-  const ask = Math.min(40, count * 2 + 4);
+  const wanted = Math.min(40, count * 2 + 4);
   const owned = excluded.slice(0, 150).map((b) => `${b.title} — ${b.author}`);
   const verified: CatalogBook[] = [];
   try {
-    const ideasReply = await generateResponse({ model: AI_MODEL, input: `Propón ${ask} libros reales y publicados, con título y autor exactos (de preferencia con edición en español), para esta persona: ${JSON.stringify(context)}. Contexto: ${request}. Varía autores y géneros; elige primeras entregas o libros independientes, nunca continuaciones de sagas. No incluyas ninguno de estos, que ya tiene o desea: ${JSON.stringify(owned)}. Sin diagnósticos. Devuelve SOLO JSON {"books":[{"title":string,"author":string}]}.` });
-    const ideas = z.object({ books: z.array(z.object({ title: z.string().min(1).max(200), author: z.string().min(1).max(200) })).min(1).max(40) }).parse(parseJson(outputText(ideasReply))).books;
+    const ideasReply = await ask(`Propón ${wanted} libros reales y publicados, con título y autor exactos (de preferencia con edición en español), para esta persona: ${JSON.stringify(context)}. Contexto: ${request}. Varía autores y géneros; elige primeras entregas o libros independientes, nunca continuaciones de sagas. No incluyas ninguno de estos, que ya tiene o desea: ${JSON.stringify(owned)}. Sin diagnósticos. Devuelve SOLO JSON {"books":[{"title":string,"author":string}]}.`);
+    const ideas = z.object({ books: z.array(z.object({ title: z.string().min(1).max(200), author: z.string().min(1).max(200) })).min(1).max(40) }).parse(parseJson(ideasReply)).books;
     // De a 5 verificaciones: por debajo del límite de conexiones de Cloudflare.
     for (let i = 0; i < ideas.length && verified.length < count; i += 5) {
       const batch = await Promise.all(ideas.slice(i, i + 5).map((idea) => verifyBook(idea).catch((error) => { console.warn("[catalog] verificar", error instanceof Error ? error.message : error); return null; })));
@@ -109,16 +113,16 @@ export async function selectDiscoveries(context: unknown, request: string, count
 
   // Respaldo: búsqueda por temas para completar lo que falte.
   const missing = count - verified.length;
-  const queryReply = await generateResponse({ model: AI_MODEL, input: `Devuelve SOLO JSON {"queries":[string]} con 6 búsquedas breves de catálogos de libros según estos gustos: ${JSON.stringify(context)}. Contexto actual: ${request}. Mezcla autores/géneros relevantes. Sin diagnósticos. No necesitas inventar libros.` });
-  const queries = z.object({ queries: z.array(z.string().min(1).max(120)).min(1).max(6) }).parse(parseJson(outputText(queryReply)));
+  const queryReply = await ask(`Devuelve SOLO JSON {"queries":[string]} con 6 búsquedas breves de catálogos de libros según estos gustos: ${JSON.stringify(context)}. Contexto actual: ${request}. Mezcla autores/géneros relevantes. Sin diagnósticos. No necesitas inventar libros.`);
+  const queries = z.object({ queries: z.array(z.string().min(1).max(120)).min(1).max(6) }).parse(parseJson(queryReply));
   const pool = uniqueDiscoveries(await catalogPool(queries.queries), [...excluded, ...verified]);
   if (pool.length + verified.length === 0) throw new Error("Los catálogos de libros no respondieron ahora. Conservamos tus ventanas abiertas; reintenta en unos minutos.");
   if (pool.length < missing) {
     const found = pool.length + verified.length;
     throw new Error(`Solo encontré ${found} ${found === 1 ? "libro verificable" : "libros verificables"} que no tienes, de ${count}. Conservamos tus ventanas abiertas; reintenta o cambia tus preferencias.`);
   }
-  const selection = await generateResponse({ model: AI_MODEL, input: `Elige exactamente ${missing} libros distintos para la persona: ${JSON.stringify(context)}. Contexto: ${request}. No continuar sagas sin antecedente; elige primeras entregas o independientes. Devuelve SOLO JSON {"ids":[string]} usando EXCLUSIVAMENTE catalog_id de este catálogo verificado: ${JSON.stringify(pool.map((b) => ({ id: b.catalog_id, title: b.title, author: b.author })))}. No inventes IDs.` });
-  const ids = z.object({ ids: z.array(z.string()).length(missing) }).parse(parseJson(outputText(selection))).ids;
+  const selection = await ask(`Elige exactamente ${missing} libros distintos para la persona: ${JSON.stringify(context)}. Contexto: ${request}. No continuar sagas sin antecedente; elige primeras entregas o independientes. Devuelve SOLO JSON {"ids":[string]} usando EXCLUSIVAMENTE catalog_id de este catálogo verificado: ${JSON.stringify(pool.map((b) => ({ id: b.catalog_id, title: b.title, author: b.author })))}. No inventes IDs.`);
+  const ids = z.object({ ids: z.array(z.string()).length(missing) }).parse(parseJson(selection)).ids;
   const chosen = uniqueDiscoveries(ids.flatMap((id) => { const b = pool.find((book) => book.catalog_id === id); return b ? [b] : []; }), [...excluded, ...verified]);
   const result = [...verified, ...chosen];
   if (result.length !== count) throw new Error("El Oráculo no reunió suficientes opciones distintas verificadas. No se guardaron resultados incompletos.");
