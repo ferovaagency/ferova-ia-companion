@@ -49,6 +49,7 @@ import { Route as AuthenticatedBooksBookIdRouteImport } from './routes/_authenti
 import { Route as AuthenticatedClubsClubIdRouteImport } from './routes/_authenticated/clubs.$clubId'
 import { Route as ApiCatalogSyncRouteImport } from './routes/api/catalog/sync'
 import { Route as ApiMovilAccionRouteImport } from './routes/api/movil/$accion'
+import { Route as ApiPublicAvisoRouteImport } from './routes/api/public/aviso'
 import { Route as ApiPublicOracleDemoRouteImport } from './routes/api/public/oracle-demo'
 import { Route as ApiWhopWebhookRouteImport } from './routes/api/whop/webhook'
 
@@ -259,6 +260,11 @@ const ApiMovilAccionRoute = ApiMovilAccionRouteImport.update({
   path: '/api/movil/$accion',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAvisoRoute = ApiPublicAvisoRouteImport.update({
+  id: '/api/public/aviso',
+  path: '/api/public/aviso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOracleDemoRoute = ApiPublicOracleDemoRouteImport.update({
   id: '/api/public/oracle-demo',
   path: '/api/public/oracle-demo',
@@ -310,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
   '/api/catalog/sync': typeof ApiCatalogSyncRoute
   '/api/movil/$accion': typeof ApiMovilAccionRoute
+  '/api/public/aviso': typeof ApiPublicAvisoRoute
   '/api/public/oracle-demo': typeof ApiPublicOracleDemoRoute
   '/api/whop/webhook': typeof ApiWhopWebhookRoute
 }
@@ -353,6 +360,7 @@ export interface FileRoutesByTo {
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
   '/api/catalog/sync': typeof ApiCatalogSyncRoute
   '/api/movil/$accion': typeof ApiMovilAccionRoute
+  '/api/public/aviso': typeof ApiPublicAvisoRoute
   '/api/public/oracle-demo': typeof ApiPublicOracleDemoRoute
   '/api/whop/webhook': typeof ApiWhopWebhookRoute
 }
@@ -398,6 +406,7 @@ export interface FileRoutesById {
   '/_authenticated/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
   '/api/catalog/sync': typeof ApiCatalogSyncRoute
   '/api/movil/$accion': typeof ApiMovilAccionRoute
+  '/api/public/aviso': typeof ApiPublicAvisoRoute
   '/api/public/oracle-demo': typeof ApiPublicOracleDemoRoute
   '/api/whop/webhook': typeof ApiWhopWebhookRoute
 }
@@ -443,6 +452,7 @@ export interface FileRouteTypes {
     | '/clubs/$clubId'
     | '/api/catalog/sync'
     | '/api/movil/$accion'
+    | '/api/public/aviso'
     | '/api/public/oracle-demo'
     | '/api/whop/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -486,6 +496,7 @@ export interface FileRouteTypes {
     | '/clubs/$clubId'
     | '/api/catalog/sync'
     | '/api/movil/$accion'
+    | '/api/public/aviso'
     | '/api/public/oracle-demo'
     | '/api/whop/webhook'
   id:
@@ -530,6 +541,7 @@ export interface FileRouteTypes {
     | '/_authenticated/clubs/$clubId'
     | '/api/catalog/sync'
     | '/api/movil/$accion'
+    | '/api/public/aviso'
     | '/api/public/oracle-demo'
     | '/api/whop/webhook'
   fileRoutesById: FileRoutesById
@@ -562,6 +574,7 @@ export interface RootRouteChildren {
   UHandleRoute: typeof UHandleRoute
   ApiCatalogSyncRoute: typeof ApiCatalogSyncRoute
   ApiMovilAccionRoute: typeof ApiMovilAccionRoute
+  ApiPublicAvisoRoute: typeof ApiPublicAvisoRoute
   ApiPublicOracleDemoRoute: typeof ApiPublicOracleDemoRoute
   ApiWhopWebhookRoute: typeof ApiWhopWebhookRoute
 }
@@ -848,6 +861,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMovilAccionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/aviso': {
+      id: '/api/public/aviso'
+      path: '/api/public/aviso'
+      fullPath: '/api/public/aviso'
+      preLoaderRoute: typeof ApiPublicAvisoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/oracle-demo': {
       id: '/api/public/oracle-demo'
       path: '/api/public/oracle-demo'
@@ -932,6 +952,7 @@ const rootRouteChildren: RootRouteChildren = {
   UHandleRoute: UHandleRoute,
   ApiCatalogSyncRoute: ApiCatalogSyncRoute,
   ApiMovilAccionRoute: ApiMovilAccionRoute,
+  ApiPublicAvisoRoute: ApiPublicAvisoRoute,
   ApiPublicOracleDemoRoute: ApiPublicOracleDemoRoute,
   ApiWhopWebhookRoute: ApiWhopWebhookRoute,
 }
