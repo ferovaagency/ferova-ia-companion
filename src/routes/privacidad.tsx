@@ -70,7 +70,7 @@ function Privacy() {
           <p>Solo con proveedores que nos ayudan a prestar el servicio, como encargados del tratamiento:</p>
           <ul>
             <li><strong>Lovable Cloud (Supabase):</strong> alojamiento de la base de datos, archivos e inicio de sesión.</li>
-            <li><strong>Proveedor de inteligencia artificial</strong> (modelos de Google a través de Lovable AI): recibe lo necesario para cada recomendación, lectura de portada o conversación.</li>
+            <li><strong>Proveedores de inteligencia artificial</strong> (Claude, de Anthropic, y como respaldo modelos de Google y OpenAI a través de Lovable AI): reciben lo necesario para cada recomendación, lectura de portada o conversación.</li>
             <li><strong>Open Library y Google Books:</strong> reciben solo el ISBN o el título que buscas.</li>
             <li><strong>Whop:</strong> procesa el pago del plan Pro.</li>
           </ul>
