@@ -26,7 +26,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "recover">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -48,9 +48,15 @@ function AuthPage() {
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     setLoading(true);
     try {
-      if (mode === "signin") {
+      if (mode === "recover") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: appUrl("/auth/callback") });
+        if (error) throw new Error(/rate|seconds/i.test(error.message) ? "Ya te enviamos un correo hace poco. Espera un minuto e inténtalo de nuevo." : "No pudimos enviar el correo. Inténtalo de nuevo.");
+        // El mismo aviso exista o no la cuenta: no se revela quién está registrado.
+        setNotice("Si hay una cuenta con ese correo, te enviamos un enlace para elegir una contraseña nueva. Revisa también el correo no deseado.");
+      } else if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
           if (/invalid login/i.test(error.message)) throw new Error("Correo o contraseña incorrectos.");
@@ -85,6 +91,8 @@ function AuthPage() {
   const [native, setNative] = useState(false);
   useEffect(() => setNative(isNativeApp()), []);
 
+  const switchMode = (next: typeof mode) => { setMode(next); setError(null); setNotice(null); };
+
   const handleGoogle = async () => {
     setError(null);
     setLoading(true);
@@ -110,13 +118,13 @@ function AuthPage() {
 
         <div className="koa-card koa-auth-card p-8">
           <h1 className="text-4xl mb-2">
-            {mode === "signin" ? "Bienvenido de vuelta" : "Crea tu estantería"}
+            {mode === "signin" ? "Bienvenido de vuelta" : mode === "signup" ? "Crea tu estantería" : "Recupera tu acceso"}
           </h1>
           <p className="text-sm text-muted-foreground mb-6">
-            {mode === "signin" ? "Continúa con tu lectura." : "Tu santuario personal te espera."}
+            {mode === "signin" ? "Continúa con tu lectura." : mode === "signup" ? "Tu santuario personal te espera." : "Te enviaremos un enlace a tu correo para elegir una contraseña nueva."}
           </p>
 
-          {!native && <>
+          {!native && mode !== "recover" && <>
           <button
             onClick={handleGoogle}
             disabled={loading}
@@ -138,21 +146,23 @@ function AuthPage() {
               <label htmlFor="auth-email" className="font-mono-label block mb-1">Correo</label>
               <input id="auth-email" name="email" spellCheck={false} autoCapitalize="none" autoComplete="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="koa-field" />
             </div>
-            <div>
+            {mode !== "recover" && <div>
               <label htmlFor="auth-password" className="font-mono-label block mb-1">Contraseña</label>
               <input id="auth-password" autoComplete={mode === "signin" ? "current-password" : "new-password"} type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="koa-field" />
-            </div>
+            </div>}
             {mode === "signup" && <ConsentFields privacy={privacy} contact={contact} onPrivacy={setPrivacy} onContact={setContact} />}
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
             {notice && <p role="status" className="text-xs text-primary">{notice}</p>}
             <button type="submit" disabled={loading} className="koa-secondary w-full py-3">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
-              {mode === "signin" ? "Entrar" : "Crear cuenta"}
+              {mode === "signin" ? "Entrar" : mode === "signup" ? "Crear cuenta" : "Enviar enlace"}
             </button>
           </form>
 
-          <button onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="mt-5 text-xs text-muted-foreground hover:text-foreground transition-colors block mx-auto">
-            {mode === "signin" ? "¿No tienes cuenta? Crear una" : "¿Ya tienes cuenta? Iniciar sesión"}
+          {mode === "signin" && <button type="button" onClick={() => switchMode("recover")} className="mt-5 text-xs text-muted-foreground hover:text-foreground transition-colors block mx-auto underline">¿Olvidaste tu contraseña?</button>}
+
+          <button type="button" onClick={() => switchMode(mode === "signin" ? "signup" : "signin")} className="mt-5 text-xs text-muted-foreground hover:text-foreground transition-colors block mx-auto">
+            {mode === "signin" ? "¿No tienes cuenta? Crear una" : mode === "signup" ? "¿Ya tienes cuenta? Iniciar sesión" : "Volver a iniciar sesión"}
           </button>
         </div>
       </div>

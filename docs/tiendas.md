@@ -1,6 +1,6 @@
 # Lee con Koa en Play Store y App Store
 
-> El plan actual es la app nativa de Lovable: [app-movil/README.md](app-movil/README.md). Este documento describe la versión con Capacitor, que queda como respaldo.
+> El plan actual es la app nativa de `app-movil/`, que Lovable compila y firma: [app-movil/README.md](app-movil/README.md). Este documento describe la versión con Capacitor, que queda como respaldo.
 
 La app de tienda (Capacitor 8) lleva **la interfaz dentro del paquete**, como Kindle o Goodreads. Abre al instante, sin cargar la web; solo los datos (libros, Oráculo, Koa y planes) se piden a `https://librero-ia.ferova.com.co`.
 

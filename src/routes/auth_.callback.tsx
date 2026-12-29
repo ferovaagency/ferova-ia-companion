@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { cleanAuthUrl, readAuthReturn } from "@/lib/auth-return";
+import { arrivedToRecover, cleanAuthUrl, isRecoveryReturn, readAuthReturn } from "@/lib/auth-return";
 
 export const Route = createFileRoute("/auth_/callback")({
   ssr: false,
@@ -26,6 +26,7 @@ let hydration: Promise<string | null> | undefined;
 function hydrate(href: string): Promise<string | null> {
   hydration ??= (async () => {
     const ret = readAuthReturn(href);
+    if (ret.error && /expired|link is invalid/i.test(ret.error)) return "El enlace venció o ya se usó. Pide uno nuevo.";
     if (ret.error) return `Google o el servicio de acceso respondieron: «${ret.error}».`;
     const current = await supabase.auth.getSession();
     if (current.data.session) return null;
@@ -62,7 +63,7 @@ function AuthCallback() {
       if (!active) return;
       active = false;
       window.history.replaceState(window.history.state, "", cleanAuthUrl(href));
-      navigate({ to: "/discover", replace: true });
+      navigate({ to: arrivedToRecover || isRecoveryReturn(href) ? "/restablecer" : "/discover", replace: true });
     };
     const { data } = supabase.auth.onAuthStateChange((_e, session) => {
       if (session) go();
