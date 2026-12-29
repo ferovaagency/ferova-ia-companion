@@ -483,6 +483,48 @@ export type Database = {
         }
         Relationships: []
       }
+      reader_active_sessions: {
+        Row: {
+          book_id: string
+          cycle: number
+          elapsed_ms: number
+          from_page: number
+          id: string
+          running_since: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: string
+          cycle: number
+          elapsed_ms: number
+          from_page: number
+          id: string
+          running_since?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          book_id?: string
+          cycle?: number
+          elapsed_ms?: number
+          from_page?: number
+          id?: string
+          running_since?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reader_active_sessions_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reader_advent_progress: {
         Row: {
           calendar_id: string
@@ -1921,6 +1963,29 @@ export type Database = {
       reader_review_report: {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
+      }
+      reader_session_discard: { Args: { p_id: string }; Returns: undefined }
+      reader_session_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          book_id: string
+          cycle: number
+          elapsed_ms: number
+          from_page: number
+          id: string
+          running: boolean
+        }[]
+      }
+      reader_session_put: {
+        Args: {
+          p_book: string
+          p_cycle: number
+          p_elapsed: number
+          p_from: number
+          p_id: string
+          p_running: boolean
+        }
+        Returns: boolean
       }
       reader_set_chapter_ends: {
         Args: { p_ends: number[]; p_reading: string }
