@@ -20,6 +20,28 @@ La app móvil es otra pantalla de la misma cuenta. Este documento dice qué usar
 | Sagas y detección del mismo libro en otro idioma | `src/lib/sagas.ts` |
 | Tipos `Book`, `RecommendationOption` | `src/types.ts` |
 
+## Rutas de la web que usa la app
+
+Agregadas para la app. No renombrar ni quitar.
+
+| Ruta | Uso |
+|---|---|
+| `POST /api/movil/<acción>` | Llama la función de servidor de la web. Cabecera `Authorization: Bearer`, cuerpo `{ "data": … }`, respuesta `{ "result": … }` o `{ "error": "…" }` |
+| `GET /auth/movil` | Entrar con Google o Apple y volver a `leeconkoa://entrar` |
+| `/auth/callback` y `/restablecer` | Confirmar el correo y elegir una contraseña nueva |
+
+| Acción | Función |
+|---|---|
+| `preparar-cuenta` | `ensureMembership` |
+| `recomendar` | `recommendBook` |
+| `completar-libro` | `enrichBook` |
+| `isbn` | `lookupIsbn` |
+| `saga` | `findSaga` |
+| `sugerencia` | `submitFeedback` |
+| `eliminar-cuenta` | `deleteMyAccount` |
+
+Cada función valida la sesión y los límites; la ruta no agrega permisos. `isbn` es pública también en la web.
+
 ## Cuenta
 
 - Correo: `signUp` con `options.data = { privacy_version, contact_consent }` y `emailRedirectTo = https://librero-ia.ferova.com.co/auth/callback`.

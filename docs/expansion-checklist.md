@@ -141,3 +141,14 @@ Starting branch supplied by user: main `61a2c26`; no checkout, manual commit, pu
 - [x] Aplicar la migración 0027 en la base alojada. Sin ella el cronómetro sigue funcionando, solo en cada equipo.
 - [ ] Probar el icono en un iPhone y un Android reales. Aquí solo se probó en Chromium con datos simulados.
 - [ ] Widget nativo: pendiente hasta que haya apps publicadas; un icono web no puede mostrar el tiempo corriendo.
+
+## App nativa y recuperación de contraseña — 2026-12-29
+
+- [x] Recuperar la contraseña: `/auth` envía el enlace y `/restablecer` guarda la nueva. También sirve a quien entró con Google y quiere una contraseña.
+- [x] App nativa en `app-movil/` (Expo): entrar, leer, biblioteca, oráculo, sagas, refugio, deseos y ajustes. Usa las mismas RPC y límites; no escribe historial por su cuenta.
+- [x] `/api/movil/<acción>` y `/auth/movil`: solo puertas a funciones y acceso que ya existían.
+- [x] Recorrido completo en Chromium contra la base de pruebas con las migraciones reales, incluido el uso sin conexión.
+- [ ] Publicar la web: sin eso la app no encuentra `/api/movil`, `/auth/movil` ni `/restablecer`.
+- [ ] Probar en un iPhone y un Android reales: cámara, notificaciones, accesos rápidos y acceso con Google.
+- [ ] Agregar la app en Lovable, compilar, firmar y enviar a las tiendas.
+- [ ] Iniciar sesión con Apple y revocación al eliminar la cuenta: esperan la cuenta de Apple.
