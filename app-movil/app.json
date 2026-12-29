@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "Lee con Koa",
+    "slug": "lee-con-koa",
+    "version": "1.0.0",
+    "scheme": "leeconkoa",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icono.png",
+    "backgroundColor": "#100f31",
+    "ios": {
+      "bundleIdentifier": "co.com.ferova.leeconkoa",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "es"
+      }
+    },
+    "android": {
+      "package": "co.com.ferova.leeconkoa",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icono-frente.png",
+        "backgroundColor": "#0c0d21"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-quick-actions",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/inicio.png",
+          "imageWidth": 180,
+          "backgroundColor": "#100f31"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Koa usa la cámara solo para leer el código de barras de tus libros. No guarda la imagen.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/aviso.png",
+          "color": "#8d96fd"
+        }
+      ],
+      "expo-web-browser",
+      "@react-native-community/datetimepicker"
+    ]
+  }
+}
