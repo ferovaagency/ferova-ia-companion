@@ -39,6 +39,7 @@ import { Route as BlogLibrosDeFantasiaEditorialIndependienteColombianaRouteImpor
 import { Route as BlogLibrosParaLeerEnVacacionesRouteImport } from './routes/blog.libros-para-leer-en-vacaciones'
 import { Route as BlogMejoresRecomendadoresLibrosIaRouteImport } from './routes/blog.mejores-recomendadores-libros-ia'
 import { Route as BlogNovelaNegraYThrillerEditorialIndependienteColombianaRouteImport } from './routes/blog.novela-negra-y-thriller-editorial-independiente-colombiana'
+import { Route as BlogRecomendacionesDeLibrosRouteImport } from './routes/blog.recomendaciones-de-libros'
 import { Route as ClubSlugRouteImport } from './routes/club.$slug'
 import { Route as DeseosTokenRouteImport } from './routes/deseos.$token'
 import { Route as EditorialSlugRouteImport } from './routes/editorial.$slug'
@@ -208,6 +209,12 @@ const BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute =
     path: '/blog/novela-negra-y-thriller-editorial-independiente-colombiana',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogRecomendacionesDeLibrosRoute =
+  BlogRecomendacionesDeLibrosRouteImport.update({
+    id: '/blog/recomendaciones-de-libros',
+    path: '/blog/recomendaciones-de-libros',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ClubSlugRoute = ClubSlugRouteImport.update({
   id: '/club/$slug',
   path: '/club/$slug',
@@ -306,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
+  '/blog/recomendaciones-de-libros': typeof BlogRecomendacionesDeLibrosRoute
   '/club/$slug': typeof ClubSlugRoute
   '/deseos/$token': typeof DeseosTokenRoute
   '/editorial/$slug': typeof EditorialSlugRoute
@@ -350,6 +358,7 @@ export interface FileRoutesByTo {
   '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
+  '/blog/recomendaciones-de-libros': typeof BlogRecomendacionesDeLibrosRoute
   '/club/$slug': typeof ClubSlugRoute
   '/deseos/$token': typeof DeseosTokenRoute
   '/editorial/$slug': typeof EditorialSlugRoute
@@ -396,6 +405,7 @@ export interface FileRoutesById {
   '/blog/libros-para-leer-en-vacaciones': typeof BlogLibrosParaLeerEnVacacionesRoute
   '/blog/mejores-recomendadores-libros-ia': typeof BlogMejoresRecomendadoresLibrosIaRoute
   '/blog/novela-negra-y-thriller-editorial-independiente-colombiana': typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
+  '/blog/recomendaciones-de-libros': typeof BlogRecomendacionesDeLibrosRoute
   '/club/$slug': typeof ClubSlugRoute
   '/deseos/$token': typeof DeseosTokenRoute
   '/editorial/$slug': typeof EditorialSlugRoute
@@ -442,6 +452,7 @@ export interface FileRouteTypes {
     | '/blog/libros-para-leer-en-vacaciones'
     | '/blog/mejores-recomendadores-libros-ia'
     | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
+    | '/blog/recomendaciones-de-libros'
     | '/club/$slug'
     | '/deseos/$token'
     | '/editorial/$slug'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/blog/libros-para-leer-en-vacaciones'
     | '/blog/mejores-recomendadores-libros-ia'
     | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
+    | '/blog/recomendaciones-de-libros'
     | '/club/$slug'
     | '/deseos/$token'
     | '/editorial/$slug'
@@ -531,6 +543,7 @@ export interface FileRouteTypes {
     | '/blog/libros-para-leer-en-vacaciones'
     | '/blog/mejores-recomendadores-libros-ia'
     | '/blog/novela-negra-y-thriller-editorial-independiente-colombiana'
+    | '/blog/recomendaciones-de-libros'
     | '/club/$slug'
     | '/deseos/$token'
     | '/editorial/$slug'
@@ -566,6 +579,7 @@ export interface RootRouteChildren {
   BlogLibrosParaLeerEnVacacionesRoute: typeof BlogLibrosParaLeerEnVacacionesRoute
   BlogMejoresRecomendadoresLibrosIaRoute: typeof BlogMejoresRecomendadoresLibrosIaRoute
   BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute: typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute
+  BlogRecomendacionesDeLibrosRoute: typeof BlogRecomendacionesDeLibrosRoute
   ClubSlugRoute: typeof ClubSlugRoute
   DeseosTokenRoute: typeof DeseosTokenRoute
   EditorialSlugRoute: typeof EditorialSlugRoute
@@ -791,6 +805,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogNovelaNegraYThrillerEditorialIndependienteColombianaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/recomendaciones-de-libros': {
+      id: '/blog/recomendaciones-de-libros'
+      path: '/blog/recomendaciones-de-libros'
+      fullPath: '/blog/recomendaciones-de-libros'
+      preLoaderRoute: typeof BlogRecomendacionesDeLibrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/club/$slug': {
       id: '/club/$slug'
       path: '/club/$slug'
@@ -944,6 +965,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogMejoresRecomendadoresLibrosIaRoute,
   BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute:
     BlogNovelaNegraYThrillerEditorialIndependienteColombianaRoute,
+  BlogRecomendacionesDeLibrosRoute: BlogRecomendacionesDeLibrosRoute,
   ClubSlugRoute: ClubSlugRoute,
   DeseosTokenRoute: DeseosTokenRoute,
   EditorialSlugRoute: EditorialSlugRoute,
