@@ -55,3 +55,11 @@ export function cleanAuthUrl(href: string): string {
   const query = url.searchParams.toString();
   return url.pathname + (query ? `?${query}` : "");
 }
+
+/** Enlace de «olvidé mi contraseña»: Supabase lo marca con type=recovery. */
+export function isRecoveryReturn(href: string): boolean {
+  return collect(href).params.get("type") === "recovery";
+}
+
+// Se lee al cargar la web: supabase-js limpia la dirección en cuanto abre la sesión.
+export const arrivedToRecover = typeof window !== "undefined" && isRecoveryReturn(window.location.href);

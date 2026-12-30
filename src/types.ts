@@ -54,6 +54,8 @@ export interface RecommendationOption {
     description?: string;
     series_name?: string | null;
     series_index?: number | null;
+    original_title?: string | null;
+    other_titles?: string[] | null;
   } | null;
   reasoning: string;
 }

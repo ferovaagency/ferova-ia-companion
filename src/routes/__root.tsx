@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
+import { arrivedToRecover } from "@/lib/auth-return";
 import { clearPrivateView, PRIVACY_EVENT } from "@/lib/privacy-cache";
 import { startNativeShell } from "@/lib/native-shell";
 
@@ -130,6 +131,11 @@ function RootComponent() {
   const [identity, setIdentity] = useState("initial");
   const [switching, setSwitching] = useState(false);
   useEffect(() => startNativeShell((path) => router.history.push(path)), [router]);
+  // Si el enlace de recuperación llega a otra página, se abre la de elegir contraseña.
+  useEffect(() => {
+    if (!arrivedToRecover || window.location.pathname === "/auth/callback") return;
+    void supabase.auth.getSession().then(() => router.navigate({ to: "/restablecer", replace: true }));
+  }, [router]);
   useEffect(() => {
     let current: string | undefined;
     let revision = 0;

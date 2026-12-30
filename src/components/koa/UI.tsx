@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { ProBanner } from "./ProBanner";
 import { AdventPromo } from "./AdventPromo";
 import { ConsentGate } from "./ConsentGate";
+import { NewYearGoal } from "./NewYearGoal";
 export function Koa({
   pose = "welcome",
   className = "",
@@ -102,6 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
         <AdventPromo />
         <ConsentGate />
+        <NewYearGoal />
       </div>
       <nav aria-label="Navegación móvil" className="koa-mobile-nav">
         {tabs.map((t) => (
@@ -115,6 +117,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         Lee con Koa <span>Un libro para tu momento. A tu ritmo.</span>
         <Link to="/privacidad">Tratamiento de datos</Link>
       </footer>
+    </div>
+  );
+}
+/** Pantalla rápida: sin menús ni avisos, solo la lectura. El consentimiento sí se pide. */
+export function QuickShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="koa-app koa-quick">
+      <div id="main-content" className="koa-quick-main">
+        {children}
+        <ConsentGate />
+      </div>
     </div>
   );
 }

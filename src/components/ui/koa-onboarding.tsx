@@ -365,7 +365,7 @@ export default function KoaOnboarding({ defaultValues, loadPicks, saveWish, onFi
                   const liked = saved.includes(pick.book.catalog_id);
                   return (
                     <article key={pick.book.catalog_id} className="prod" style={{ animationDelay: `${i * 60}ms` }}>
-                      <div className="art">{pick.book.cover_url && <img src={pick.book.cover_url} alt="" width={128} height={192} loading="lazy" />}</div>
+                      <div className="art">{pick.book.cover_url && <img src={pick.book.cover_url} alt={`Portada de ${pick.book.title}`} width={128} height={192} loading="lazy" />}</div>
                       <span className="match">Por {pick.label}</span>
                       <button type="button" className="heart" aria-pressed={liked} disabled={saving === pick.book.catalog_id}
                         aria-label={liked ? `Guardado en deseos: ${pick.book.title}` : `Quiero leerlo: ${pick.book.title}`} onClick={() => void toggleWish(pick)}>

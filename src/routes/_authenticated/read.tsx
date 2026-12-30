@@ -2,9 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { useReader, currentUser } from "@/hooks/use-reader";
 import type { Book } from "@/types";
-import { koaDb, userError } from "@/lib/koa-data";
-import { localDay } from "@/lib/reading";
-import { elapsedMs, pauseTimer, parseTimer, type TimerDraft } from "@/lib/reader-timer";
+import { userError } from "@/lib/koa-data";
+import { useActiveSessions, useReadingSession } from "@/hooks/use-reading-session";
+import { SessionClose } from "@/components/koa/SessionClose";
 import {
   PageTitle,
   Koa,
@@ -12,11 +12,11 @@ import {
   Loading,
   ErrorNotice,
   Empty,
-  Modal,
 } from "@/components/koa/UI";
 import { BookCover } from "@/components/BookCover";
 import { Soundscape } from "@/components/koa/Soundscape";
 import { Chat } from "@/components/koa/Chat";
+import { FinishedReview } from "@/components/koa/FinishedReview";
 import { ReadingTrail } from "@/components/ui/reading-trail";
 export const Route = createFileRoute("/_authenticated/read")({
   validateSearch: (s: Record<string, unknown>): { book?: string } => ({
@@ -29,14 +29,16 @@ export const Route = createFileRoute("/_authenticated/read")({
 });
 function ReadPage() {
   const { data: books = [], isLoading, error, refetch } = useReader();
+  const { data: active } = useActiveSessions();
   const { book: id } = Route.useSearch();
   const [selected, setSelected] = useState(id ?? "");
   const [userId, setUserId] = useState("");
+  const [finished, setFinished] = useState<Book | null>(null);
   useEffect(() => {
     void currentUser().then((u) => setUserId(u.id));
   }, []);
   const reading = books.filter((b) => b.status === "READING");
-  const book = reading.find((b) => b.id === selected) ?? reading[0];
+  const book = reading.find((b) => b.id === selected) ?? reading.find((b) => b.id === active?.[0]?.book_id) ?? reading[0];
   if (isLoading || !userId) return <Loading />;
   if (error) return <ErrorNotice>{userError(error)}</ErrorNotice>;
   return (
@@ -74,10 +76,23 @@ function ReadPage() {
             book={book}
             userId={userId}
             refresh={async () => {
-              await refetch();
+              // Al terminarse, el libro sale de esta lista: la ventana de opinión vive aquí.
+              const { data: fresh } = await refetch();
+              const now = fresh?.find((b) => b.id === book.id);
+              if (now?.status === "READ") setFinished(now);
             }}
           />
         </>
+      )}
+      {finished && (
+        <FinishedReview
+          key={finished.id}
+          book={finished}
+          onClose={() => setFinished(null)}
+          onSaved={async () => {
+            await refetch();
+          }}
+        />
       )}
     </>
   );
@@ -91,80 +106,13 @@ function ReadingSession({
   userId: string;
   refresh: () => Promise<void>;
 }) {
-  const key = `koa-timer:${userId}:${book.id}:${book.reading_cycle}`;
-  const fresh = (): TimerDraft => ({
-    id: crypto.randomUUID(),
-    bookId: book.id,
-    cycle: book.reading_cycle,
-    from: book.current_page,
-    elapsed: 0,
-    runningSince: null,
-    page: String(book.current_page),
-    note: "",
-  });
-  const [draft, setDraft] = useState<TimerDraft>(() => {
-    try {
-      return parseTimer(localStorage.getItem(key), book.id, book.reading_cycle) ?? fresh();
-    } catch {
-      return fresh();
-    }
-  });
-  const [now, setNow] = useState(Date.now());
+  const session = useReadingSession(book, userId);
+  const { elapsed, now, running } = session;
   const [summary, setSummary] = useState(false);
-  const [finish, setFinish] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [breathing, setBreathing] = useState<number | null>(null);
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(interval);
-  }, []);
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(draft));
-    } catch {
-      setError("No se pudo guardar el borrador en este dispositivo. Mantén esta pestaña abierta.");
-    }
-  }, [draft, key]);
-  const elapsed = elapsedMs(draft, now);
   const mins = Math.floor(elapsed / 60000);
   const secs = Math.floor(elapsed / 1000) % 60;
-  const stale = book.current_page !== draft.from;
-  const newPage = Number(draft.page);
-  const valid =
-    finish ||
-    (Number.isInteger(newPage) &&
-      newPage > book.current_page &&
-      (book.pages <= 0 || newPage <= book.pages));
-  async function save() {
-    setBusy(true);
-    setError("");
-    try {
-      const { error } = await koaDb.rpc("close_reader_session", {
-        p_id: draft.id,
-        p_book: book.id,
-        p_cycle: book.reading_cycle,
-        p_from: draft.from,
-        p_to: finish ? book.pages || Math.max(book.current_page, newPage) : newPage,
-        p_minutes: Math.max(1, Math.ceil(elapsedMs(draft) / 60000)),
-        p_day: localDay(),
-        p_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        p_note: draft.note,
-        p_finish: finish,
-      });
-      if (error) throw error;
-      localStorage.removeItem(key);
-      setSummary(false);
-      setSuccess(true);
-      await refresh();
-      setDraft({ ...fresh(), from: newPage, page: String(newPage) });
-    } catch (e) {
-      setError(userError(e));
-    } finally {
-      setBusy(false);
-    }
-  }
   return (
     <>
       <div className="grid lg:grid-cols-[.85fr_1.15fr] gap-6">
@@ -182,26 +130,26 @@ function ReadingSession({
             {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
           </div>
           <p className="koa-muted mb-5">
-            {draft.runningSince !== null
+            {running
               ? "Tu tiempo entre páginas"
               : "A tu ritmo. Cuando quieras."}
           </p>
           <div className="flex justify-center flex-wrap gap-2">
             <button
               className="koa-button"
+              disabled={!session.ready}
               onClick={() => {
                 setSuccess(false);
-                setDraft((d) =>
-                  d.runningSince === null ? { ...d, runningSince: Date.now() } : pauseTimer(d),
-                );
+                if (running) session.pause();
+                else session.start();
               }}
             >
-              {draft.runningSince === null ? (elapsed ? "Continuar" : "Empezar sesión") : "Pausar"}
+              {running ? "Pausar" : elapsed ? "Continuar" : "Empezar sesión"}
             </button>
             <button
               className="koa-secondary"
               onClick={() => {
-                setDraft(pauseTimer(draft));
+                session.pause();
                 setSummary(true);
               }}
             >
@@ -212,11 +160,19 @@ function ReadingSession({
             className="text-xs underline mt-4 koa-muted"
             onClick={() => {
               if (confirm("¿Descartar este temporizador? Tu historial guardado no cambia."))
-                setDraft(fresh());
+                void session.discard();
             }}
           >
             Descartar temporizador
           </button>
+          {session.deviceOnly && (
+            <p role="status" className="koa-muted text-xs mt-4">
+              Sin conexión con tu cuenta: el tiempo sigue contando en este equipo y se guardará al volver.
+            </p>
+          )}
+          <Link to="/ahora" className="text-xs underline mt-4 koa-muted block">
+            Abrir la pantalla rápida para el celular
+          </Link>
           <Soundscape />
         </section>
         <div className="space-y-5">
@@ -264,68 +220,18 @@ function ReadingSession({
           Tu sesión quedó guardada. Cada página suma a tu historia.
         </div>
       )}
-      {error && <ErrorNotice>{error}</ErrorNotice>}
+      {session.storageError && <ErrorNotice>{session.storageError}</ErrorNotice>}
       {summary && (
-        <Modal
-          title="Tu momento entre páginas"
-          onClose={() => {
-            if (!busy) setSummary(false);
+        <SessionClose
+          book={book}
+          session={session}
+          onClose={() => setSummary(false)}
+          onSaved={async () => {
+            setSummary(false);
+            setSuccess(true);
+            await refresh();
           }}
-        >
-          <Koa pose="meditate" className="w-24 mx-auto" />
-          <p className="text-center">
-            {Math.max(1, Math.ceil(elapsed / 60000))} minutos · {book.title}
-          </p>
-          {stale && (
-            <ErrorNotice>
-              El progreso cambió desde que empezaste.{" "}
-              <button
-                className="underline"
-                onClick={() =>
-                  setDraft((d) => ({
-                    ...d,
-                    from: book.current_page,
-                    page: String(book.current_page),
-                  }))
-                }
-              >
-                Usar la página actual ({book.current_page})
-              </button>
-            </ErrorNotice>
-          )}
-          <label className="koa-label">
-            Página alcanzada
-            <input
-              className="koa-field"
-              type="number"
-              min={book.current_page}
-              max={book.pages || undefined}
-              value={draft.page}
-              onChange={(e) => setDraft({ ...draft, page: e.target.value })}
-            />
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={finish} onChange={(e) => setFinish(e.target.checked)} />
-            Terminé este libro
-          </label>
-          <label className="koa-label">
-            ¿Con qué pensamiento cierras el libro?
-            <textarea
-              className="koa-field"
-              maxLength={2000}
-              value={draft.note}
-              onChange={(e) => setDraft({ ...draft, note: e.target.value })}
-            />
-          </label>
-          {error && <ErrorNotice>{error}</ErrorNotice>}
-          <button className="koa-button" disabled={busy || stale || !valid} onClick={save}>
-            {busy ? "Guardando…" : "Guardar sesión y reposar"}
-          </button>
-          <p className="koa-muted text-xs">
-            Registra un avance o termina el libro. Guardar varias veces el mismo cierre no duplica
-            la sesión.
-          </p>
-        </Modal>
+        />
       )}
     </>
   );

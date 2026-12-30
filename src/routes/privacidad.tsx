@@ -44,12 +44,15 @@ function Privacy() {
 
         <section><h2>2. Qué datos guardamos</h2>
           <ul>
-            <li><strong>Cuenta:</strong> correo, nombre visible y, si entras con Google, el nombre que Google comparte.</li>
+            <li><strong>Cuenta:</strong> correo, nombre visible y, si entras con Google o Apple, el nombre que ese servicio comparte.</li>
             <li><strong>Lectura:</strong> tu biblioteca, estados, fechas, páginas, sesiones, estrellas, reseñas y sensaciones.</li>
-            <li><strong>Contenido que creas:</strong> notas, citas, fotos y audios del cuaderno, listas, bingos, calendarios y conversaciones con Koa.</li>
+            <li><strong>Contenido que creas:</strong> notas, citas, fotos y audios del cuaderno, listas, bingos, calendarios, sagas y conversaciones con Koa.</li>
+            <li><strong>Oráculo:</strong> los títulos que te propuso, para saber cuáles seguiste y afinar las siguientes sugerencias. Lo que escribes al pedir una recomendación se usa para responderte y no lo guardamos.</li>
             <li><strong>Perfil social (opcional):</strong> lo que decidas mostrar en Mi refugio, amistades y clubes.</li>
+            <li><strong>Enlace de lista de deseos (opcional):</strong> el nombre y el mensaje que escribas para quien reciba tu enlace.</li>
             <li><strong>Plan Pro:</strong> el estado de tu suscripción. Los datos de pago los maneja Whop; nosotros no vemos tu tarjeta.</li>
             <li><strong>Uso técnico:</strong> registros necesarios para que la app funcione y sea segura.</li>
+            <li><strong>En tu teléfono, si usas la app:</strong> una copia de tu biblioteca para verla sin conexión y la hora de tu recordatorio. No salen de tu teléfono y se borran al cerrar sesión. La cámara solo lee el código de barras: no guardamos ni enviamos la imagen.</li>
           </ul>
         </section>
 
@@ -67,10 +70,11 @@ function Privacy() {
           <p>Solo con proveedores que nos ayudan a prestar el servicio, como encargados del tratamiento:</p>
           <ul>
             <li><strong>Lovable Cloud (Supabase):</strong> alojamiento de la base de datos, archivos e inicio de sesión.</li>
-            <li><strong>Proveedor de inteligencia artificial</strong> (modelos de Google a través de Lovable AI): recibe lo necesario para cada recomendación, lectura de portada o conversación.</li>
+            <li><strong>Proveedores de inteligencia artificial</strong> (Claude, de Anthropic, y como respaldo modelos de Google y OpenAI a través de Lovable AI): reciben lo necesario para cada recomendación, lectura de portada o conversación.</li>
             <li><strong>Open Library y Google Books:</strong> reciben solo el ISBN o el título que buscas.</li>
             <li><strong>Whop:</strong> procesa el pago del plan Pro.</li>
           </ul>
+          <p>Si creas un enlace de tu lista de deseos, cualquier persona que lo tenga verá el nombre y mensaje que escribiste, los títulos, autores y portadas de tu lista y, solo si lo activas, qué lees ahora y cuántos libros terminaste este año. Puedes cambiarlo o apagarlo cuando quieras.</p>
           <p>Estos servicios pueden estar fuera de {LEGAL.country}. Al aceptar esta política autorizas esa transferencia, que se hace con proveedores que ofrecen garantías de seguridad.</p>
         </section>
 

@@ -42,7 +42,7 @@ export function Chat({ bookId }: { bookId: string }) {
     <section className="koa-card">
       <h2 className="mb-4">En sintonía con Koa</h2>
       <KoaMessage>
-        Podemos explorar un pasaje, hablar de tus notas o buscar qué te está gustando de esta
+        <strong>Soy una inteligencia artificial y puedo equivocarme.</strong> Podemos explorar un pasaje, hablar de tus notas o buscar qué te está gustando de esta
         lectura.
       </KoaMessage>
       <div className="space-y-4 my-5 max-h-96 overflow-auto" aria-live="polite">

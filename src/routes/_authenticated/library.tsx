@@ -26,10 +26,15 @@ import { amazonWishlistUrl } from "@/lib/amazon";
 import { getSessionUser } from "@/lib/session-user";
 import { localDay } from "@/lib/reading";
 import { DateField, readingZone, saveFinishedDate } from "@/components/koa/ReadDate";
+import { FinishedReview } from "@/components/koa/FinishedReview";
+import { GoalDialog } from "@/components/koa/NewYearGoal";
+import { goalKey, saveGoal, useGoals } from "@/hooks/use-goal";
+import { finishedInYear } from "@/lib/reading-goal";
+import { useQueryClient } from "@tanstack/react-query";
 import { ReadingTrail } from "@/components/ui/reading-trail";
 
 // Última biblioteca cargada por lector, solo en memoria de esta pestaña (se pierde al recargar).
-const librarySnapshots = new Map<string, { books: Book[]; sessions: Session[]; completed: Completion[]; goal: number; guide: boolean }>();
+const librarySnapshots = new Map<string, { books: Book[]; sessions: Session[]; completed: Completion[]; guide: boolean }>();
 if (typeof window !== "undefined") supabase.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") librarySnapshots.clear(); });
 
 export const Route = createFileRoute("/_authenticated/library")({
@@ -64,7 +69,13 @@ function LibraryPage() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [readingGoal, setReadingGoal] = useState(12);
+  const cache = useQueryClient();
+  const { data: goalData } = useGoals();
+  const year = new Date().getFullYear();
+  // Quien llegó este año conserva la meta de su perfil; de un año a otro se elige una nueva.
+  const goalRow = goalData?.goals.find((g) => g.year === year);
+  const newcomer = !!goalData && !goalData.goals.length && (!goalData.since || new Date(goalData.since).getFullYear() === year);
+  const readingGoal = goalRow?.goal ?? (goalData && (goalData.legacy || newcomer) ? goalData.base : null);
 
   const [sessions,setSessions]=useState<Session[]>([]);
   const [completed,setCompleted]=useState<Completion[]>([]);
@@ -85,6 +96,7 @@ function LibraryPage() {
 
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [finishing, setFinishing] = useState<Book | null>(null);
+  const [reviewing, setReviewing] = useState<Book | null>(null);
   const [addStatus, setAddStatus] = useState<"TBR" | "READING" | "READ">("TBR");
   const [addDay, setAddDay] = useState(localDay());
   const [updatingProgressId, setUpdatingProgressId] = useState<string | null>(null);
@@ -99,6 +111,7 @@ function LibraryPage() {
 
   // Goal editor
   const [editingGoal, setEditingGoal] = useState(false);
+  const [askGoal, setAskGoal] = useState(false);
   const [goalDraft, setGoalDraft] = useState(12);
 
   // Feedback
@@ -115,7 +128,7 @@ function LibraryPage() {
       const snap = librarySnapshots.get(u.user.id);
       if (snap) {
         setBooks(snap.books); setSessions(snap.sessions); setCompleted(snap.completed);
-        setReadingGoal(snap.goal); setGoalDraft(snap.goal); setGuide(snap.guide);
+        setGuide(snap.guide);
         setLoading(false);
       }
       // La membresía (cortesías, rol admin) se sincroniza una vez por sesión y sin frenar la carga.
@@ -126,13 +139,11 @@ function LibraryPage() {
       else void ensureMembershipFn().then((m) => { setIsAdmin(Boolean(m.isAdmin)); try { sessionStorage.setItem(key, m.isAdmin ? "admin" : "reader"); } catch { /* sin almacenamiento */ } }).catch(() => {});
 
       const [{ data: prof }] = await Promise.all([
-        supabase.from("profiles").select("reading_goal,onboarding_finished_at").eq("id", u.user.id).maybeSingle(),
+        supabase.from("profiles").select("onboarding_finished_at").eq("id", u.user.id).maybeSingle(),
         refreshAll(),
       ]);
       if (prof) {
         setGuide(!prof.onboarding_finished_at);
-        setReadingGoal(prof.reading_goal);
-        setGoalDraft(prof.reading_goal);
       }
       setLoading(false);
     })().catch(e=>{setActionError(userError(e));setLoading(false);});
@@ -149,16 +160,17 @@ function LibraryPage() {
     const list:Book[]=[];
     for(let offset=0;;offset+=500){
       const {data,error}=await supabase.from("books").select("*").order("created_at",{ascending:false}).order("id").range(offset,offset+499);
-      if(error) {setActionError("No se pudo actualizar la biblioteca.");return;}
+      if(error) {setActionError("No se pudo actualizar la biblioteca.");return null;}
       list.push(...data);
       if(data.length<500) break;
     }
     setBooks(list);
+    return list;
   }
 
   useEffect(() => {
-    if (!loading && userIdRef.current) librarySnapshots.set(userIdRef.current, { books, sessions, completed, goal: readingGoal, guide });
-  }, [loading, books, sessions, completed, readingGoal, guide]);
+    if (!loading && userIdRef.current) librarySnapshots.set(userIdRef.current, { books, sessions, completed, guide });
+  }, [loading, books, sessions, completed, guide]);
 
   async function refreshAll() {
     // Libros, sesiones y lecturas terminadas a la vez (antes iban una detrás de otra).
@@ -180,12 +192,19 @@ function LibraryPage() {
         if(data.length<500) return all;
       }
     };
-    const [, journal] = await Promise.all([
+    const [list, journal] = await Promise.all([
       refreshBooks(),
       Promise.all([loadSessions(), loadCompleted()]).then(([a,b])=>({a,b})).catch(()=>null),
     ]);
     if(journal){setSessions(journal.a);setCompleted(journal.b);setJournalError("");}
     else setJournalError("No se pudo cargar el historial.");
+    return list;
+  }
+
+  // Terminar un libro desde el registro de páginas también abre la valoración.
+  async function sessionSaved(before: Book) {
+    const now = (await refreshAll())?.find((b) => b.id === before.id);
+    if (now?.status === "READ" && before.status !== "READ") setReviewing(now);
   }
 
   async function finishGuide(){
@@ -327,12 +346,13 @@ function LibraryPage() {
     await refreshAll();
   };
 
-  const saveGoal = async () => {
-    const { data: u } = await getSessionUser();
-    if (!u.user) return;
-    await supabase.from("profiles").update({ reading_goal: goalDraft }).eq("id", u.user.id);
-    setReadingGoal(goalDraft);
-    setEditingGoal(false);
+  const storeGoal = async () => {
+    if (!goalData) return;
+    try {
+      await saveGoal(year, goalDraft, goalData.userId);
+      await cache.invalidateQueries({ queryKey: goalKey });
+      setEditingGoal(false);
+    } catch (e) { setActionError(userError(e)); }
   };
 
   const askOracle = async (exclude: string[] = []) => {
@@ -440,16 +460,16 @@ function LibraryPage() {
         {/* Stats strip */}
         <section className="grid grid-cols-3 gap-3 sm:gap-6">
           <StatCard icon={Library} label="En tu estantería" value={String(books.length)} />
-          <StatCard icon={CheckCircle2} label={`Leídos / Meta ${readingGoal}`} value={`${stats.readCount}`}
+          <StatCard icon={CheckCircle2} label={readingGoal===null?`Leídos ${year}`:`Meta ${year}`} value={readingGoal===null?String(finishedInYear(completed,year)):`${finishedInYear(completed,year)}/${readingGoal}`}
             extra={
               editingGoal ? (
                 <div className="flex items-center gap-1 mt-1">
-                  <input type="number" inputMode="numeric" aria-label="Meta de libros del año" name="reading-goal" min={1} value={goalDraft} onChange={(e) => setGoalDraft(Math.max(1, parseInt(e.target.value) || 1))} className="w-14 bg-background border border-border px-1 py-0.5 text-xs rounded-xl" />
-                  <button onClick={saveGoal} className="text-accent text-xs font-mono-label">Guardar meta</button>
+                  <input type="number" inputMode="numeric" aria-label="Meta de libros del año" name="reading-goal" min={1} max={999} value={goalDraft} onChange={(e) => setGoalDraft(Math.min(999, Math.max(1, parseInt(e.target.value) || 1)))} className="w-14 bg-background border border-border px-1 py-0.5 text-xs rounded-xl" />
+                  <button onClick={storeGoal} className="text-accent text-xs font-mono-label">Guardar meta</button>
                 </div>
               ) : (
-                <button onClick={() => setEditingGoal(true)} className="font-mono-label hover:text-accent transition-colors flex items-center gap-1 mt-1">
-                  <Target className="w-3 h-3" /> Editar meta
+                <button disabled={!goalData} onClick={() => { if (readingGoal === null) { setAskGoal(true); return; } setGoalDraft(readingGoal); setEditingGoal(true); }} className="font-mono-label hover:text-accent transition-colors flex items-center gap-1 mt-1">
+                  <Target className="w-3 h-3" /> {readingGoal===null?`Elegir meta ${year}`:"Editar meta"}
                 </button>
               )
             }
@@ -479,7 +499,7 @@ function LibraryPage() {
           <button className={`koa-chip ${statusFilter==="WISH"?"active":""}`} aria-pressed={statusFilter==="WISH"} onClick={()=>setStatusFilter("WISH")}>Deseos</button>
           <button className="koa-chip ml-auto" onClick={()=>setGrid(!grid)}>{grid?"Vista lista":"Vista cuadrícula"}</button>
         </nav>
-        {statusFilter==="WISH"&&<Wishlist books={books} refresh={refreshAll}/>}
+        {statusFilter==="WISH"&&<Wishlist books={books} refresh={async()=>{await refreshAll();}}/>}
         {statusFilter!=="WISH"&&books.length>0&&!filtered.some(b=>statusFilter==="ALL"||b.status===statusFilter)&&<p className="koa-empty">No hay libros con estos filtros.</p>}
         {/* Sections */}
         {STATUS_ORDER.map((status) => {
@@ -519,14 +539,14 @@ function LibraryPage() {
         )}
       </main>
 
-      {importOpen && <Modal onClose={()=>{if(!importBusy)setImportOpen(false);}}><GoodreadsImport books={books} refresh={refreshAll} onBusy={setImportBusy}/></Modal>}
+      {importOpen && <Modal onClose={()=>{if(!importBusy)setImportOpen(false);}}><GoodreadsImport books={books} refresh={async()=>{await refreshAll();}} onBusy={setImportBusy}/></Modal>}
       {/* Add book modal */}
       <AnimatePresence>
         {isAdding && (
           <Modal onClose={() => !enriching && setIsAdding(false)}>
             <h2 className="text-3xl mb-1">Añadir un libro</h2>
             <p className="text-xs text-muted-foreground italic mb-5">El Oráculo enriquecerá automáticamente con género, sinopsis y portada.</p>
-            <IsbnEntry books={books} saved={refreshBooks} onAdded={(id)=>{setIsAdding(false);void navigate({to:"/books/$bookId",params:{bookId:id}});}}/>
+            <IsbnEntry books={books} saved={async()=>{await refreshBooks();}} onAdded={(id)=>{setIsAdding(false);void navigate({to:"/books/$bookId",params:{bookId:id}});}}/>
             <form onSubmit={handleQuickAdd} className="space-y-3">
               <div>
                 <label htmlFor="quick-title" className="font-mono-label block mb-1">Título</label>
@@ -588,10 +608,12 @@ function LibraryPage() {
         )}
       </AnimatePresence>
 
-      {books.filter(b=>b.id===updatingProgressId).map(b=><Modal key={b.id} onClose={()=>setUpdatingProgressId(null)}><SessionForm book={b} entry={editingSession} onSaved={refreshAll} onClose={()=>setUpdatingProgressId(null)}/></Modal>)}
-      {finishing && <FinishModal book={finishing} onClose={()=>setFinishing(null)} onConfirm={async(day)=>{await markRead(finishing,day);setFinishing(null);}}/>}
+      {books.filter(b=>b.id===updatingProgressId).map(b=><Modal key={b.id} onClose={()=>setUpdatingProgressId(null)}><SessionForm book={b} entry={editingSession} onSaved={()=>sessionSaved(b)} onClose={()=>setUpdatingProgressId(null)}/></Modal>)}
+      {finishing && <FinishModal book={finishing} onClose={()=>setFinishing(null)} onConfirm={async(day)=>{await markRead(finishing,day);setFinishing(null);setReviewing(finishing);}}/>}
+      {reviewing && <FinishedReview key={reviewing.id} book={reviewing} onClose={()=>setReviewing(null)} onSaved={async()=>{await refreshBooks();}}/>}
+      {askGoal && goalData && <GoalDialog year={year} previous={goalData.goals.find(g=>g.year===year-1)?.goal??null} userId={goalData.userId} onClose={()=>setAskGoal(false)}/>}
       {/* Edit modal */}
-      {editingBook && <EditBookModal books={books} refresh={refreshBooks} book={editingBook} onClose={() => setEditingBook(null)} onSave={saveEdit} />}
+      {editingBook && <EditBookModal books={books} refresh={async()=>{await refreshBooks();}} book={editingBook} onClose={() => setEditingBook(null)} onSave={saveEdit} />}
 
       {/* Feedback modal */}
       <AnimatePresence>

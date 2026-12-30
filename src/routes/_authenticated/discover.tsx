@@ -1,15 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, useEffect } from "react";
-import { Sparkles, ArrowRight, Bookmark, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { Sparkles, ArrowRight, Bookmark, PenLine, RefreshCw } from "lucide-react";
 import { useReader, currentUser } from "@/hooks/use-reader";
 import { recommendBook } from "@/lib/books.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { koaDb, identity, userError } from "@/lib/koa-data";
+import { sameWork } from "@/lib/sagas";
+import { koaDb, userError } from "@/lib/koa-data";
 import { BookCover } from "@/components/BookCover";
-import { Koa, KoaMessage, Loading, ErrorNotice } from "@/components/koa/UI";
+import { Koa, KoaMessage, Loading, ErrorNotice, Modal } from "@/components/koa/UI";
 import type { RecommendationOption, RecommendationResult } from "@/types";
-import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/components/koa/ShareButton";
 export const Route = createFileRoute("/_authenticated/discover")({
   head: () => ({
@@ -36,29 +36,17 @@ function Discover() {
   const { data: books = [], isLoading, error } = useReader();
   const call = useServerFn(recommendBook);
   const [request, setRequest] = useState("");
-  const [minutes, setMinutes] = useState("20");
+  const [writing, setWriting] = useState(false);
   const [result, setResult] = useState<RecommendationResult>();
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [failure, setFailure] = useState("");
   const [excluded, setExcluded] = useState<string[]>([]);
-  const [prefs, setPrefs] = useState("");
-  const [direction, setDirection] = useState<"similar" | "different">("similar");
-  useEffect(() => {
-    void currentUser()
-      .then(async (u) => {
-        const p = await koaDb
-          .from("reader_preferences")
-          .select("*")
-          .eq("user_id", u.id)
-          .maybeSingle();
-        if (p.data)
-          setPrefs(`Preferencias: ${p.data.pace}; atmósferas: ${p.data.moods.join(", ")}.`);
-      })
-      .catch(() => {});
-  }, [navigate]);
+  // Opcional: sin elegir nada, el Oráculo decide por lo que la persona cuenta.
+  const [direction, setDirection] = useState<"similar" | "different" | null>(null);
   async function ask(again = false) {
+    setWriting(false);
     setBusy(true);
     setFailure("");
     setNotice("");
@@ -75,7 +63,7 @@ function Discover() {
     try {
       const response = await call({
         data: {
-          userRequest: `${request}. Tengo ${minutes} minutos para esta sesión. ${prefs}`,
+          userRequest: request.trim(),
           books,
           exclude: prev,
           direction,
@@ -98,7 +86,7 @@ function Discover() {
       const existing = books.find(
         (b) =>
           b.id === option.bookId ||
-          (ext && identity(b.title, b.author) === identity(ext.title, ext.author)),
+          (ext && sameWork(b, { title: ext.title, author: ext.author, aliases: [ext.original_title, ...(ext.other_titles ?? [])] })),
       );
       if (wish) {
         if (!ext) return;
@@ -165,8 +153,8 @@ function Discover() {
             <span className="text-primary">Cuéntale a Koa tu momento.</span>
           </h1>
           <p className="koa-muted mt-5 max-w-xl">
-            Tres libros según cómo te sientes, el tiempo que tienes y lo que te apetece leer. Tu
-            próxima lectura empieza contigo.
+            Tres libros según cómo te sientes, lo que has leído y lo que te apetece hoy. Tu próxima
+            lectura empieza contigo.
           </p>
           <div className="flex gap-3 mt-5">
             <span className="koa-chip">Tres opciones, sin agobios</span>
@@ -175,59 +163,58 @@ function Discover() {
         </div>
         <Koa pose="welcome" />
       </section>
-      <form
-        className="koa-card mb-8"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void ask();
-        }}
-      >
-        <h2 className="mb-4">Afinemos tu lectura de hoy</h2>
-        <fieldset className="mb-4"><legend className="mb-2">Respecto a mis sensaciones guardadas</legend><div className="flex flex-wrap gap-2"><Button type="button" variant={direction === "similar" ? "default" : "secondary"} aria-pressed={direction === "similar"} onClick={() => setDirection("similar")}>Una sensación parecida</Button><Button type="button" variant={direction === "different" ? "default" : "secondary"} aria-pressed={direction === "different"} onClick={() => setDirection("different")}>Algo diferente hoy</Button></div></fieldset>
-        <div className="flex flex-wrap gap-2 mb-5">
-          {moods.map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={`koa-chip ${request === m ? "active" : ""}`}
-              onClick={() => setRequest(m)}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-col md:flex-row gap-3">
-          <label className="flex-1">
-            <span className="sr-only">Qué te apetece leer</span>
-            <input
-              className="koa-field"
-              value={request}
-              onChange={(e) => setRequest(e.target.value)}
-              placeholder="Hoy quiero una historia que…"
-              maxLength={1500}
-              required
-            />
-          </label>
-          <label>
-            <span className="sr-only">Minutos disponibles</span>
-            <select
-              className="koa-field"
-              value={minutes}
-              onChange={(e) => setMinutes(e.target.value)}
-            >
-              {["10", "20", "30", "60"].map((n) => (
-                <option key={n} value={n}>
-                  {n} minutos
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="koa-button" disabled={busy || !request.trim()}>
+      <section className="koa-card mb-8" aria-labelledby="oracle-title">
+        <h2 id="oracle-title" className="mb-4">Cuéntale a Koa</h2>
+        <button type="button" className="oracle-paper" aria-haspopup="dialog" onClick={() => setWriting(true)}>
+          {request.trim() ? <span className="oracle-text">{request}</span> : <span className="koa-muted">¿Cómo te sientes? ¿Qué te pasó hoy? ¿Qué te gustaría leer? Escríbelo con tus palabras…</span>}
+          <span className="oracle-edit"><PenLine size={16} aria-hidden />{request.trim() ? "Editar" : "Escribir"}</span>
+        </button>
+        <div className="flex flex-wrap items-center gap-3 mt-4">
+          <button type="button" className="koa-button" disabled={busy || !request.trim()} onClick={() => ask()}>
             <Sparkles size={17} />
             {busy ? "Koa está buscando…" : "Preguntar a Koa"}
           </button>
+          {direction && <span className="koa-muted text-sm">Buscando {direction === "similar" ? "una sensación parecida a tus lecturas" : "algo diferente a tus lecturas"}</span>}
         </div>
-      </form>
+      </section>
+      {writing && (
+        <Modal title="Cuéntale a Koa tu momento" wide onClose={() => setWriting(false)}>
+          <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
+            <label className="koa-label">Cómo llegas hoy y qué te apetece leer
+              <textarea
+                className="koa-field oracle-area mt-2"
+                value={request}
+                onChange={(e) => setRequest(e.target.value)}
+                placeholder="Hoy ha sido un día largo y quiero una historia que…"
+                maxLength={1500}
+                rows={8}
+                autoFocus
+                required
+              />
+            </label>
+            <div>
+              <p className="koa-muted text-sm mb-2">Si no sabes por dónde empezar:</p>
+              <div className="flex flex-wrap gap-2">
+                {moods.map((m) => (
+                  <button key={m} type="button" className="koa-chip" onClick={() => setRequest((t) => (t.includes(m) ? t : `${t.trim()}${t.trim() ? " " : ""}${m}. `).slice(0, 1500))}>{m}</button>
+                ))}
+              </div>
+            </div>
+            <fieldset>
+              <legend className="koa-muted text-sm mb-2">Comparado con tus últimas lecturas (opcional)</legend>
+              <div className="flex flex-wrap gap-2">
+                {([["similar", "Una sensación parecida"], ["different", "Algo diferente"]] as const).map(([id, label]) => (
+                  <button key={id} type="button" className={`koa-chip ${direction === id ? "active" : ""}`} aria-pressed={direction === id} onClick={() => setDirection(direction === id ? null : id)}>{label}</button>
+                ))}
+              </div>
+            </fieldset>
+            <div className="flex flex-wrap gap-3">
+              <button className="koa-button" disabled={busy || !request.trim()}><Sparkles size={17} />Preguntar a Koa</button>
+              <button type="button" className="koa-secondary" onClick={() => setWriting(false)}>Cerrar</button>
+            </div>
+          </form>
+        </Modal>
+      )}
       {failure && <ErrorNotice>{failure}</ErrorNotice>}
       {notice && (
         <p role="status" className="koa-message mb-5">
@@ -261,6 +248,7 @@ function Discover() {
                     <div>
                       <h3 className="font-bold text-lg">{b.title}</h3>
                       <p className="koa-muted mt-2">{b.author}</p>
+                      {o.external?.original_title && o.external.original_title.toLowerCase() !== b.title.toLowerCase() && <p className="koa-muted text-xs mt-1">Título original: {o.external.original_title}</p>}
                     </div>
                   </div>
                   <div className="bg-background/60 rounded-2xl p-4 mb-5 flex-1">

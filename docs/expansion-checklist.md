@@ -118,3 +118,37 @@ Starting branch supplied by user: main `61a2c26`; no checkout, manual commit, pu
 - Local Chromium cannot start: its socket operation is denied by the execution environment. No new visual or signed-in browser acceptance is claimed. Google OAuth, physical camera/microphone, real catalog AI flows and complete signed-in mobile/keyboard/offline acceptance remain external checks.
 - No production publish requested or performed.
 - Direct verification: **134 unique checks passed** (16 rule tests; 8 timer checks; 13 reading DB; 19 bingo DB; 30 discovery DB; 44 cumulative audit DB; 4 reward regressions). TypeScript and production build passed. Build reports the existing large-chunk advisory; it is not a build failure.
+
+## Oráculo, metas, estadísticas, sagas y lista de deseos — 2026-12-28
+
+- [x] Oráculo: sin selector de minutos, sensación opcional, texto en ventana que se lee como párrafo. Las apps anteriores siguen enviando `direction` y el servidor lo acepta.
+- [x] Oráculo: compara la obra (títulos original y traducido) con la estantería y con lo ya propuesto; segunda revisión contra ediciones repetidas y temas hirientes, que si falla no bloquea la respuesta.
+- [x] Historial de sugerencias: solo títulos, nunca el texto escrito. De ahí se deduce si la siguió, la guardó o empezó otro libro.
+- [x] Al terminar un libro (biblioteca, Leer y ficha) se abre estrellas y opinión; no publica reseñas por su cuenta.
+- [x] Meta por año con pregunta de año nuevo; estadísticas por mes, año anterior y géneros desde `completed_readings`.
+- [x] Sagas en Aventuras: catálogo fijo, sagas de la estantería y búsqueda contrastada con Open Library ("Por confirmar" si no aparece).
+- [x] Enlace de lista de deseos: apagado por defecto, revocable, solo muestra los campos elegidos.
+- [x] Migración `0026_goals_oracle_history_sagas_wish_link` aplicada en la base alojada (Lovable la registró como `0017_…`, con el mismo contenido).
+- [x] Sagas: un tomo suelto sin confirmar no crea una saga; nombres escritos distinto se unen y las sagas de un mismo universo se agrupan.
+- [ ] Probar con IA y catálogo reales: calidad del Oráculo y búsqueda de sagas. Aquí solo se probó la lógica y la interfaz con datos simulados.
+- [ ] Publicar nueva versión de las apps de tienda para que reciban la interfaz.
+
+## Leer ahora: cronómetro en la cuenta y pantalla rápida — 2026-12-28
+
+- [x] Migración `0027_active_reading_sessions`: la sesión en curso vive en la cuenta, solo accesible por funciones que validan al dueño. Iniciar y pausar no escriben historial; la lectura se registra solo con `close_reader_session` (o `record_reading` si no hay cronómetro).
+- [x] Un solo libro en marcha a la vez. Sin conexión el tiempo cuenta en el equipo y se guarda al volver; una sesión ya cerrada no se revive.
+- [x] `/ahora`: iniciar, pausar, terminar y anotar página, instalable como icono. Accesos directos `/ahora?accion=iniciar|pausar|terminar`.
+- [x] Aplicar la migración 0027 en la base alojada. Sin ella el cronómetro sigue funcionando, solo en cada equipo.
+- [ ] Probar el icono en un iPhone y un Android reales. Aquí solo se probó en Chromium con datos simulados.
+- [ ] Widget nativo: pendiente hasta que haya apps publicadas; un icono web no puede mostrar el tiempo corriendo.
+
+## App nativa y recuperación de contraseña — 2026-12-29
+
+- [x] Recuperar la contraseña: `/auth` envía el enlace y `/restablecer` guarda la nueva. También sirve a quien entró con Google y quiere una contraseña.
+- [x] App nativa en `app-movil/` (Expo): entrar, leer, biblioteca, oráculo, sagas, refugio, deseos y ajustes. Usa las mismas RPC y límites; no escribe historial por su cuenta.
+- [x] `/api/movil/<acción>` y `/auth/movil`: solo puertas a funciones y acceso que ya existían.
+- [x] Recorrido completo en Chromium contra la base de pruebas con las migraciones reales, incluido el uso sin conexión.
+- [ ] Publicar la web: sin eso la app no encuentra `/api/movil`, `/auth/movil` ni `/restablecer`.
+- [ ] Probar en un iPhone y un Android reales: cámara, notificaciones, accesos rápidos y acceso con Google.
+- [ ] Agregar la app en Lovable, compilar, firmar y enviar a las tiendas.
+- [ ] Iniciar sesión con Apple y revocación al eliminar la cuenta: esperan la cuenta de Apple.

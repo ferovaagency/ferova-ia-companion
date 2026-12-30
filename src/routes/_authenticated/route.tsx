@@ -1,5 +1,5 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { AppShell } from "@/components/koa/UI";
+import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
+import { AppShell, QuickShell } from "@/components/koa/UI";
 import { getSessionUser, needsOnboarding } from "@/lib/session-user";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -7,7 +7,11 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
     // Sesión local: sin ida y vuelta al servidor en cada navegación.
     const { data } = await getSessionUser();
-    if (!data.user) throw redirect({ to: "/auth" });
+    if (!data.user) {
+      // Quien abrió el icono "Leer ahora" sin sesión vuelve ahí después de entrar.
+      if (location.pathname === "/ahora") sessionStorage.setItem("koa-return", "/ahora");
+      throw redirect({ to: "/auth" });
+    }
     // Quien llegó por un enlace de club abierto vuelve a esa página para unirse.
     const pending = sessionStorage.getItem("koa-club-join");
     if (pending) {
@@ -21,7 +25,15 @@ export const Route = createFileRoute("/_authenticated")({
     if (location.pathname !== "/onboarding" && (await needsOnboarding(data.user.id))) {
       throw redirect({ to: "/onboarding" });
     }
+    if (location.pathname !== "/onboarding" && sessionStorage.getItem("koa-return")) {
+      sessionStorage.removeItem("koa-return");
+      if (location.pathname !== "/ahora") throw redirect({ to: "/ahora" });
+    }
     return { user: data.user };
   },
-  component: () => <AppShell><Outlet /></AppShell>,
+  component: Shell,
 });
+function Shell() {
+  const { pathname } = useLocation();
+  return pathname === "/ahora" ? <QuickShell><Outlet /></QuickShell> : <AppShell><Outlet /></AppShell>;
+}

@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { currentUser } from "@/hooks/use-reader";
 import type { Book } from "@/types";
 import { BookCover } from "@/components/BookCover";
+import { WishLinkCard } from "./WishLinkCard";
 import { ErrorNotice, Empty } from "./UI";
 export function Wishlist({ books, refresh }: { books: Book[]; refresh: () => Promise<void> }) {
   const [items, setItems] = useState<Wish[]>([]);
@@ -50,6 +51,7 @@ export function Wishlist({ books, refresh }: { books: Book[]; refresh: () => Pro
   return (
     <section>
       {error && <ErrorNotice>{error}</ErrorNotice>}
+      {items.length > 0 && <div className="mb-5"><WishLinkCard /></div>}
       <div className="grid md:grid-cols-2 gap-4">
         {items.map((w) => (
           <article key={w.id} className="koa-card flex gap-4">

@@ -1757,3 +1757,68 @@ html.koa-native .skip-link:focus { top: env(safe-area-inset-top); }
   .koa-timeline > li { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 }
 @keyframes lp-word-in-lite { from { opacity: 0; transform: translateY(0.3em); } }
+
+/* Oráculo: lo escrito se ve como un párrafo y se edita en una ventana */
+.oracle-paper { display: flex; flex-direction: column; gap: 0.9rem; width: 100%; min-height: 7.5rem; padding: 1.1rem 1.2rem; text-align: left; border-radius: 18px; border: 1px solid var(--glass-edge); background: oklch(0.17 0.055 280 / 0.5); transition: border-color 0.2s; }
+.oracle-paper:hover { border-color: var(--primary); }
+.oracle-paper:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.oracle-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.oracle-edit { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; font-size: 0.82rem; font-weight: 600; color: var(--primary); }
+.koa-field.oracle-area { min-height: 11rem; line-height: 1.65; resize: vertical; }
+
+/* Libros por mes: el año elegido en lavanda, el anterior en gris */
+.stats-legend { display: flex; gap: 1.1rem; margin-top: 1rem; font-size: 0.8rem; }
+.stats-legend li, .stats-tip span { display: flex; align-items: center; gap: 0.4rem; }
+.stats-legend i, .stats-tip i { width: 10px; height: 10px; border-radius: 3px; }
+.stats-legend .now, .stats-tip .now, .stats-bars .now { background: var(--primary); }
+.stats-legend .before, .stats-tip .before, .stats-bars .before { background: oklch(0.55 0.03 280); }
+.stats-plot { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); height: 220px; margin-top: 0.9rem; padding-left: 1.6rem; }
+.stats-grid { position: absolute; inset: 0 0 1.6rem 0; pointer-events: none; }
+.stats-grid > span { position: absolute; left: 1.6rem; right: 0; border-top: 1px solid oklch(1 0 0 / 0.08); }
+.stats-grid em { position: absolute; right: calc(100% + 0.45rem); transform: translateY(-50%); font-style: normal; font-size: 0.7rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.stats-month { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; border-radius: 8px; }
+.stats-month:hover, .stats-month:focus-visible { background: oklch(1 0 0 / 0.04); }
+.stats-month:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.stats-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; min-height: 0; }
+.stats-bars > span { width: min(38%, 18px); border-radius: 4px 4px 0 0; }
+.stats-label { height: 1.6rem; display: grid; place-items: end center; font-size: 0.72rem; color: var(--muted-foreground); }
+.stats-label > span:last-child { display: none; }
+.stats-tip { position: absolute; z-index: 5; bottom: calc(100% + 0.3rem); left: 50%; transform: translateX(-50%); display: grid; gap: 0.2rem; padding: 0.55rem 0.75rem; border-radius: 12px; font-size: 0.78rem; text-align: left; white-space: nowrap; color: var(--foreground); background: oklch(0.2 0.06 280); border: 1px solid var(--glass-edge); box-shadow: var(--shadow-float); pointer-events: none; }
+.stats-tip.start { left: 0; transform: none; }
+.stats-tip.end { left: auto; right: 0; transform: none; }
+.stats-table { width: 100%; max-width: 24rem; margin-top: 0.75rem; font-variant-numeric: tabular-nums; }
+.stats-table th, .stats-table td { padding: 0.3rem 0.5rem; text-align: right; border-bottom: 1px solid var(--glass-edge); font-weight: 400; }
+.stats-table th:first-child { text-align: left; }
+@media (max-width: 640px) {
+  .stats-label > span:first-child { display: none; }
+  .stats-label > span:last-child { display: inline; }
+}
+
+/* Sagas */
+.saga-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.saga-universe { grid-column: 1 / -1; padding: 1rem; border: 1px solid var(--glass-edge); border-radius: 22px; }
+.saga-loose summary { cursor: pointer; min-height: 32px; }
+.saga-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; width: 100%; text-align: left; }
+.saga-head > span > span { display: block; }
+.saga-head:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 8px; }
+.saga-head svg { flex-shrink: 0; margin-top: 0.3rem; transition: transform 0.2s; }
+.saga-head svg.open { transform: rotate(180deg); }
+.saga-name { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; }
+.saga-list { display: grid; }
+.saga-list li { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0; border-top: 1px solid var(--glass-edge); font-size: 0.9rem; }
+.saga-n { display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0; border-radius: 99px; font-size: 0.76rem; font-weight: 700; background: oklch(0.71 0.15 278 / 0.16); }
+.saga-n.done { color: var(--primary-foreground); background: var(--primary); }
+.saga-wish { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 36px; padding: 0 0.6rem; flex-shrink: 0; border-radius: 99px; font-size: 0.76rem; font-weight: 600; border: 1px solid var(--glass-edge); }
+.saga-wish:hover { border-color: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .saga-head svg, .oracle-paper { transition: none; } }
+
+/* La barra de secciones se desliza dentro de su tarjeta: no ensancha la página en el móvil */
+.dash > * { min-width: 0; }
+@media (max-width: 900px) { .dash { grid-template-columns: minmax(0, 1fr); } }
+/* Pantalla rápida (/ahora): pensada para usarse con una mano desde el icono del celular. */
+.koa-quick-main { max-width: 26rem; margin: auto; padding: calc(1.25rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+.koa-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.koa-quick-actions button { min-height: 3.5rem; justify-content: center; font-size: 1.05rem; }
+.koa-quick-progress { display: grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items: end; margin-top: 1.5rem; }
+.koa-quick-progress button { min-height: 2.9rem; }
+.koa-quick .koa-timer { width: 10rem; height: 10rem; font-size: 2.25rem; margin: 1.25rem auto 1rem; }

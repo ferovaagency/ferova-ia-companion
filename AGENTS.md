@@ -13,3 +13,4 @@
 - Keep image OCR as quota-checked untrusted data that becomes a reviewed draft, and verify bingo candidates against catalog facts before offering assignment or wishes.
 - Keep cover uploads owner-only in the private media bucket; crop/re-encode before server signature/size validation so ISBN and original catalog fallback remain intact.
 - Award decorations through the owner/day unique ledger using qualifying reading evidence only; preserve inventory and track disjoint joint-reading intervals with explicit edition chapter ends.
+- Keep installed mobile apps working: never rename, move or narrow the server functions, RPCs, tables or columns listed in docs/app-movil/contrato.md; add compatible ones instead.
