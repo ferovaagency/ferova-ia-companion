@@ -1,7 +1,17 @@
 import { BASE_URL, SITEMAP_BOOKS_PER_FILE, bookUrl, chunk, editorialUrl, isBookIndexable, isEditorialIndexable, latest, sitemapIndexXml, urlsetXml, type PublicBook } from "@/lib/book-seo";
 import { fetchCatalogIndex, fetchEditorials } from "@/lib/public-catalog";
 
-const STATIC_PATHS = ["/", "/faq", "/privacidad", "/pro", "/blog/mejores-recomendadores-libros-ia", "/blog/libros-para-leer-en-vacaciones", "/blog/libros-de-fantasia-editorial-independiente-colombiana", "/blog/novela-negra-y-thriller-editorial-independiente-colombiana", "/auth", "/editoriales"];
+// lastmod = fecha del último cambio real de cada página (git). /auth no va: es login, sin valor de búsqueda.
+const STATIC_PAGES: { path: string; lastmod: string }[] = [
+  { path: "/", lastmod: "2026-12-28" },
+  { path: "/faq", lastmod: "2026-11-30" },
+  { path: "/privacidad", lastmod: "2026-12-29" },
+  { path: "/pro", lastmod: "2026-11-30" },
+  { path: "/blog/mejores-recomendadores-libros-ia", lastmod: "2026-11-30" },
+  { path: "/blog/libros-para-leer-en-vacaciones", lastmod: "2026-12-15" },
+  { path: "/blog/libros-de-fantasia-editorial-independiente-colombiana", lastmod: "2026-12-17" },
+  { path: "/blog/novela-negra-y-thriller-editorial-independiente-colombiana", lastmod: "2026-12-17" },
+];
 export const xml = (body: string) => new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 export const notFoundXml = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
 
@@ -19,12 +29,17 @@ export async function sitemapIndex() {
   const [books, eds] = await Promise.all([indexableBooks(), editorialsSitemap()]);
   const parts = chunk(books, SITEMAP_BOOKS_PER_FILE);
   return xml(sitemapIndexXml([
-    { loc: `${BASE_URL}/sitemap-estaticas.xml` },
+    { loc: `${BASE_URL}/sitemap-estaticas.xml`, lastmod: latest(...STATIC_PAGES.map((p) => p.lastmod)) },
     ...parts.map((p, i) => ({ loc: `${BASE_URL}/sitemap-libros-${i + 1}.xml`, lastmod: latest(...p.map((b) => b.updated_at)) })),
     ...(eds.urls.length ? [{ loc: `${BASE_URL}/sitemap-editoriales.xml`, lastmod: eds.lastmod }] : []),
   ]));
 }
-export const staticSitemap = () => xml(urlsetXml(STATIC_PATHS.map((p) => ({ loc: `${BASE_URL}${p}` }))));
+export async function staticSitemap() {
+  // /editoriales solo entra cuando ya hay editoriales publicadas (mientras esté vacía lleva noindex).
+  const eds = await fetchEditorials().catch(() => []);
+  const pages = eds.length ? [...STATIC_PAGES, { path: "/editoriales", lastmod: latest(...(await editorialsSitemap()).urls.map((u) => u.lastmod)) ?? STATIC_PAGES[0].lastmod }] : STATIC_PAGES;
+  return xml(urlsetXml(pages.map((p) => ({ loc: `${BASE_URL}${p.path}`, lastmod: p.lastmod }))));
+}
 export async function booksSitemap(n: number) {
   const parts = chunk(await indexableBooks(), SITEMAP_BOOKS_PER_FILE);
   const part = parts[n - 1];

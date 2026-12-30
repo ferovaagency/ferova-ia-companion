@@ -12,11 +12,11 @@ export const Route = createFileRoute("/editoriales")({
     for (const b of books) total.set(b.editorial_slug, (total.get(b.editorial_slug) ?? 0) + 1);
     return { editorials: editorials.map((e) => ({ ...e, books: total.get(e.slug) ?? 0, indexable: isEditorialIndexable(e.description, counts.get(e.slug) ?? 0) })) };
   },
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Editoriales y su catálogo | Lee con Koa" },
       { name: "description", content: "Editoriales verificadas en Lee con Koa: su catálogo de libros y lo que opinan los lectores. Guarda tus próximos libros en tu estantería." },
-      { name: "robots", content: "index,follow,max-image-preview:large" },
+      { name: "robots", content: loaderData && loaderData.editorials.length === 0 ? "noindex,follow" : "index,follow,max-image-preview:large" },
       { property: "og:title", content: "Editoriales y su catálogo" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
