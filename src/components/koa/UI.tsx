@@ -143,7 +143,7 @@ export function PublicHeader({ active }: { active?: "pro" | "faq" | "privacidad"
         <Link to="/">Inicio</Link>
         <Link to="/pro" className={active === "pro" ? "active" : ""}>Planes</Link>
         <Link to="/faq" className={active === "faq" ? "active" : ""}>Ayuda</Link>
-        <Link to="/blog/mejores-recomendadores-libros-ia" className={active === "blog" ? "active" : ""}>Lecturas</Link>
+        <Link to="/blog" className={active === "blog" ? "active" : ""}>Lecturas</Link>
       </nav>
       <Link to="/auth" className="koa-button">Entrar</Link>
     </header>

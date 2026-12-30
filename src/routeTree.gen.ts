@@ -35,6 +35,7 @@ import { Route as AuthenticatedRefugeRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as AuthMovilRouteImport } from './routes/auth_.movil'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogLibrosDeFantasiaEditorialIndependienteColombianaRouteImport } from './routes/blog.libros-de-fantasia-editorial-independiente-colombiana'
 import { Route as BlogLibrosParaLeerEnVacacionesRouteImport } from './routes/blog.libros-para-leer-en-vacaciones'
 import { Route as BlogMejoresRecomendadoresLibrosIaRouteImport } from './routes/blog.mejores-recomendadores-libros-ia'
@@ -184,6 +185,11 @@ const AuthMovilRoute = AuthMovilRouteImport.update({
   path: '/auth/movil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogLibrosDeFantasiaEditorialIndependienteColombianaRoute =
   BlogLibrosDeFantasiaEditorialIndependienteColombianaRouteImport.update({
     id: '/blog/libros-de-fantasia-editorial-independiente-colombiana',
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/ir/$id': typeof IrIdRoute
   '/libro/$slug': typeof LibroSlugRoute
   '/u/$handle': typeof UHandleRoute
+  '/blog/': typeof BlogIndexRoute
   '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
   '/api/catalog/sync': typeof ApiCatalogSyncRoute
@@ -356,6 +363,7 @@ export interface FileRoutesByTo {
   '/ir/$id': typeof IrIdRoute
   '/libro/$slug': typeof LibroSlugRoute
   '/u/$handle': typeof UHandleRoute
+  '/blog': typeof BlogIndexRoute
   '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
   '/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
   '/api/catalog/sync': typeof ApiCatalogSyncRoute
@@ -402,6 +410,7 @@ export interface FileRoutesById {
   '/ir/$id': typeof IrIdRoute
   '/libro/$slug': typeof LibroSlugRoute
   '/u/$handle': typeof UHandleRoute
+  '/blog/': typeof BlogIndexRoute
   '/_authenticated/books/$bookId': typeof AuthenticatedBooksBookIdRoute
   '/_authenticated/clubs/$clubId': typeof AuthenticatedClubsClubIdRoute
   '/api/catalog/sync': typeof ApiCatalogSyncRoute
@@ -448,6 +457,7 @@ export interface FileRouteTypes {
     | '/ir/$id'
     | '/libro/$slug'
     | '/u/$handle'
+    | '/blog/'
     | '/books/$bookId'
     | '/clubs/$clubId'
     | '/api/catalog/sync'
@@ -492,6 +502,7 @@ export interface FileRouteTypes {
     | '/ir/$id'
     | '/libro/$slug'
     | '/u/$handle'
+    | '/blog'
     | '/books/$bookId'
     | '/clubs/$clubId'
     | '/api/catalog/sync'
@@ -537,6 +548,7 @@ export interface FileRouteTypes {
     | '/ir/$id'
     | '/libro/$slug'
     | '/u/$handle'
+    | '/blog/'
     | '/_authenticated/books/$bookId'
     | '/_authenticated/clubs/$clubId'
     | '/api/catalog/sync'
@@ -572,6 +584,7 @@ export interface RootRouteChildren {
   IrIdRoute: typeof IrIdRoute
   LibroSlugRoute: typeof LibroSlugRoute
   UHandleRoute: typeof UHandleRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   ApiCatalogSyncRoute: typeof ApiCatalogSyncRoute
   ApiMovilAccionRoute: typeof ApiMovilAccionRoute
   ApiPublicAvisoRoute: typeof ApiPublicAvisoRoute
@@ -763,6 +776,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthMovilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/libros-de-fantasia-editorial-independiente-colombiana': {
       id: '/blog/libros-de-fantasia-editorial-independiente-colombiana'
       path: '/blog/libros-de-fantasia-editorial-independiente-colombiana'
@@ -950,6 +970,7 @@ const rootRouteChildren: RootRouteChildren = {
   IrIdRoute: IrIdRoute,
   LibroSlugRoute: LibroSlugRoute,
   UHandleRoute: UHandleRoute,
+  BlogIndexRoute: BlogIndexRoute,
   ApiCatalogSyncRoute: ApiCatalogSyncRoute,
   ApiMovilAccionRoute: ApiMovilAccionRoute,
   ApiPublicAvisoRoute: ApiPublicAvisoRoute,
