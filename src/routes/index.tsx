@@ -54,8 +54,8 @@ function PhoneMock() {
         <p className="lp-phone-sub">Página 120 de 300 · Capítulo 9</p>
         <img src="/koa/read.webp" alt="" className="lp-phone-koa" width={220} height={220} />
         <div className="lp-phone-actions">
-          <span><Sparkles size={14} />Oráculo</span>
-          <span><BookOpen size={14} />Leer</span>
+          <span><Sparkles size={14} />Oráculo</span>{" "}
+          <span><BookOpen size={14} />Leer</span>{" "}
           <span><NotebookPen size={14} />Cuaderno</span>
         </div>
         <span className="lp-phone-cta">Empezar a leer</span>
@@ -103,20 +103,20 @@ function Home() {
           <div className="lp-stage">
             <div className="lp-orbit" aria-hidden="true" />
             <div className="lp-float lp-float-1" aria-hidden="true">
-              <small>Racha lectora</small>
+              <small>Racha lectora</small>{" "}
               <b><Flame size={18} /> Sin prisa</b>
             </div>
             <div className="lp-float lp-float-2" aria-hidden="true">
-              <small>Leyendo ahora</small>
+              <small>Leyendo ahora</small>{" "}
               <b>Página 120</b>
               <span className="lp-float-play"><Play size={12} fill="currentColor" /></span>
             </div>
             <div className="lp-float lp-float-3" aria-hidden="true">
-              <small>Tu semana</small>
+              <small>Tu semana</small>{" "}
               <div className="lp-bars">{[30, 55, 40, 80, 62, 25, 45].map((h, i) => <span key={i} style={{ height: `${h}%` }} />)}</div>
             </div>
             <div className="lp-float lp-float-4" aria-hidden="true">
-              <small>Para esta noche</small>
+              <small>Para esta noche</small>{" "}
               <b><Moon size={16} /> 3 historias</b>
             </div>
             <PhoneMock />
