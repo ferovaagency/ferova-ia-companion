@@ -9,6 +9,7 @@ const STATIC_PAGES: { path: string; lastmod: string }[] = [
   { path: "/pro", lastmod: "2026-11-30" },
   { path: "/blog/mejores-recomendadores-libros-ia", lastmod: "2026-11-30" },
   { path: "/blog/libros-para-leer-en-vacaciones", lastmod: "2026-12-15" },
+  { path: "/blog/libros-para-regalar-en-navidad", lastmod: "2026-12-23" },
   { path: "/blog/libros-de-fantasia-editorial-independiente-colombiana", lastmod: "2026-12-17" },
   { path: "/blog/novela-negra-y-thriller-editorial-independiente-colombiana", lastmod: "2026-12-17" },
 ];
