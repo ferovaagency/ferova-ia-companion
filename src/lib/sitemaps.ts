@@ -11,6 +11,7 @@ const STATIC_PAGES: { path: string; lastmod: string }[] = [
   { path: "/blog/libros-para-leer-en-vacaciones", lastmod: "2026-12-15" },
   { path: "/blog/libros-de-fantasia-editorial-independiente-colombiana", lastmod: "2026-12-17" },
   { path: "/blog/novela-negra-y-thriller-editorial-independiente-colombiana", lastmod: "2026-12-17" },
+  { path: "/blog/recomendaciones-de-libros", lastmod: "2027-01-08" },
 ];
 export const xml = (body: string) => new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 export const notFoundXml = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
