@@ -1105,6 +1105,8 @@ export type Database = {
           chapter: number
           created_at: string
           id: string
+          page: number | null
+          permille: number
           reading_id: string
           user_id: string
         }
@@ -1114,6 +1116,8 @@ export type Database = {
           chapter: number
           created_at?: string
           id?: string
+          page?: number | null
+          permille?: number
           reading_id: string
           user_id?: string
         }
@@ -1122,6 +1126,8 @@ export type Database = {
           chapter?: number
           created_at?: string
           id?: string
+          page?: number | null
+          permille?: number
           reading_id?: string
           user_id?: string
         }
@@ -1924,6 +1930,12 @@ export type Database = {
           day: string
           user_id: string
         }[]
+      }
+      reader_joint_hidden_count: { Args: { p_reading: string }; Returns: number }
+      reader_joint_pace: { Args: { p_reading: string }; Returns: Json }
+      reader_joint_position: {
+        Args: { p_reading: string; p_user: string }
+        Returns: { chapter: number; permille: number }[]
       }
       reader_joint_percent: {
         Args: { p_reading: string; p_user: string }

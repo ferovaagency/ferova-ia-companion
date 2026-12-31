@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { db, as, q, check, owner, member, outsider } from './audit-database.mjs';
+import { db, as, q, check, owner, member, outsider, book, edition } from './audit-database.mjs';
 const friend = '00000000-0000-4000-8000-000000000003';
 
 await db.exec('reset role');
-for (const file of ['0015_immutable_reward_evidence.sql', '0016_reader_plans_whop.sql', '0021_editorial_profiles.sql', '0022_open_clubs_coadmin.sql', '0023_public_anonymous_reviews.sql']) {
+for (const file of ['0015_immutable_reward_evidence.sql', '0016_reader_plans_whop.sql', '0021_editorial_profiles.sql', '0022_open_clubs_coadmin.sql', '0023_public_anonymous_reviews.sql', '0029_club_avance_opiniones.sql']) {
   await db.exec(readFileSync(new URL('../drizzle/migrations/' + file, import.meta.url), 'utf8'));
 }
 await db.query(`select grant_editorial_profile($1,'editorial-clubes','Editorial Clubes','Libros','https://x.test/logo.png','https://tienda.test')`, [owner]);
@@ -111,6 +111,50 @@ await check('public anonymous reviews: off by default, no identity, hidden by re
   await db.query(`update reader_reports set status='done' where target_id=$1 and user_id=$2`, [bk.pid, member]);
   assert.equal((await list()).length, 0);
   assert.equal((await q(`select user_review from books where id=$1`, [bk.id]))[0].user_review, 'Me encantó');
+});
+
+await check('club pace is anonymous and comments hide spoilers by position', async () => {
+  await db.exec('reset role');
+  const rd = (await q(`select id, club_id, chapters from reader_joint_readings order by created_at limit 1`))[0];
+  const rows = await q(`select user_id, book_id, chapter_ends, left_at from reader_joint_participants where reading_id=$1`, [rd.id]);
+  assert.ok(rows.length >= 2, 'fixture needs two participants');
+  const ends = [30, 60, 90, 100];
+  await db.query(`update reader_joint_participants set chapter_ends=$2, left_at=null where reading_id=$1`, [rd.id, ends]);
+  await db.query(`update books set pages=100 where id in (select book_id from reader_joint_participants where reading_id=$1)`, [rd.id]);
+  const setPage = async (uid, page) => { await db.exec('reset role'); await db.query(`update books set current_page=$2 where id=(select book_id from reader_joint_participants where reading_id=$1 and user_id=$3)`, [rd.id, page, uid]); await db.query(`delete from completed_readings where book_id=(select book_id from reader_joint_participants where reading_id=$1 and user_id=$2)`, [rd.id, uid]); };
+  const [a, b] = [owner, member];
+  await setPage(a, 45); await setPage(b, 20);
+  await as(a);
+  const pa = (await q(`select * from reader_joint_position($1,$2)`, [rd.id, a]))[0];
+  assert.deepEqual([pa.chapter, pa.permille], [2, 500]);
+  const pace = (await q(`select reader_joint_pace($1) p`, [rd.id]))[0].p;
+  assert.deepEqual(pace, { ahead: 0, same: 0, behind: 1, total: 1 });
+  assert.deepEqual(Object.keys(pace).sort(), ['ahead', 'behind', 'same', 'total']);
+  await as(b);
+  assert.deepEqual((await q(`select reader_joint_pace($1) p`, [rd.id]))[0].p, { ahead: 1, same: 0, behind: 0, total: 1 });
+  const summary = (await q(`select reader_joint_summary($1) s`, [rd.id]))[0].s;
+  assert.deepEqual(summary.participants, []);
+  await assert.rejects(db.query(`select reader_joint_position($1,$2)`, [rd.id, a]), /propia/);
+  await as(outsider);
+  await assert.rejects(db.query(`select reader_joint_pace($1)`, [rd.id]), /No perteneces/);
+  // a writes mid-chapter 2 (page 45); b (page 20, ch1) cannot see it; b cannot write beyond own position
+  await as(a);
+  await db.query(`insert into reader_joint_comments(reading_id,chapter,body,page) values ($1,1,'giro a mitad',45)`, [rd.id]);
+  const c = (await q(`select chapter, permille, page from reader_joint_comments where body='giro a mitad'`))[0];
+  assert.deepEqual([c.chapter, c.permille, c.page], [2, 500, 45]);
+  await assert.rejects(db.query(`insert into reader_joint_comments(reading_id,chapter,body,page) values ($1,1,'futuro',80)`, [rd.id]), /avance/);
+  await as(b);
+  assert.equal((await q(`select count(*) n from reader_joint_comments where body='giro a mitad'`))[0].n, 0);
+  assert.equal((await q(`select reader_joint_hidden_count($1) n`, [rd.id]))[0].n, 1);
+  await assert.rejects(db.query(`insert into reader_joint_comments(reading_id,chapter,body) values ($1,3,'no llego')`, [rd.id]), /avance/);
+  await assert.rejects(db.query(`insert into reader_joint_comments(reading_id,chapter,body,page) values ($1,1,'no llego',45)`, [rd.id]), /avance/);
+  // b advances past it (page 50 -> ch2 833) and now sees it; a still sees own
+  await setPage(b, 50); await as(b);
+  assert.equal((await q(`select count(*) n from reader_joint_comments where body='giro a mitad'`))[0].n, 1);
+  await setPage(b, 40); await as(b);
+  assert.equal((await q(`select count(*) n from reader_joint_comments where body='giro a mitad'`))[0].n, 0);
+  await as(a);
+  assert.equal((await q(`select count(*) n from reader_joint_comments where body='giro a mitad'`))[0].n, 1);
 });
 console.log('clubs database assertions passed');
 await db.close();
