@@ -10,11 +10,31 @@ import { canShowPurchase } from "@/lib/platform";
 import { PublicHeader } from "@/components/koa/UI";
 
 const URL_BASE = "https://librero-ia.ferova.com.co";
+
+// Oferta Pro aprobada por Monica (COLA-269, 31-dic-2026). Solo beneficios que la app ya cumple (PLAN_ROWS).
+const PRO_BENEFITS = [
+  {
+    title: "Siempre sabes qué leer.",
+    text: "Oráculo ilimitado (gratis: 3 consultas al mes) y bingos ilimitados con Oráculo por casilla.",
+  },
+  {
+    title: "Toda tu vida lectora, sin tope.",
+    text: "Biblioteca ilimitada (gratis: 50 libros), listas ilimitadas, historial completo (gratis: últimos 6 meses) y reconocer portadas con foto.",
+  },
+  {
+    title: "Koa lee contigo.",
+    text: "Chat con Koa y transcripción de fotos de páginas sin límite, cuaderno exportable a PDF, tu Año de lecturas y crear clubes y lecturas conjuntas.",
+  },
+];
 export const Route = createFileRoute("/pro")({
   head: () => ({
     meta: [
       { title: "Lee con Koa Pro — Planes y precios" },
-      { name: "description", content: "Lee con Koa es gratis. Pro desbloquea el Oráculo ilimitado, bingos, el Adviento completo y tu biblioteca sin límite por 7 USD al mes o 70 USD al año." },
+      {
+        name: "description",
+        content:
+          "Nunca más te quedas sin saber qué leer: Koa Pro te recomienda sin límite, guarda toda tu biblioteca y te acompaña en cada página. 7 USD al mes o 70 USD al año.",
+      },
       { property: "og:title", content: "Lee con Koa Pro" },
       { property: "og:description", content: "Gratis para empezar. Pro por 7 USD al mes o 70 USD al año." },
       { property: "og:url", content: `${URL_BASE}/pro` },
@@ -66,8 +86,18 @@ function ProPage() {
           <img src="/koa/celebrate.webp" alt="" className="w-28 mx-auto" />
           <p className="koa-eyebrow">Planes</p>
           <h1 className="text-5xl">Lee gratis. Ve más lejos con Pro.</h1>
-          <p className="koa-muted text-base">Registrar lo que lees, tus rachas y tu privacidad son gratis siempre. Pro suma el Oráculo sin límite, bingos, el Adviento completo y una biblioteca sin tope.</p>
+          <p className="text-lg font-semibold">Nunca más te quedas sin saber qué leer: Koa te recomienda sin límite, guarda toda tu biblioteca y te acompaña en cada página.</p>
+          <p className="koa-muted text-base">Registrar lo que lees, tus rachas y tu privacidad son gratis siempre.</p>
         </header>
+
+        <ul className="grid md:grid-cols-3 gap-4 max-w-5xl mx-auto list-none p-0" aria-label="Beneficios de Pro">
+          {PRO_BENEFITS.map((b) => (
+            <li key={b.title} className="adv-pebble flex flex-col gap-2">
+              <p className="font-bold mb-0">{b.title}</p>
+              <p className="koa-muted text-sm mb-0">{b.text}</p>
+            </li>
+          ))}
+        </ul>
 
         <div className="grid md:grid-cols-3 gap-4 max-w-5xl mx-auto">
           <article className="adv-pebble flex flex-col gap-3">
