@@ -1,5 +1,6 @@
 // Avisos por correo de las solicitudes que entran a los sitios de Ferova.
 // Parte pura (sin red): qué sitios pueden avisar y cómo se arma cada correo.
+import { motivoSpam, sinSenales } from "./spam";
 
 /** A dónde llegan todos los avisos. Nunca se toma de la petición. */
 export const AVISOS_PARA = "gerencia@seoparaecommerce.co";
@@ -72,6 +73,16 @@ export function correoValido(v: unknown): string | null {
   return s.length <= 254 && CORREO.test(s) ? s : null;
 }
 
+/**
+ * Por qué un aviso no debe salir por correo, o `null` si sale.
+ * Ferova One pide cuenta en todos sus envíos y un reporte de perfil puede citar el
+ * spam que denuncia: ninguno se filtra.
+ */
+export function avisoApartado(clave: string, datos: DatosAviso): string | null {
+  if (clave === "one" || datos.tipo === "Reporte de un perfil") return null;
+  return motivoSpam(datos);
+}
+
 export function armarAviso(sitio: SitioAviso, datos: DatosAviso) {
   const donde = linea(datos.sitio, 60) || sitio.nombre;
   const quien = linea(datos.nombre, 80) || linea(datos.empresa, 80) || correoValido(datos.correo) || "";
@@ -86,7 +97,7 @@ export function armarAviso(sitio: SitioAviso, datos: DatosAviso) {
     ["Teléfono", linea(datos.telefono, 60)],
     ["Empresa", linea(datos.empresa, 200)],
     ["Mensaje", parrafo(datos.mensaje, 5000)],
-    ...Object.entries(datos.detalle ?? {})
+    ...Object.entries(sinSenales(datos.detalle))
       .slice(0, 20)
       .filter(([, v]) => v !== null && v !== "" && typeof v !== "object")
       .map(([k, v]): [string, string] => [linea(k, 60), parrafo(v, 1000)]),

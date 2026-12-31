@@ -60,6 +60,14 @@ describe("recibirAviso", () => {
     expect((await recibirAviso(pedir({ sitio: "web", id, token }), enviar as never)).status).toBe(404);
     expect(enviar).toHaveBeenCalledTimes(0);
   });
+  it("si parece spam no envía nada y deja el motivo escrito", async () => {
+    datos = { sitio: "seoparaecommerce.co", nombre: "Jennifer", correo: "x@gmail.com", mensaje: ">> https://enlace.example << claim your reward" };
+    const enviar = vi.fn();
+    const r = await recibirAviso(pedir({ sitio: "web", id, token }), enviar as never);
+    expect(r.status).toBe(200);
+    expect(enviar).toHaveBeenCalledTimes(0);
+    expect(String(llamadas[1]!.cuerpo.p_error)).toMatch(/^posible spam: /);
+  });
   it("rechaza sitios y datos inventados sin llamar a ninguna base", async () => {
     const enviar = vi.fn();
     for (const c of [null, {}, { sitio: "otro", id, token }, { sitio: "constructor", id, token }, { sitio: "web", id: "1", token }, { sitio: "web", id, token: "x" }])
