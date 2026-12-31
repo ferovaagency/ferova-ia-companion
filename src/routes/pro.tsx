@@ -13,15 +13,28 @@ const URL_BASE = "https://librero-ia.ferova.com.co";
 
 // Oferta Pro aprobada por Monica (COLA-269, 31-dic-2026). Solo beneficios que la app ya cumple (PLAN_ROWS).
 const PRO_BENEFITS = [
-  { title: "Siempre sabes qué leer.", text: "Oráculo ilimitado (gratis: 3 consultas al mes) y bingos ilimitados con Oráculo por casilla." },
-  { title: "Toda tu vida lectora, sin tope.", text: "Biblioteca ilimitada (gratis: 50 libros), listas ilimitadas, historial completo (gratis: últimos 6 meses) y reconocer portadas con foto." },
-  { title: "Koa lee contigo.", text: "Chat con Koa y transcripción de fotos de páginas sin límite, cuaderno exportable a PDF, tu Año de lecturas y crear clubes y lecturas conjuntas." },
+  {
+    title: "Siempre sabes qué leer.",
+    text: "Oráculo ilimitado (gratis: 3 consultas al mes) y bingos ilimitados con Oráculo por casilla.",
+  },
+  {
+    title: "Toda tu vida lectora, sin tope.",
+    text: "Biblioteca ilimitada (gratis: 50 libros), listas ilimitadas, historial completo (gratis: últimos 6 meses) y reconocer portadas con foto.",
+  },
+  {
+    title: "Koa lee contigo.",
+    text: "Chat con Koa y transcripción de fotos de páginas sin límite, cuaderno exportable a PDF, tu Año de lecturas y crear clubes y lecturas conjuntas.",
+  },
 ];
 export const Route = createFileRoute("/pro")({
   head: () => ({
     meta: [
       { title: "Lee con Koa Pro — Planes y precios" },
-      { name: "description", content: "Nunca más te quedas sin saber qué leer: Koa Pro te recomienda sin límite, guarda toda tu biblioteca y te acompaña en cada página. 7 USD al mes o 70 USD al año." },
+      {
+        name: "description",
+        content:
+          "Nunca más te quedas sin saber qué leer: Koa Pro te recomienda sin límite, guarda toda tu biblioteca y te acompaña en cada página. 7 USD al mes o 70 USD al año.",
+      },
       { property: "og:title", content: "Lee con Koa Pro" },
       { property: "og:description", content: "Gratis para empezar. Pro por 7 USD al mes o 70 USD al año." },
       { property: "og:url", content: `${URL_BASE}/pro` },
