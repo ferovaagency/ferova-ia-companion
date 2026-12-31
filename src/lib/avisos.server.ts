@@ -1,5 +1,5 @@
 import { sendLovableEmail } from "@lovable.dev/email-js";
-import { AVISOS_DOMINIO, AVISOS_PARA, SITIOS_AVISO, armarAviso, type DatosAviso, type SitioAviso } from "./avisos";
+import { AVISOS_DOMINIO, AVISOS_PARA, SITIOS_AVISO, armarAviso, avisoApartado, type DatosAviso, type SitioAviso } from "./avisos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN = /^[0-9a-f]{64}$/;
@@ -46,6 +46,16 @@ export async function recibirAviso(request: Request, enviar: Enviar = sendLovabl
   }
   // Token inválido, ya enviado o sin intentos: no se dice cuál.
   if (!datos) return Response.json({ ok: false }, { status: 404 });
+
+  // Posible spam: no sale correo. La solicitud sigue en su tabla y el panel la
+  // muestra en «Posible spam»; el motivo queda en `ultimo_error`.
+  const spam = avisoApartado(clave, datos);
+  if (spam) {
+    await rpc(sitio, "aviso_correo_marcar", { p_id: id, p_token: token, p_error: `posible spam: ${spam}` }).catch((e) =>
+      console.error("[avisos] No se pudo marcar", clave, id, e instanceof Error ? e.message : ""),
+    );
+    return Response.json({ ok: true, apartado: true });
+  }
 
   const aviso = armarAviso(sitio, datos);
   let error: string | null = null;

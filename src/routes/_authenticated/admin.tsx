@@ -21,6 +21,7 @@ import {
   type OpenClubItem,
 } from "@/lib/membership.functions";
 import { listFeedback, updateFeedbackStatus } from "@/lib/feedback.functions";
+import { motivoSpam } from "@/lib/spam";
 import { listReaderReports, updateReaderReport } from "@/lib/social.functions";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/koa/UI";
@@ -95,6 +96,7 @@ function AdminPage() {
   const updateReportFn = useServerFn(updateReaderReport);
   const [data, setData] = useState<Portal | null>(null);
   const [feedback, setFeedback] = useState<FeedbackItem[]>([]);
+  const [spam, setSpam] = useState<FeedbackItem[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -116,7 +118,10 @@ function AdminPage() {
     setEditorials(eds as EditorialItem[]);
     setOpenClubs(clubs as OpenClubItem[]);
     setData(next as Portal);
-    setFeedback(fb as FeedbackItem[]);
+    // Lo que parece spam y llegó sin cuenta se muestra aparte y no cuenta como sugerencia.
+    const esSpam = (f: FeedbackItem) => !f.user_id && motivoSpam({ mensaje: f.message }) !== null;
+    setFeedback((fb as FeedbackItem[]).filter((f) => !esSpam(f)));
+    setSpam((fb as FeedbackItem[]).filter(esSpam));
     setReports(rp as Report[]);
   };
 
@@ -496,6 +501,17 @@ function AdminPage() {
           ))}
           {!feedback.length && <p className="text-center koa-muted py-8">Aún no hay sugerencias.</p>}
         </div>
+        {spam.length > 0 && <details className="rounded-2xl border border-border p-4">
+          <summary className="cursor-pointer text-sm font-bold">Posible spam ({spam.length})</summary>
+          <div className="space-y-3 mt-3">
+            {spam.map((item) => (
+              <article key={item.id} className="rounded-2xl border border-border p-4 space-y-2">
+                <p className="koa-muted text-xs">{new Date(item.created_at).toLocaleString("es")} · Apartado: {motivoSpam({ mensaje: item.message })}</p>
+                <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{item.message}</p>
+              </article>
+            ))}
+          </div>
+        </details>}
       </section>}
 
       {tab === "reportes" && <section className="adv-pebble space-y-4">

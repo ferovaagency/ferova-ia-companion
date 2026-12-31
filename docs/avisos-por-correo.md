@@ -29,6 +29,20 @@ El envío va incluido en el plan de Lovable y el dominio
 código del servidor se publica con el botón Publish; en Ferova One y en
 seoparaecommerce habría que desplegar funciones por el chat de Lovable, que gasta créditos.
 
+## Filtro de spam
+
+Antes de enviar, `avisoApartado` (`src/lib/avisos.ts`) revisa el mensaje con
+`motivoSpam` (`src/lib/spam.ts`), que suma señales: promesa de premio, enlace con
+flechas, código de enlace, letras al azar, campo oculto lleno, envío instantáneo.
+Con 3 puntos o más no sale correo. Un enlace solo vale 1, para no perder a quien pega
+la dirección de su tienda.
+
+- No se borra nada: la solicitud sigue en su tabla y cada panel la muestra en «Posible spam».
+- El motivo queda en `avisos_correo.ultimo_error`, que empieza por `posible spam:`.
+- Ferova One no se filtra: todos sus envíos piden cuenta. Los reportes de perfil tampoco.
+- `src/lib/spam.ts` está copiado en ferova-shine y ferova-core-platform para sus paneles.
+  Si cambia una regla, se copia a los tres.
+
 ## Límites
 
 - Más de 20 avisos en una hora en una misma base: se guardan, pero no sale correo.
